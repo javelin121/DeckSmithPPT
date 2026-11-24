@@ -46,7 +46,7 @@ from typing import Any
 from engine.core.config import get_jobs_root
 from engine.core.failure_message import no_result_reason
 from engine.core.models import Job, JobId, EngineJobStatus, EngineType
-from engine.core.proc import terminate_tree
+from engine.core.proc import feed_stdin, terminate_tree
 from engine.core.protocol import PptEngine
 from engine.core.usage import add_usage, usage_from_result
 
@@ -608,18 +608,22 @@ class PptMasterV6Engine(PptEngine):
             proc = subprocess.Popen(
                 # stream-json：claude -p 默认把输出憋到最后一次写完，运行中日志为空；
                 # 流式事件由 _pump_run_stream 边跑边蒸馏写 run.log，前端轮询即可看到实时日志
+                # prompt 走 stdin（见 core.proc.feed_stdin），不再作命令行参数：全本 prompt 可超
+                # Linux 单参数 128KB 硬上限，作 argv 传入会 execve 报 Errno 7、进程起不来。
                 [
                     self.claude_bin, "-p", "--dangerously-skip-permissions",
                     "--output-format", "stream-json", "--include-partial-messages", "--verbose",
-                    prompt,
                 ],
                 cwd=str(job_dir),  # ADR-012 决策 1：产物落 <jobs_root>/<job_id>/projects/
                 # 自成进程组：取消时必须能把 claude 连同它 fork 的技能脚本子树一起终止
                 start_new_session=True,
+                stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 text=True,
+                encoding="utf-8",
             )
+            feed_stdin(proc, prompt, name=f"stdin-{job_id[:8]}")
             pump = threading.Thread(
                 target=self._pump_run_stream, args=(job_id, proc, run_log), daemon=True, name=f"runlog-{job_id[:8]}"
             )
@@ -707,17 +711,21 @@ class PptMasterV6Engine(PptEngine):
             run_log.write(f"[warn] {runtime_notice}\n")
             run_log.flush()
         proc = subprocess.Popen(
+            # prompt 走 stdin（见 core.proc.feed_stdin）：理由同 submit，全本 revise 也会超
+            # Linux 单参数 128KB 硬上限。
             [
                 self.claude_bin, "-p", "--dangerously-skip-permissions",
                 "--output-format", "stream-json", "--include-partial-messages", "--verbose",
-                prompt,
             ],
             cwd=str(job_dir),
             start_new_session=True,
+            stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
+            encoding="utf-8",
         )
+        feed_stdin(proc, prompt, name=f"stdin-{job_id[:8]}")
         threading.Thread(
             target=self._pump_run_stream, args=(job_id, proc, run_log),
             daemon=True, name=f"runlog-{job_id[:8]}",

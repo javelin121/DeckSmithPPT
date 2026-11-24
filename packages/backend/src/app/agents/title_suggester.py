@@ -98,9 +98,12 @@ def suggest_title_with_claude(
 
     try:
         proc = subprocess.run(
-            [claude_bin, "-p", "--output-format", "text", prompt],
+            # prompt 走 input（stdin）：素材多时整段 prompt 可能超 Linux 单参数 128KB 上限。
+            [claude_bin, "-p", "--output-format", "text"],
+            input=prompt,
             capture_output=True,
             text=True,
+            encoding="utf-8",
             timeout=timeout,
         )
     except FileNotFoundError as exc:

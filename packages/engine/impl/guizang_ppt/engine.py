@@ -43,7 +43,7 @@ from typing import Any
 from engine.core.config import get_claude_config_dir, get_jobs_root
 from engine.core.failure_message import no_result_reason
 from engine.core.models import Job, JobId, EngineJobStatus, EngineType
-from engine.core.proc import terminate_tree
+from engine.core.proc import feed_stdin, terminate_tree
 from engine.core.protocol import OutputEngine
 from engine.core.usage import add_usage, usage_from_result
 
@@ -420,19 +420,21 @@ class GuizangPptEngine(OutputEngine):
             proc = subprocess.Popen(
                 # stream-json：claude -p 默认把输出憋到最后一次写完，运行中日志为空；
                 # 流式事件由 _pump_run_stream 边跑边蒸馏写 run.log，前端轮询即可看到实时日志
+                # prompt 走 stdin（见 core.proc.feed_stdin），不再作命令行参数：全本 prompt 可超
+                # Linux 单参数 128KB 硬上限，作 argv 传入会 execve 报 Errno 7、进程起不来。
                 [
                     self.claude_bin, "-p", "--dangerously-skip-permissions",
                     "--output-format", "stream-json", "--include-partial-messages", "--verbose",
-                    prompt,
                 ],
                 # cwd 用 job 目录而非技能目录：技能是上游只读区，且产物必须落在本任务目录
                 cwd=str(job_dir),
                 # 自成进程组：cancel 时要连 claude fork 出来的 node 校验脚本一起终止
                 start_new_session=True,
-                stdin=subprocess.DEVNULL,
+                stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 text=True,
+                encoding="utf-8",
             )
         except FileNotFoundError:
             run_log.write("[error] 未找到 claude CLI（Claude Code）。本引擎依赖 claude code 执行技能。\n")
@@ -454,6 +456,9 @@ class GuizangPptEngine(OutputEngine):
             resume_attempt=0, claude_session_id=None, claude_result=None,
             supervisor_pid=os.getpid(),
         )
+
+        # prompt 交给独立线程写入 stdin（避开与 pump 线程抢 stdout、且不阻塞 submit）
+        feed_stdin(proc, prompt, name=f"guizang-stdin-{str(job_id)[:8]}")
 
         threading.Thread(
             target=self._pump_run_stream, args=(job_id, proc, run_log),
@@ -576,15 +581,16 @@ class GuizangPptEngine(OutputEngine):
         (job_dir / f"prompt-resume-{attempt}.md").write_text(prompt, encoding="utf-8")
 
         proc = subprocess.Popen(
+            # prompt 走 stdin（见 core.proc.feed_stdin）：续跑 prompt 同样可能超限，与 submit 同口径。
             [
                 self.claude_bin, "-p", "--resume", session_id, "--dangerously-skip-permissions",
                 "--output-format", "stream-json", "--include-partial-messages", "--verbose",
-                prompt,
             ],
-            cwd=str(job_dir), stdin=subprocess.DEVNULL,
+            cwd=str(job_dir), stdin=subprocess.PIPE,
             start_new_session=True,   # 与 submit 同口径：续跑的子进程树也要能被整组终止
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
         )
+        feed_stdin(proc, prompt, name=f"guizang-resume-stdin-{str(job_id)[:8]}")
         self._write_job(job_id, pid=proc.pid, resume_attempt=attempt, updated_at=_now())
         return proc
 

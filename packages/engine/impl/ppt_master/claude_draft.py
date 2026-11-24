@@ -223,9 +223,14 @@ class ClaudeDraftEngine(PptMasterEngine):
             proc = subprocess.run(
                 # --output-format json：一次调用同时拿回草稿正文与本任务 token 消耗（ADR-016）。
                 # 该模式下 CLI 输出的就是 result 事件（usage 是整段会话累计值）。
-                ["claude", "-p", "--output-format", "json", prompt],
+                # prompt 走 input（stdin）而非 argv：全本素材可超 Linux 单参数 128KB 硬上限，
+                # 作命令行参数传入会 execve 报 Errno 7。此处无并发读 stdout 的泵线程，run() 自带
+                # communicate 管理管道，安全。
+                ["claude", "-p", "--output-format", "json"],
+                input=prompt,
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
                 timeout=_CLAUDE_DRAFT_TIMEOUT,
                 cwd=str(_PPT_MASTER_DIR),
             )

@@ -15,7 +15,48 @@ from __future__ import annotations
 import os
 import signal
 import subprocess
+import threading
 import time
+
+
+def feed_stdin(proc: subprocess.Popen, prompt: str, *, name: str = "stdin", binary: bool = False) -> None:
+    """把整段 prompt 通过**独立线程**写入子进程 stdin 然后关闭（claude -p 从 stdin 读 prompt）。
+
+    为什么要走 stdin 而不是命令行参数：Linux 内核对**单个命令行参数**有硬上限
+    `MAX_ARG_STRLEN = 131072 字节（128KB，不可调，与总长 ARG_MAX≈2MB 是两回事）`。
+    全本类文档的 prompt 会超 128KB，作为 argv 传入时 execve 直接返回 E2BIG
+    （`OSError: [Errno 7] Argument list too long`），进程根本起不来。改喂 stdin 无此上限。
+
+    为什么必须开线程、且绝不能用 communicate()：调用方普遍已有一条后台泵线程独占读
+    `proc.stdout`。
+      * `communicate()` 会再去排空同一个 stdout，与泵线程抢读 → 丢流式事件、丢 result 分类、
+        token 统计随之失真；且它会阻塞到进程退出，把 submit 退化成同步、破坏「立即返回 job_id」。
+      * 在主线程直接 `proc.stdin.write(prompt)` 也不安全：prompt 可达数百 KB，超过管道缓冲
+        （Linux 默认 64KB）时会阻塞主线程，同样破坏异步契约。
+    交给 daemon 线程专写 stdin：子进程开始读取后自然把缓冲排空。子进程若提前退出，写会抛
+    BrokenPipeError，这里直接吞掉——判失败是泵线程的职责，此处不抢。桩对象若无 stdin 属性
+    （测试用的假 Popen）同样吞掉，不阻断主流程。
+
+    Args:
+        proc: 已以 `stdin=subprocess.PIPE` 启动的 Popen（文本模式调用方须带 `encoding="utf-8"`，
+              否则中文在非 UTF-8 locale 下会 UnicodeEncodeError）。
+        prompt: 要喂给子进程的标准输入内容。
+        name: 写入线程名，便于排查。
+        binary: proc 为字节模式（未设 text=True）时置 True，按 UTF-8 编码为 bytes 写入。
+    """
+    stdin = getattr(proc, "stdin", None)
+    if stdin is None:
+        return
+    payload = prompt.encode("utf-8") if binary else prompt
+
+    def _write() -> None:
+        try:
+            stdin.write(payload)
+            stdin.close()
+        except (BrokenPipeError, ValueError, OSError):
+            pass
+
+    threading.Thread(target=_write, daemon=True, name=name).start()
 
 
 def is_running(pid: int | None) -> bool:

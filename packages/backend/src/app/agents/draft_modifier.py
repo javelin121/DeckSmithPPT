@@ -103,9 +103,12 @@ def modify_draft_with_claude(
 
     try:
         proc = subprocess.run(
-            [claude_bin, "-p", "--output-format", "text", prompt],
+            # prompt 走 input（stdin）：整份草稿进 prompt 时远超 Linux 单参数 128KB 上限。
+            [claude_bin, "-p", "--output-format", "text"],
+            input=prompt,
             capture_output=True,
             text=True,
+            encoding="utf-8",
             timeout=timeout,
         )
     except FileNotFoundError as exc:

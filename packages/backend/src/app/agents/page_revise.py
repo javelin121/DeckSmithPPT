@@ -192,15 +192,21 @@ def revise_pages_with_claude(
 
     prompt = _build_prompt(pages, instruction)
     _LOG_DIR.mkdir(parents=True, exist_ok=True)
-    cmd = [claude_bin, "-p", "--output-format", "text", prompt]
+    # prompt 走 stdin 而非命令行：逐页 SVG 源码 + 指令拼出的 prompt 可超 Linux 单参数 128KB 上限。
+    cmd = [claude_bin, "-p", "--output-format", "text"]
     try:
         proc = subprocess.Popen(
-            cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True,
+            cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            start_new_session=True,
         )
     except FileNotFoundError as exc:
         raise RuntimeError("生成服务未就绪，请联系管理员") from exc
     if on_proc is not None:
         on_proc(proc)
+
+    # 独立线程写 stdin（字节模式）：主线程随后独占 _stream_stdout 读 stdout，不能再用 communicate 抢。
+    from engine.core.proc import feed_stdin
+    feed_stdin(proc, prompt, name="page-revise-stdin", binary=True)
 
     stderr_parts: list[str] = []
 

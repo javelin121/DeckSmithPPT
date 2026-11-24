@@ -25,15 +25,15 @@ from engine.impl.guizang_ppt.engine import (  # noqa: E402
 def _fake_claude(tmp_path: Path, body: str, name: str = "claude") -> str:
     """生成一个假 claude CLI。
 
-    引擎真实 argv 形态：claude -p --dangerously-skip-permissions --output-format
-    stream-json --include-partial-messages --verbose <prompt>，即 prompt 是**最后一个**参数。
-    body 里可直接用 "$PROMPT"（POSIX sh 取末位参数）。
+    引擎真实调用形态：claude -p --dangerously-skip-permissions --output-format
+    stream-json --include-partial-messages --verbose，且 **prompt 走 stdin**（不再作命令行
+    位置参数，以避开 Linux 单参数 128KB 上限）。故桩必须从 stdin 读 prompt。
+    body 里可直接用 "$PROMPT"（POSIX sh）。
     """
     script = tmp_path / name
     script.write_text(
         "#!/bin/sh\n"
-        'PROMPT=""\n'
-        'for a in "$@"; do PROMPT="$a"; done\n'
+        'PROMPT="$(cat)"\n'
         'export PROMPT\n'
         f"{body}\n",
         encoding="utf-8",
@@ -208,8 +208,7 @@ def test_成功产出单文件HTML(engine_factory, tmp_path):
     wrapper = tmp_path / "claude"
     wrapper.write_text(
         "#!/bin/sh\n"
-        'PROMPT=""\n'
-        'for a in "$@"; do PROMPT="$a"; done\n'
+        'PROMPT="$(cat)"\n'
         "result=$(printf '%s' \"$PROMPT\" | grep -o '/[^ ]*result\\.html' | head -1)\n"
         "printf '{\"type\":\"stream_event\",\"event\":{\"delta\":{\"type\":\"text_delta\",\"text\":\"正在排版\"}}}\\n'\n"
         "printf '{\"type\":\"assistant\",\"message\":{\"content\":[{\"type\":\"tool_use\",\"name\":\"Write\",\"input\":{\"file_path\":\"%s\"}}]}}\\n' \"$result\"\n"
@@ -489,3 +488,83 @@ def test_FORCE_STUB下guizang不落真引擎(tmp_path, monkeypatch):
     assert isinstance(get_engine("ppt_master"), StubPptMasterEngine)
     with pytest.raises(ValueError):
         get_engine("no_such_engine")
+
+
+# ── 回归守门：全本 prompt 超 Linux 单参数 128KB 上限，必须走 stdin 而非 argv ──
+# 生产实测根因：引擎曾把整段 prompt 作为 claude 的命令行位置参数传入，全本类文档
+# （prompt.md >131072 字节）触发内核 E2BIG → `OSError: [Errno 7] Argument list too long`，
+# 进程根本没起来（run.log 0 字节、积分未扣、提交后数秒即失败）。
+_MAX_ARG = 32 * 4096  # Linux MAX_ARG_STRLEN，单个命令行参数的硬上限（128KB，不可调）
+
+
+def test_超大prompt经stdin能正常完成(engine_factory, tmp_path):
+    """端到端：撑过 128KB 的 prompt 仍能起 claude 并跑到 completed（作 argv 时会 Errno 7）。"""
+    big_content = "# 标题\n\n" + ("这是一行用来把提示词撑过单参数上限的正文内容。\n" * 6000)
+    assert len(big_content.encode("utf-8")) > _MAX_ARG, "夹具本身要先够大，否则测不到上限"
+
+    eng = engine_factory(
+        claude_bin=_fake_claude(
+            tmp_path,
+            "result=$(printf '%s' \"$PROMPT\" | grep -o '/[^ ]*result\\.html' | head -1)\n"
+            + _VALID_PRODUCT_SH
+            + 'printf \'{"type":"result","subtype":"success"}\\n\'\n',
+        ),
+        timeout_seconds=300,
+    )
+    job_id = eng.submit(content=big_content, title="全本超大", pages=10,
+                        engine_params={"style": "swiss"})
+    _wait_terminal(eng, job_id)
+    # 若 prompt 仍走 argv，submit 里的 Popen 会抛 [Errno 7] 让任务直接 failed，绝到不了 completed。
+    assert eng.status(job_id).value == "completed", (
+        "prompt 退回命令行参数会触发 Argument list too long；走 stdin 应正常完成"
+    )
+
+
+def test_引擎不把prompt放进argv且以stdin管道启动(engine_factory, monkeypatch):
+    """不变式：任一命令行参数都不得逼近 128KB；prompt 改经 stdin 写入。"""
+    import subprocess as sp
+
+    captured: dict = {}
+
+    class _FakeProc:
+        pid = 999
+
+        def __init__(self) -> None:
+            self.stdout = iter([])  # 泵线程立刻读到 EOF
+            self.stdin = self._Stdin(captured)
+
+        class _Stdin:
+            def __init__(self, sink: dict) -> None:
+                self._sink = sink
+                self._n = 0
+
+            def write(self, data) -> None:
+                self._n += len(data)
+                self._sink["stdin_len"] = self._n
+
+            def close(self) -> None:
+                pass
+
+        def wait(self, timeout=None):
+            return 0
+
+        def poll(self):
+            return 0
+
+        def kill(self) -> None:
+            pass
+
+    def _fake_popen(argv, **kwargs):
+        captured["argv"] = list(argv)
+        captured["kwargs"] = kwargs
+        return _FakeProc()
+
+    monkeypatch.setattr("engine.impl.guizang_ppt.engine.subprocess.Popen", _fake_popen)
+    eng = engine_factory(max_resume_attempts=0)
+    big = "X" * 200000
+    eng.submit(content="# t\n" + big, title="t", pages=5, engine_params={"style": "swiss"})
+
+    argv = captured["argv"]
+    assert all(len(a) < _MAX_ARG for a in argv), "prompt 不得作为命令行参数：任一项须 < 128KB"
+    assert captured["kwargs"].get("stdin") is sp.PIPE, "必须以 stdin=subprocess.PIPE 启动"
+    assert captured.get("stdin_len", 0) > _MAX_ARG, "整段 prompt 应确实经 stdin 写入"

@@ -45,17 +45,22 @@ def stream_claude_text(
     ]
     if resume_id:
         cmd += ["--resume", resume_id]
-    cmd.append(prompt)
+    # prompt 走 stdin 而非命令行：携带整页上下文时可超 Linux 单参数 128KB 上限（见 core.proc.feed_stdin）
     try:
         proc = subprocess.Popen(
             cmd,
+            stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,  # 不并入 stdout：CLI 噪音会混进 stream-json，非 JSON 行被静默丢弃
             text=True,
+            encoding="utf-8",
         )
     except FileNotFoundError:
         yield {"error": "生成服务未就绪，请联系管理员"}
         return
+
+    from engine.core.proc import feed_stdin
+    feed_stdin(proc, prompt, name="claude-stream-stdin")
 
     stderr_lines: list[str] = []
 
