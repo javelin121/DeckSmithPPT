@@ -517,3 +517,20 @@ textarea.ant-input {
 }
 .project-info .name { color: var(--text-primary); font-weight: 500; }
 .project-info .id { font-family: monospace; font-size: 12px; color: var(--primary-light); }
+
+/* 草稿编辑抽屉里的 Tabs：把高度一路传到内容页，编辑器才能拿到定高、出现滚动条。
+   antd Tabs 默认让 .ant-tabs-content / -tabpane 高度随内容自适应，抽屉 body 是 overflow:hidden，
+   于是超长草稿会把内容撑到很高又被裁掉（看不见也滚不动）。这里显式撑满剩余高度。 */
+.draft-edit-tabs.ant-tabs > .ant-tabs-content-holder { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.draft-edit-tabs .ant-tabs-content,
+.draft-edit-tabs .ant-tabs-content-top { height: 100%; }
+.draft-edit-tabs .ant-tabs-tabpane { height: 100%; }
+
+/* Vditor 编辑器：撑满抽屉可用高度，工具栏固定、编辑区内部滚动。
+   依赖上面把 tabpane 撑成定高；Vditor 自身 height:'100%' 需要父级有确定高度才生效。 */
+.draft-edit-tabs .vditor { height: 100%; }
+.draft-edit-tabs .vditor-content { height: calc(100% - 34px); overflow: hidden; }
+.draft-edit-tabs .vditor-wysiwyg,
+.draft-edit-tabs .vditor-ir,
+.draft-edit-tabs .vditor-preview { height: 100%; }
+.draft-edit-tabs .vditor-reset { height: 100%; overflow: auto; }

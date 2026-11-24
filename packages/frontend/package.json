@@ -6,7 +6,6 @@
     "@ant-design/nextjs-registry": "^1.0.2",
     "@ant-design/v5-patch-for-react-19": "^1.0.3",
     "@next/swc-wasm-nodejs": "^15.5.24",
-    "@uiw/react-md-editor": "^4.1.2",
     "antd": "^5.27.0",
     "gsap": "^3.12.0",
     "lucide-react": "^0.540.0",
@@ -14,7 +13,8 @@
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-markdown": "^10.1.0",
-    "remark-gfm": "^4.0.1"
+    "remark-gfm": "^4.0.1",
+    "vditor": "^4.0.1"
   },
   "scripts": {
     "dev": "next dev",

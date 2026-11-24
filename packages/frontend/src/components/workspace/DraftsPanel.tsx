@@ -188,6 +188,20 @@ export default function DraftsPanel({
   const [editDetail, setEditDetail] = useState<DraftDetail | null>(null);
   const [editLoading, setEditLoading] = useState(false);
   const [draftText, setDraftText] = useState('');
+  // 编辑器自持文本，打字不逐字符回灌父组件（避免上千行面板每键重渲）。
+  // draftTextRef 始终保存最新文本，保存/读取一律以它为准；draftText 仅作程序化基准。
+  const draftTextRef = useRef('');
+  const [editorResetToken, setEditorResetToken] = useState(0);
+  /** 程序化替换编辑器内容（打开/切换版本、AI 改写、回退）：写 ref + 递增令牌同步编辑器。 */
+  const setDraftTextProgrammatic = useCallback((text: string) => {
+    draftTextRef.current = text;
+    setDraftText(text);
+    setEditorResetToken((t) => t + 1);
+  }, []);
+  // 稳定的编辑器回调（引用不变，配合 MdEditor 的 memo，轮询/父重渲时编辑器不再整篇重渲）
+  const handleDraftChange = useCallback((text: string) => {
+    draftTextRef.current = text;
+  }, []);
   const [aiPrompt, setAiPrompt] = useState('');
   const [aiBusy, setAiBusy] = useState(false);
   const [aiStream, setAiStream] = useState(''); // AI 修改的流式输出（实时展示）
@@ -318,7 +332,7 @@ export default function DraftsPanel({
     async (row: FlatVersionRow) => {
       setEditing({ draft: row.draft, version: row.version });
       setEditLoading(true);
-      setDraftText('');
+      setDraftTextProgrammatic('');
       setAiPrompt('');
       try {
         const detail = await getDraft(row.draft.draft_id);
@@ -328,7 +342,7 @@ export default function DraftsPanel({
         const content =
           cached?.content ??
           (await getDraftVersion(row.draft.draft_id, row.version).then((v) => v.content).catch(() => ''));
-        setDraftText(content || '');
+        setDraftTextProgrammatic(content || '');
       } catch (e) {
         messageApi.error(e instanceof Error ? e.message : '草稿内容加载失败，请重试');
         setEditing(null);
@@ -336,7 +350,7 @@ export default function DraftsPanel({
         setEditLoading(false);
       }
     },
-    [messageApi]
+    [messageApi, setDraftTextProgrammatic]
   );
 
   const refreshEditDetail = useCallback(async () => {
@@ -362,7 +376,7 @@ export default function DraftsPanel({
         (acc) => setAiStream(acc),
         (acc) => setAiThinking(acc)
       );
-      setDraftText(finalText);
+      setDraftTextProgrammatic(finalText);
       setAiPrompt('');
       messageApi.success('AI 已完成修改，确认后点击「保存为新版本」');
     } catch (e) {
@@ -378,7 +392,8 @@ export default function DraftsPanel({
     if (!editing) return;
     setSaving(true);
     try {
-      const v = await saveDraftVersion(editing.draft.draft_id, draftText);
+      // 以 ref 为准：编辑器自持文本，最新的输入不经过 state，保存时必须读 ref
+      const v = await saveDraftVersion(editing.draft.draft_id, draftTextRef.current);
       messageApi.success('已保存为新版本');
       await refreshEditDetail();
     } catch (e) {
@@ -399,7 +414,7 @@ export default function DraftsPanel({
       messageApi.success('已回到该版本');
       await refreshEditDetail();
       const detail = await getDraft(editing.draft.draft_id);
-      setDraftText(detail.content || '');
+      setDraftTextProgrammatic(detail.content || '');
     } catch (e) {
       messageApi.error(e instanceof Error ? e.message : '回到该版本未成功');
     }
@@ -869,7 +884,12 @@ export default function DraftsPanel({
                         </Descriptions.Item>
                       </Descriptions>
                       <div style={{ flex: 1, minHeight: 260 }}>
-                        <MdEditor value={draftText} onChange={setDraftText} height="100%" />
+                        <MdEditor
+                          value={draftText}
+                          resetToken={editorResetToken}
+                          onChange={handleDraftChange}
+                          height="100%"
+                        />
                       </div>
                     </div>
                   ),
