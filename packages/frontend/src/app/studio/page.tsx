@@ -89,6 +89,7 @@ function StudioInner() {
         return <UsersTab />;
       case 'system':
         // 系统设置：ADMIN_TABS 已把非管理员弹回工作台，这里不再判权限（后端也强制）
+        // 积分管理作为系统设置的一个区块（见 SystemSettingsTab 内），不再单列顶级 tab（ADR-036 定档）
         return <SystemSettingsTab />;
       default:
         return <WorkspaceTab />;

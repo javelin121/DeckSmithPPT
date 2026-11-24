@@ -208,6 +208,8 @@ class JobRepo:
             "error": obj.error,
             # JSON 文本 → dict；NULL/空串一律 None（= 未记录，不是 0）
             "token_usage": json.loads(obj.token_usage) if obj.token_usage else None,
+            # 任务实际所用模型来源快照（ADR-036）：调度器 fork 时写入，终态据此扣来源池。
+            "provider_id": obj.provider_id,
             "created_by": obj.created_by,
             "updated_by": obj.updated_by,
             "created_at": obj.created_at,

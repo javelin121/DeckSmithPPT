@@ -34,6 +34,14 @@ export type SystemSettingsView = components['schemas']['SystemSettings'];
 export type SystemSettingsField = components['schemas']['SystemSettingsField'];
 export type CapacityInfo = components['schemas']['CapacityInfo'];
 
+// 积分系统（ADR-036）
+export type CreditAccount = components['schemas']['CreditAccount'];
+export type CreditTransaction = components['schemas']['CreditTransaction'];
+export type CreditProvider = components['schemas']['CreditProvider'];
+export type CreditDefaults = components['schemas']['CreditDefaults'];
+export type CreditOverview = components['schemas']['CreditOverview'];
+export type CreditMe = components['schemas']['CreditMe'];
+
 // Agent 设置与供应商档案（ADR-032）——形状同样来自契约，本文件不手写共享类型
 export type AgentInfo = components['schemas']['AgentInfo'];
 export type AgentField = components['schemas']['AgentField'];
@@ -638,5 +646,58 @@ export function checkDraftContent(content: string): Promise<SecurityCheckResult>
   return requestJson('/api/drafts/check', {
     method: 'POST',
     body: JSON.stringify({ content }),
+  });
+}
+
+// ── 积分系统（ADR-036）──
+/** 积分页首屏：身份账户 + 模型来源池 + 默认发放额度（仅管理员）。 */
+export function getCreditOverview(): Promise<CreditOverview> {
+  return requestJson('/api/admin/credits/overview');
+}
+
+/** 积分流水（可按身份、来源、事由筛；仅管理员）。 */
+export function listCreditTransactions(params: {
+  subject_id?: string; provider_id?: string; reason?: string; limit?: number; offset?: number;
+} = {}): Promise<CreditTransaction[]> {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== '') q.set(k, String(v));
+  const qs = q.toString();
+  return requestJson(`/api/admin/credits/transactions${qs ? `?${qs}` : ''}`);
+}
+
+/** 给某身份充值/扣除积分（delta 正=充、负=扣）。 */
+export function chargeCreditIdentity(subjectId: string, deltaCredits: number): Promise<CreditAccount> {
+  return requestJson(`/api/admin/credits/identity/${encodeURIComponent(subjectId)}/charge`, {
+    method: 'POST',
+    body: JSON.stringify({ delta_credits: deltaCredits }),
+  });
+}
+
+/** 给某模型来源池充值/扣除积分。 */
+export function chargeCreditProvider(providerId: string, deltaCredits: number): Promise<CreditProvider> {
+  return requestJson(`/api/admin/credits/provider/${encodeURIComponent(providerId)}/charge`, {
+    method: 'POST',
+    body: JSON.stringify({ delta_credits: deltaCredits }),
+  });
+}
+
+/** 设置默认发放额度（null 项不改动）。 */
+export function setCreditDefaults(new_user_credits: number | null, new_visitor_credits: number | null): Promise<CreditDefaults> {
+  return requestJson('/api/admin/credits/defaults', {
+    method: 'PUT',
+    body: JSON.stringify({ new_user_credits, new_visitor_credits }),
+  });
+}
+
+/** 本人近期积分流水（登录身份）。 */
+export function getMyCredits(limit = 50): Promise<CreditMe> {
+  return requestJson(`/api/credits/me?limit=${limit}`);
+}
+
+/** 本人自助改资料（昵称、手机号）。 */
+export function updateMyProfile(payload: { nickname?: string | null; phone?: string | null }): Promise<User> {
+  return requestJson('/api/auth/me/profile', {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
   });
 }

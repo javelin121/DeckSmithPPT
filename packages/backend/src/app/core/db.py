@@ -57,6 +57,8 @@ _MIGRATIONS = {
         "sources": "ALTER TABLE jobs ADD COLUMN sources TEXT",
         # 修改任务输入（JSON 文本）：调度器认领 revise 任务时还原 engine.revise 的入参（ADR-023）
         "revise_meta": "ALTER TABLE jobs ADD COLUMN revise_meta TEXT",
+        # 任务实际所用模型来源快照（ADR-036）：终态据此扣对应来源积分池，可空列不升版本。
+        "provider_id": "ALTER TABLE jobs ADD COLUMN provider_id VARCHAR(64)",
     },
     "projects": {
         "project_name": "ALTER TABLE projects ADD COLUMN project_name VARCHAR(255)",
@@ -78,6 +80,10 @@ _MIGRATIONS = {
         # 最后访问时间（0.6.5）：可空列，按本文件规矩不升 SCHEMA_VERSION。
         # 0.6.2/0.6.3 建的 users 表没有它，靠这里的幂等 ALTER 补上。
         "last_access_at": "ALTER TABLE users ADD COLUMN last_access_at VARCHAR(32)",
+    },
+    "agent_providers": {
+        # 模型来源积分余额（ADR-036，微积分整数）：可空列，NULL=未配置不受来源闸限制。
+        "credit_balance": "ALTER TABLE agent_providers ADD COLUMN credit_balance INTEGER",
     },
 }
 

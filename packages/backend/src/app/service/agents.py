@@ -472,6 +472,8 @@ class AgentSettingsService:
             "created_at": row.created_at,
             "updated_at": row.updated_at,
             "updated_by": row.updated_by,
+            # 模型来源积分余额（微积分→积分，供积分页展示）；None=未配置不受来源闸限制（ADR-036）
+            "credit_balance": (row.credit_balance / 1_000_000) if row.credit_balance is not None else None,
             "warnings": [],
         }
 

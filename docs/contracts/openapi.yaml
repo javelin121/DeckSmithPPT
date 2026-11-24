@@ -2011,6 +2011,275 @@ paths:
               schema:
                 $ref: '#/components/schemas/SecurityCheckResult'
 
+  # ── 积分系统（ADR-036）：管理端集中在积分页；/api/credits/me 供使用者看自己明细 ──
+  /api/admin/credits/overview:
+    get:
+      summary: 积分页首屏（身份账户 + 模型来源池 + 默认发放额度）
+      description: '仅管理员。一次拉齐积分页所需数据（ADR-036 决策八：配置集中在积分页）。'
+      operationId: getCreditOverview
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: 积分总览
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditOverview'
+        '401':
+          description: 未登录
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 非管理员
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/admin/credits/transactions:
+    get:
+      summary: 积分流水（可按身份、来源、事由筛）
+      description: 仅管理员。消耗记录的唯一查看入口（按时间倒序分页）。
+      operationId: listCreditTransactions
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: subject_id
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: provider_id
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: reason
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 500
+          default: 100
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      responses:
+        '200':
+          description: 流水列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CreditTransaction'
+        '401':
+          description: 未登录
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 非管理员
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/admin/credits/identity/{subject_id}/charge:
+    post:
+      summary: 给某身份充值/扣除积分
+      description: '仅管理员。delta_credits 正=充值、负=扣除。账户不存在时按需自动建行
+        （便于管理员先充值、对方再来用）。'
+      operationId: chargeCreditIdentity
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: subject_id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreditCharge'
+      responses:
+        '200':
+          description: 充值/扣除后的账户
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditAccount'
+        '400':
+          description: 变动积分为 0
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 未登录
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 非管理员
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/admin/credits/provider/{provider_id}/charge:
+    post:
+      summary: 给某模型来源池充值/扣除积分
+      description: '仅管理员。未配置额度的来源首次充扣以 0 为基准起算，自此纳入来源闸。'
+      operationId: chargeCreditProvider
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: provider_id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreditCharge'
+      responses:
+        '200':
+          description: 充值/扣除后的来源池
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditProvider'
+        '400':
+          description: 变动积分为 0
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 未登录
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 非管理员，或该来源不存在（404 视文案而定）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/admin/credits/defaults:
+    put:
+      summary: 设置默认发放额度（新用户、新访客各一个数）
+      description: '仅管理员。只影响之后新建的账户，不回溯存量账户。'
+      operationId: setCreditDefaults
+      security:
+      - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreditDefaultsIn'
+      responses:
+        '200':
+          description: 设置后的默认额度
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditDefaults'
+        '401':
+          description: 未登录
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 非管理员
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/credits/me:
+    get:
+      summary: 我的积分（余额 + 近期流水，解释"为什么发起被拦"）
+      description: '登录身份只读自己的积分余额与近期明细，不含任何写操作。访客（未登录）无此入口。'
+      operationId: myCreditTransactions
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 50
+      responses:
+        '200':
+          description: 本人积分余额与流水
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditMe'
+        '401':
+          description: 未登录
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/auth/me/profile:
+    patch:
+      summary: 本人自助改资料（昵称、手机号）
+      description: '登录用户改自己的展示信息。用户名、权限、密码均不在此接口。'
+      operationId: updateMyProfile
+      security:
+      - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdate'
+      responses:
+        '200':
+          description: 更新后的用户信息（不含密码哈希）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          description: 未登录
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
 components:
   securitySchemes:
     sessionCookie:
@@ -3412,6 +3681,11 @@ components:
           format: date-time
         updated_by:
           type: [string, "null"]
+        credit_balance:
+          type: [number, "null"]
+          description: '该模型来源的积分余额（ADR-036），单位积分。null=未配置该来源额度、
+            不受来源闸限制；管理员在积分页填了数值后才按数值扣减，扣到 ≤0 拦下走这套来源的任务。
+            内部以微积分整数存，出参按积分呈现。'
     AgentProviderProfileIn:
       type: object
       description: 新建或修改档案。修改为部分提交：`values` 里出现的键才改。
@@ -3672,3 +3946,167 @@ components:
         queued:
           type: integer
           description: 排队中的任务数（全局，不分身份）
+
+    # ── 积分系统（ADR-036）──
+    CreditAccount:
+      type: object
+      description: '一个身份的积分账户（用户或访客）。余额以积分呈现（内部微积分整数换算）。'
+      required:
+      - subject_id
+      - subject_kind
+      - balance_credits
+      properties:
+        subject_id:
+          type: string
+        subject_kind:
+          type: string
+          enum: [user, visitor]
+        display_name:
+          type: [string, "null"]
+          description: 便于管理员认出是谁：用户取昵称/用户名，访客取短标识
+        balance_credits:
+          type: number
+          description: 积分余额，可为负（最后一条任务透支）；≤0 后不可再发起消耗任务
+        provisioned:
+          type: boolean
+          description: 是否已建积分账；false=该注册用户还没账（首次使用按默认额度起手，或管理员先充值），余额显示 0
+        created_at:
+          type: [string, "null"]
+          format: date-time
+        updated_at:
+          type: [string, "null"]
+          format: date-time
+
+    CreditTransaction:
+      type: object
+      description: '一条积分流水。scope 指明本笔动的是身份池还是模型来源池。'
+      required:
+      - id
+      - scope
+      - reason
+      - amount_credits
+      - created_at
+      properties:
+        id:
+          type: integer
+        scope:
+          type: string
+          enum: [identity, provider]
+        reason:
+          type: string
+          enum: [consume, recharge, deduct, grant_default, merge, usage_unrecorded]
+        amount_credits:
+          type: number
+          description: 变动分量（积分），扣为负、充为正
+        subject_id:
+          type: [string, "null"]
+        subject_kind:
+          type: [string, "null"]
+        provider_id:
+          type: [string, "null"]
+        job_id:
+          type: [string, "null"]
+        task_type:
+          type: [string, "null"]
+        balance_after_credits:
+          type: [number, "null"]
+          description: 该池变动后余额快照；来源未配置额度时为 null
+        operator_id:
+          type: [string, "null"]
+        created_at:
+          type: string
+          format: date-time
+
+    CreditProvider:
+      type: object
+      description: 模型来源积分池的一行（积分页需要的字段）。
+      required:
+      - provider_id
+      - name
+      - agent_id
+      - is_active
+      properties:
+        provider_id:
+          type: string
+        name:
+          type: string
+        agent_id:
+          type: string
+        is_active:
+          type: boolean
+        credit_balance:
+          type: [number, "null"]
+          description: 积分余额；null=未配置该来源额度、不受来源闸限制
+
+    CreditDefaults:
+      type: object
+      description: 默认发放额度（积分），分别用于新建用户账户与新建访客账户。
+      required:
+      - new_user_credits
+      - new_visitor_credits
+      properties:
+        new_user_credits:
+          type: number
+        new_visitor_credits:
+          type: number
+
+    CreditDefaultsIn:
+      type: object
+      description: 部分提交：null 表示不改动该项。只影响之后新建的账户，不回溯存量。
+      properties:
+        new_user_credits:
+          type: [number, "null"]
+        new_visitor_credits:
+          type: [number, "null"]
+
+    CreditCharge:
+      type: object
+      description: 管理员充值/扣除。单位积分，正=充值、负=扣除；不得为 0。
+      required:
+      - delta_credits
+      properties:
+        delta_credits:
+          type: number
+
+    CreditOverview:
+      type: object
+      description: 积分页首屏：身份账户 + 模型来源池 + 默认发放额度。
+      required:
+      - accounts
+      - providers
+      - defaults
+      properties:
+        accounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreditAccount'
+        providers:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreditProvider'
+        defaults:
+          $ref: '#/components/schemas/CreditDefaults'
+
+    CreditMe:
+      type: object
+      description: 个人设置「个人信息」用：本人积分余额 + 近期消耗明细（只读）。
+      required:
+      - balance_credits
+      - transactions
+      properties:
+        balance_credits:
+          type: number
+          description: 当前积分余额（未建账时为 0）
+        transactions:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreditTransaction'
+
+    ProfileUpdate:
+      type: object
+      description: 本人自助改资料。仅昵称、手机号；用户名/权限/密码不在此接口。缺字段=不改。
+      properties:
+        nickname:
+          type: [string, "null"]
+        phone:
+          type: [string, "null"]

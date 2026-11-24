@@ -27,6 +27,8 @@ from ..core import ownership, runtime_settings
 from ..repository.jobs import (
     ProjectRepo, JobRepo, DraftRepo, DraftVersionRepo, PresentationRepo, SubPresentationRepo,
 )
+from ..repository.providers import AgentProviderRepo
+from .credits import credit_service
 from ..core.schemas import (
     DeckRequest, JobOut, ProgressInfo, PageItem, JobPages, ReviseRequest,
 )
@@ -237,6 +239,27 @@ class JobService:
                     detail=f"{label}疑似包含{reason}，请修改后重新提交")
 
     # ── submit：提交任务 = 校验 + 入库排队，然后立刻返回 ──
+    # ── 积分闸（ADR-036）：解析发起身份 → 自动建行 → 身份池 + 当前生效来源池余额判定 ──
+    def _credit_gate(self, db: Session, identity, agent: str | None) -> str | None:
+        """返回本次计费主体 id（user_id 或 visitor_id）；不需要门控时返回 None。
+
+        identity 为 None（内部调用/旧单测）或无可归属身份（无访客令牌）时不设积分闸，
+        与"未完成任务数粗闸"的 identity None 不门控同一口径。否则按发起者建行后判余额，
+        不足当场 409。active provider 用发起时刻的生效档案做粗判（与"允许负余额"同精神；
+        终态真正扣哪套以调度器 fork 时落到 job.provider_id 的快照为准）。
+        """
+        if identity is None:
+            return None
+        user = getattr(identity, "user", None)
+        subject_id = getattr(user, "user_id", None) or getattr(identity, "visitor_id", None)
+        if not subject_id:
+            return None
+        kind = "user" if user is not None else "visitor"
+        active = AgentProviderRepo().active(db, agent) if agent else None
+        credit_service.ensure_account(db, subject_id, kind)
+        credit_service.check_gate(db, subject_id, active.provider_id if active else None)
+        return subject_id
+
     def submit(self, db: Session, req: DeckRequest, identity=None) -> JobOut:
         """受理任务：只负责校验与入库（status=queued），**不启动引擎**。
 
@@ -263,6 +286,9 @@ class JobService:
                     status_code=409,
                     detail=f"进行中的任务已达上限（{unfinished}/{limit}），"
                            "请等待其中一个完成后重新提交")
+
+        # 积分闸（ADR-036）：余额不足当场拒；同时确定计费主体，落进 created_by 供终态扣费。
+        created_by = self._credit_gate(db, identity, req.agent)
 
         # 如果提供了 draft_id，从草稿版本中获取 content
         content = req.content
@@ -341,6 +367,7 @@ class JobService:
             sources=sources,
             draft_id=req.draft_id if req.engine_type == "output" else None,
             draft_version=used_version,
+            created_by=created_by,
             created_at=now,
             updated_at=now,
         )
@@ -411,6 +438,9 @@ class JobService:
                     detail=f"进行中的任务已达上限（{unfinished}/{limit}），"
                            "请等待其中一个完成后重新提交")
 
+        # 积分闸（与 submit 同一口径）
+        created_by = self._credit_gate(db, identity, req.agent)
+
         job_id = uuid.uuid4().hex
         now = _now()
         row = self.repo.create(
@@ -431,6 +461,7 @@ class JobService:
                 "deck": deck or None,
                 "instruction": instruction or None,
             },
+            created_by=created_by,
             created_at=now,
             updated_at=now,
         )
@@ -673,6 +704,9 @@ class JobService:
 
         content = row.get("content") or ""
 
+        # 积分闸（ADR-036）：重试 = 再发起一次 = 再消耗一次积分，必须同样过闸，否则 retry 可绕开闸门。
+        created_by = self._credit_gate(db, identity, row.get("agent"))
+
         new_row = self.repo.create(
             db,
             job_id=new_job_id,
@@ -690,6 +724,7 @@ class JobService:
             sources=row.get("sources") or [],
             draft_id=row.get("draft_id"),
             draft_version=row.get("draft_version"),
+            created_by=created_by,
             created_at=now,
             updated_at=now,
         )

@@ -252,6 +252,10 @@ def test_submit_普通用户引擎参数被后端剥离(db):
     def submit_and_claim(user_id: str, role: str):
         rec = _RecordingEngine()
         svc = JobService(JobRepo(), engine_factory=lambda name: rec)
+        # 积分门控上线后（ADR-036），任何登录身份提交都要先有余额；这里给测试身份先充值，
+        # 与真实部署里管理员必须先给用户积分一致。本用例断言的是引擎参数，不涉及积分。
+        from app.service.credits import credit_service
+        credit_service.charge_identity(db, user_id, 100, reason="recharge", operator_id="sys")
         out = svc.submit(db, req, Identity(user=_user(db, user_id, role=role),
                                            visitor_id=None))
         # max_concurrent 给到 5：假引擎的 status() 恒为 RUNNING，第一条任务会一直占着

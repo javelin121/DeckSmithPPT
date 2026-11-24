@@ -90,4 +90,17 @@ def visitor(client):
     """
     r = client.get("/api/auth/me")
     assert r.status_code == 200, f"访客身份入口失败：{r.status_code} {r.text[:200]}"
-    return r.json()
+    info = r.json()
+    # 积分门控上线后（ADR-036），访客发起消耗任务需要余额 > 0。这里给本次会话的试用身份
+    # 预充一笔，等价于"集成环境里这个试用账号有配额"，让既有 contract/e2e 用例聚焦各自主题
+    # （引擎参数、权限、调度），不被积分闸抢先拦下。不放松任何断言。
+    vid = info.get("visitor_id")
+    if vid:
+        from app.core.db import SessionLocal as _SL
+        from app.service.credits import credit_service as _cs
+        _db = _SL()
+        try:
+            _cs.charge_identity(_db, vid, 100000, reason="recharge", operator_id="conftest")
+        finally:
+            _db.close()
+    return info

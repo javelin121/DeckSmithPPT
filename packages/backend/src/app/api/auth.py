@@ -14,10 +14,11 @@ from ..core.auth import (
 )
 from ..core.passwords import verify_password
 from ..core.schemas import (
-    ChangePasswordRequest, CurrentUserOut, LoginRequest, LoginResult, UserOut,
+    ChangePasswordRequest, CurrentUserOut, LoginRequest, LoginResult, ProfileUpdateRequest, UserOut,
 )
 from ..repository.jobs import ProjectRepo
 from ..repository.users import UserRepo
+from ..service.credits import credit_service
 
 router = APIRouter()
 
@@ -35,7 +36,11 @@ def login(body: LoginRequest, request: Request, response: Response, db: Session 
     set_session_cookie(response, session_id)
 
     # 内联认领：把这台浏览器访客令牌下未认领的项目并入刚登录的用户
-    claimed = ProjectRepo().claim_visitor_projects(db, request.cookies.get(VISITOR_COOKIE), user.user_id)
+    visitor_cookie = request.cookies.get(VISITOR_COOKIE)
+    claimed = ProjectRepo().claim_visitor_projects(db, visitor_cookie, user.user_id)
+    # 积分并入（ADR-036）：访客账户余额随登录并进用户账户，避免留下空壳账户。
+    if visitor_cookie:
+        credit_service.merge_visitor_into_user(db, visitor_cookie, user.user_id)
     clear_visitor_cookie(response)  # 认领后旧访客令牌作废，下次试用另起
 
     return LoginResult(user=UserRepo.to_dict(user), claimed_project_count=claimed)
@@ -71,3 +76,10 @@ def change_password(body: ChangePasswordRequest, user=Depends(require_login), db
         raise HTTPException(status_code=400, detail="旧密码不正确")
     UserRepo().set_password(db, user.user_id, body.new_password)
     return {"ok": True}
+
+
+@router.patch("/api/auth/me/profile", response_model=UserOut)
+def update_my_profile(body: ProfileUpdateRequest, user=Depends(require_login), db: Session = Depends(get_db)):
+    """本人自助改资料：仅昵称、手机号。用户名与权限不可由此改（走管理员那条）。"""
+    updated = UserRepo().update_self_profile(db, user.user_id, nickname=body.nickname, phone=body.phone)
+    return UserOut(**updated)

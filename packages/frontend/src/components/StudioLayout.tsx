@@ -68,7 +68,7 @@ export default function StudioLayout({ children, activeTab = 'workspace', onTabC
       label: (
         <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <SettingsIcon size={15} />
-          设置
+          个人设置
         </span>
       ),
     },

@@ -32,7 +32,9 @@ from ..core.config import JOB_TIMEOUT_GRACE_SECONDS
 from ..core.db import SessionLocal
 from ..engines.factory import get_engine   # 它会把 packages/ 塞进 sys.path，engine 包因此可导入
 from ..repository.jobs import JobRepo
+from ..repository.providers import AgentProviderRepo
 from .jobs import JobService
+from .credits import credit_service
 from engine.core.models import EngineJobStatus
 
 logger = logging.getLogger("decksmith.scheduler")
@@ -309,6 +311,16 @@ class Scheduler:
                 error="该生成方式当前不可用，请稍后重试")
             stats["rejected"] += 1
             return
+
+        # 快照本任务实际所用模型来源（ADR-036）：取此刻生效档案，终态据此扣对应来源池。
+        # 不缓存、不在 fork 后再改：管理员中途切换生效档案，扣的仍是这条任务真正用的那套。
+        try:
+            active = AgentProviderRepo().active(db, row.get("agent"))
+            if active is not None:
+                self.repo.update(db, job_id, provider_id=active.provider_id)
+        except Exception:  # noqa: BLE001 - 取不到生效档案不该让任务起不来；来源侧扣费自然跳过
+            logger.exception("任务 %s 写入模型来源快照失败，该任务终态将不扣来源池", job_id[:8])
+            active = None
         try:
             params = _params_for_engine(row)
             if row.get("task_type") == "revise":
@@ -398,6 +410,13 @@ class Scheduler:
         stats["finalized"] += 1
 
         fresh = self.repo.get(db, job_id) or {**row, **fields}
+        # 积分据实扣（ADR-036）：拿到终态写入权 = 全库仅此一次进这里，天然不重复计费。
+        # 失败/超时同样按已烧 token 扣（与 ADR-016"烧掉的 token 是事实"一致）；未记录用量只留证据行。
+        # 独立 try：扣账异常不能把任务改判，任务落终态这件事已经成立。
+        try:
+            credit_service.consume_on_finalize(db, fresh)
+        except Exception:  # noqa: BLE001
+            logger.exception("任务 %s 积分扣减失败（不影响任务终态）", job_id[:8])
         try:
             task_type = fresh.get("task_type")
             if status == "completed" and task_type == "output" and result_path:

@@ -80,6 +80,11 @@ class Job(Base):
     engine_params: Mapped[str] = mapped_column(Text, default="{}")
 
     content: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # 本任务实际所用模型来源（供应商档案）的快照。ADR-036：在调度器 fork 认领时写入当时生效的
+    # AgentProvider.provider_id，终态据此扣对应来源的积分池——不这么做的后果：管理员中途切换生效
+    # 档案，会把账扣到"换了之后的那套"上，扣错缸。可空：未配来源 / 存量任务为 NULL。
+    # 迁移走 _MIGRATIONS 补列（可空，不升 SCHEMA_VERSION）。
+    provider_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     # 素材来源（JSON 文本）。ADR-019 决策 2 把 engine.submit 从请求线程搬进调度器，
     # 于是认领时必须能还原 sources —— 它原先只在请求线程的栈上活着，从不入库。
     # 这是搬家的**硬前置**：漏了这一列，带上传文件的草稿任务会静默丢掉素材。
@@ -290,6 +295,11 @@ class AgentProvider(Base):
     name: Mapped[str] = mapped_column(String(120))
     values: Mapped[str] = mapped_column(Text, default="{}")  # JSON：字段名 → 值
     is_active: Mapped[int] = mapped_column(Integer, default=0)  # 0|1，见上面的部分唯一索引
+    # 该模型来源的积分余额（ADR-036），内部单位「微积分」整数（1 积分 = 100 万微积分）。
+    # NULL = 未配置该来源额度 → 不受来源闸限制（沿用 ADR-016 空值≠0 精神，避免存量来源默认 0 锁死全站）；
+    # 管理员在积分页填了数值后才按数值扣减，扣到 ≤0 拦下走这套来源的任务。
+    # 迁移走 _MIGRATIONS 补列（可空，不升 SCHEMA_VERSION）。
+    credit_balance: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[str] = mapped_column(String(32))
     updated_at: Mapped[str] = mapped_column(String(32))
     updated_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
@@ -302,6 +312,55 @@ class AgentProvider(Base):
             sqlite_where=text("is_active = 1"),
         ),
     )
+
+
+class CreditAccount(Base):
+    """身份积分账户（ADR-036）：用户与访客共用一张表，按身份自动建行。
+
+    - subject_id：登录用户=user_id；未登录访客=visitor_id。两族 id 命名空间天然不撞
+      （user_id 是 uuid4 hex、visitor_id 是 token_urlsafe），故单列唯一即可。
+    - subject_kind：user | visitor，仅作展示与统计标记，不参与扣费判定。
+    - balance：内部单位「微积分」整数（1 积分 = 100 万微积分），可为负（最后一条任务透支）。
+      扣分量恰等于任务 total_tokens（1 微积分 = 1 token，见 ADR-036 决策六）。
+      刻意不用浮点：余额会被反复加减，浮点累加会漂；整数无此问题。
+
+    不往 users 表塞假访客账号——访客只在积分账本里有行，登录体系不受污染。
+    新表：由 create_all 直接建，无需 _MIGRATIONS、不升 SCHEMA_VERSION。
+    """
+    __tablename__ = "credit_accounts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    subject_id: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    subject_kind: Mapped[str] = mapped_column(String(16), default="user")  # user|visitor
+    balance: Mapped[int] = mapped_column(Integer, default=0)  # 微积分，可负
+    created_at: Mapped[str] = mapped_column(String(32))
+    updated_at: Mapped[str] = mapped_column(String(32))
+
+
+class CreditTransaction(Base):
+    """积分变动流水（ADR-036）：一笔任务扣费/一次管理员充扣/一次访客并入都留一行。
+
+    - scope：identity（动的是某身份余额）| provider（动的是某模型来源池）。
+      一条消耗任务会产生两行：一行扣身份、一行扣来源，各自 balance_after 独立快照。
+    - amount：微积分，扣为负、充为正。
+    - reason：consume(生成/修改/重试合一，细分靠 task_type)/recharge/deduct/merge/usage_unrecorded。
+    - 未记录用量（token_usage 为 NULL）不扣费，但仍写一行 amount=0、reason=usage_unrecorded 做证据，
+      与 ADR-016"未记录不是 0"同源——让人看得见"这条跑过但没计量"，而不是凭空消失。
+    """
+    __tablename__ = "credit_transactions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    subject_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    subject_kind: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    provider_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    scope: Mapped[str] = mapped_column(String(16))  # identity|provider
+    job_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    task_type: Mapped[str | None] = mapped_column(String(16), nullable=True)  # draft/output/revise
+    amount: Mapped[int] = mapped_column(Integer, default=0)  # 微积分
+    reason: Mapped[str] = mapped_column(String(24))
+    balance_after: Mapped[int | None] = mapped_column(Integer, nullable=True)  # 该池变动后快照，来源未配置时为 NULL
+    operator_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[str] = mapped_column(String(32))
 
 
 def make_engine(database_url: str):

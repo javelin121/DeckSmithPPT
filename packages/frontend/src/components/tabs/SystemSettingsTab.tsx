@@ -33,8 +33,9 @@ import {
   Typography,
   message,
 } from 'antd';
-import { KeyRound, RotateCcw, Save, SlidersHorizontal } from 'lucide-react';
+import { KeyRound, RotateCcw, Save, SlidersHorizontal, Coins } from 'lucide-react';
 import AgentSettingsPanel from './AgentSettingsPanel';
+import CreditsTab from './CreditsTab';
 import {
   ApiError,
   getSystemSettings,
@@ -72,8 +73,8 @@ function describeLoadError(e: unknown): string {
 
 export default function SystemSettingsTab() {
   const [messageApi, contextHolder] = message.useMessage();
-  /** 当前子标签：任务调度 / Agent 设置（两件事的保存动作不一样，不摆同一页） */
-  const [pane, setPane] = useState<'scheduler' | 'agent'>('scheduler');
+  /** 当前子标签：任务排队 / 模型来源 / 积分（各管各的保存动作，不摆同一页） */
+  const [pane, setPane] = useState<'scheduler' | 'agent' | 'credits'>('scheduler');
   const [data, setData] = useState<SystemSettingsView | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -221,14 +222,16 @@ export default function SystemSettingsTab() {
   const panes = [
     { key: 'scheduler', label: '任务排队', icon: SlidersHorizontal },
     { key: 'agent', label: '模型来源', icon: KeyRound },
+    { key: 'credits', label: '积分', icon: Coins },
   ] as const;
 
+  // 积分这一路放开成随浏览器宽度（表格列多、需要横向空间）；其余两路维持原限宽居中。
+  const wrapStyle = pane === 'credits'
+    ? { width: '100%' }
+    : { maxWidth: pane === 'agent' ? 1000 : 880, margin: '0 auto' };
+
   return (
-    // 限宽 + 居中：与 globals.css 里子标签胶囊、当前项目行同一套路。
-    // 只给 maxWidth 不给 margin:auto 会让整块靠左，宽屏下右侧空一大片。
-    // 表单说明文字较长，铺满整屏反而不好读，所以保留宽度上限；
-    // Agent 设置那张表列多，窄了会横向挤，故只在那一个标签放宽到 1000。
-    <div style={{ maxWidth: pane === 'agent' ? 1000 : 880, margin: '0 auto' }}>
+    <div style={wrapStyle}>
       {contextHolder}
       <div className="subtabs">
         {panes.map((t) => {
@@ -339,6 +342,10 @@ export default function SystemSettingsTab() {
           它不是"几个标量"，而是多套档案 + 配置文件视图，形状超出注册表能表达的范围，
           所以单独一个标签；字段本身仍然由后端注册表下发，这里不写死任何键名。 */}
       {pane === 'agent' && <AgentSettingsPanel />}
+
+      {/* 积分（ADR-036）：作为系统设置的一个子标签，不再单列顶级模块。
+          充扣模型来源池、用户/访客积分、默认发放额度、消耗记录都在这里。 */}
+      {pane === 'credits' && <CreditsTab />}
     </div>
   );
 }

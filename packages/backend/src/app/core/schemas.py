@@ -112,6 +112,12 @@ class UserStatusUpdate(BaseModel):
     status: str  # enabled | disabled
 
 
+class ProfileUpdateRequest(_TrimmedUserInput):
+    """本人自助改资料：仅昵称、手机号。用户名/权限/密码不在此接口。"""
+    nickname: str | None = None
+    phone: str | None = None
+
+
 class UserPreferenceOut(BaseModel):
     default_engine: str | None = None
     default_pages: int | None = None
@@ -599,6 +605,8 @@ class AgentProviderProfileOut(BaseModel):
     created_at: str | None = None
     updated_at: str | None = None
     updated_by: str | None = None
+    #: 模型来源积分余额（积分，float）；None = 未配置该来源额度、不受来源闸限制（ADR-036）
+    credit_balance: float | None = None
 
 
 class AgentProviderProfileIn(BaseModel):
@@ -645,3 +653,72 @@ class ProviderProbeResultOut(BaseModel):
     elapsed_ms: int | None = None
     note: str | None = None
     consumed_quota: bool = True
+
+
+# ── 积分系统（ADR-036）─────────────────────────────────────────────
+class CreditAccountOut(BaseModel):
+    """一个身份的积分账户（用户或访客）。余额以「积分」呈现（float）。"""
+    subject_id: str
+    subject_kind: str  # user | visitor
+    #: 便于管理员认出是谁：用户取昵称/用户名，访客取短标识（不甩整串令牌）
+    display_name: str | None = None
+    balance_credits: float
+    #: 是否已建积分账：false=该用户还没账（首次使用才按默认额度起手，或管理员先充值）
+    provisioned: bool = True
+    created_at: str | None = None
+    updated_at: str | None = None
+
+
+class CreditTransactionOut(BaseModel):
+    """一条积分流水。scope 指明本笔动的是身份池还是来源池。"""
+    id: int
+    scope: str  # identity | provider
+    reason: str  # consume | recharge | deduct | grant_default | merge | usage_unrecorded
+    amount_credits: float
+    subject_id: str | None = None
+    subject_kind: str | None = None
+    provider_id: str | None = None
+    job_id: str | None = None
+    task_type: str | None = None
+    balance_after_credits: float | None = None
+    operator_id: str | None = None
+    created_at: str
+
+
+class CreditProviderOut(BaseModel):
+    """模型来源积分池的一行（仅积分页需要的字段）。"""
+    provider_id: str
+    name: str
+    agent_id: str
+    is_active: bool
+    #: None = 未配置该来源额度、不受来源闸限制
+    credit_balance: float | None = None
+
+
+class CreditDefaultsOut(BaseModel):
+    new_user_credits: float
+    new_visitor_credits: float
+
+
+class CreditDefaultsIn(BaseModel):
+    #: None = 不改动该项
+    new_user_credits: float | None = None
+    new_visitor_credits: float | None = None
+
+
+class CreditChargeIn(BaseModel):
+    """管理员充值/扣除：正数=充值，负数=扣除，单位为积分。"""
+    delta_credits: float
+
+
+class CreditOverviewOut(BaseModel):
+    """积分页概览：身份账户 + 模型来源池 + 默认发放额度。"""
+    accounts: list[CreditAccountOut] = Field(default_factory=list)
+    providers: list[CreditProviderOut] = Field(default_factory=list)
+    defaults: CreditDefaultsOut
+
+
+class CreditMeOut(BaseModel):
+    """个人设置「个人信息」用：本人积分余额 + 近期消耗明细（只读）。"""
+    balance_credits: float = 0.0
+    transactions: list[CreditTransactionOut] = Field(default_factory=list)

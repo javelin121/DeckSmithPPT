@@ -476,6 +476,11 @@ def test_单身份未完成任务达上限时提交被拒(db):
     db.add(user)
     db.commit()
 
+    # 积分门控（ADR-036）：先给 u1 充足余额，让用例聚焦"未完成任务数上限"这道闸，
+    # 不被积分闸抢先拦下（积分闸在粗闸之后判定，但余额不足会在第一次 submit 就 409）。
+    from app.service.credits import credit_service
+    credit_service.charge_identity(db, "u1", 100, reason="recharge", operator_id="sys")
+
     eng = FakeEngine()
     svc = JobService(JobRepo(), engine_factory=lambda name: eng)
     identity = Identity(user=user, visitor_id=None)

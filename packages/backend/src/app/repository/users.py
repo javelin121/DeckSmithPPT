@@ -128,6 +128,25 @@ class UserRepo:
         db.refresh(obj)
         return self.to_dict(obj)
 
+    def update_self_profile(self, db, user_id: str, *, nickname: str | None = None,
+                            phone: str | None = None) -> dict | None:
+        """自助改本人资料：只动昵称/手机号，用户名与权限不碰。所有登录角色（含 manager）都可改自己。
+
+        与管理员那条 `update` 的区别：管理员那条拒绝动 manager（防越权改内置账号）；
+        本方法只被"改自己"调用（路由用 require_login 传入的当前用户 id），不存在越权对象。
+        """
+        obj = self.get_raw(db, user_id)
+        if obj is None:
+            return None
+        if nickname is not None:
+            obj.nickname = nickname
+        if phone is not None:
+            obj.phone = phone
+        obj.updated_at = _now()
+        db.commit()
+        db.refresh(obj)
+        return self.to_dict(obj)
+
     def set_password(self, db, user_id: str, new_password: str) -> None:
         obj = self.get_raw(db, user_id)
         if obj is None:
