@@ -55,6 +55,8 @@ deploy/.env.bak-*
 
 # 调研与运维笔记，本地留存不入库
 docs/research/
+# 运行环境事实（含内网 IP/机器别名），本地留存不入库
+docs/运维事实速查.md
 
 # 内部设计文档（vc_design），本地留存不入库
 docs/vc_design/
