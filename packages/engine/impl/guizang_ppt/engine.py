@@ -72,6 +72,9 @@ _STYLE_LABEL = {"magazine": "电子杂志 × 电子墨水（magazine）", "swiss
 _STYLE_UI_LABEL = {"magazine": "电子杂志风", "swiss": "瑞士国际主义"}
 #: 运维日志用：界面句子只说结论，缺了什么组件由这里留痕（文案改造定档 2026-11-03）
 logger = logging.getLogger("decksmith.engine.guizang_ppt")
+
+# job.json 的读改写锁：**模块级**，全部引擎实例共享（理由见 __init__ 内注释）。
+_JOB_IO_LOCK = threading.Lock()
 _THEME_LABEL = {
     "magazine_theme": {
         "monocle": "monocle（墨水经典）",
@@ -215,7 +218,10 @@ class GuizangPptEngine(OutputEngine):
         self.max_resume_attempts = max_resume_attempts
         # pump 线程 / supervisor 线程 / 轮询 status() 都会读改写 job.json，
         # 无锁会互相覆盖（例如 pump 写 session_id 时把 supervisor 写的状态抹掉）。
-        self._lock = threading.Lock()
+        # 锁必须是**类级共享**的：本引擎经 factory 每次取用都新建实例（调度器轮询与
+        # submit 时的引擎不是同一个对象），实例锁互不相识等于没锁——生产曾因此把
+        # 在跑任务的 job.json 并发写坏、进程句柄丢失，任务被误判失败（2026-11-27）。
+        self._lock = _JOB_IO_LOCK
 
     # ── 运行前置条件（协议可选钩子，见 engine.core.protocol.OutputEngine）──
     def prepare_runtime(self, job_dir: Path | None = None) -> str | None:
@@ -253,17 +259,42 @@ class GuizangPptEngine(OutputEngine):
         p = self._job_dir(job_id) / "job.json"
         if not p.exists():
             return {}
-        try:
-            return json.loads(p.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError):
-            return {}
+        # 半截 JSON 大多是撞上「写一半」：原子写（见 _write_job）之后理论上读不到半截，
+        # 但历史残留/外力损坏仍可能——先短重试，仍坏就如实报警，绝不静默当 {} 用：
+        # 静默 {} 曾让引擎"认不出自己的进程"，把在跑任务误判成失败（2026-11-27 生产事故）。
+        for attempt in range(3):
+            try:
+                loaded = json.loads(p.read_text(encoding="utf-8"))
+                return loaded if isinstance(loaded, dict) else {}
+            except json.JSONDecodeError:
+                if attempt < 2:
+                    time.sleep(0.05)
+            except OSError:
+                return {}
+        logger.error("job.json 损坏且重试无效：%s", p)
+        return {}
 
     def _write_job(self, job_id: Any, **fields: Any) -> dict:
         with self._lock:
             p = self._job_dir(job_id) / "job.json"
             data = self._read_job(job_id)
+            if not data and p.exists():
+                # 文件在但读不出内容：先保全现场再重建，绝不无声覆盖丢证据。
+                # 文件名带 uuid：同一秒内两次损坏也不得互相覆盖丢证。
+                backup = p.with_name(
+                    f"job.json.corrupt-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}-{uuid.uuid4().hex[:6]}"
+                )
+                try:
+                    p.replace(backup)
+                    logger.error("job.json 不可解析，已留证 %s 并按本次字段重建", backup)
+                except OSError:
+                    logger.error("job.json 不可解析且留证失败：%s", p)
             data.update(fields)
-            p.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+            # 原子写：临时文件 + os.replace，读方永远看到完整新文件或完整旧文件，
+            # 不会再读到 write_text 截断到重写之间的半截 JSON。
+            tmp = p.with_name(f".job.json.tmp-{uuid.uuid4().hex[:8]}")
+            tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+            os.replace(tmp, p)
             return data
 
     @staticmethod

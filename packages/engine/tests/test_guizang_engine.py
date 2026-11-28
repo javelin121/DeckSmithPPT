@@ -568,3 +568,73 @@ def test_引擎不把prompt放进argv且以stdin管道启动(engine_factory, mon
     assert all(len(a) < _MAX_ARG for a in argv), "prompt 不得作为命令行参数：任一项须 < 128KB"
     assert captured["kwargs"].get("stdin") is sp.PIPE, "必须以 stdin=subprocess.PIPE 启动"
     assert captured.get("stdin_len", 0) > _MAX_ARG, "整段 prompt 应确实经 stdin 写入"
+
+
+# ── job.json 并发完整性（2026-11-27 生产事故回归）──
+def test_跨实例共享锁且写入原子(engine_factory):
+    """factory 每次取用都新建实例：修复为模块级共享锁 + 原子写（tmp+os.replace）。
+    本测试双重守门：
+    ① 两个实例**都写**——若锁退回实例级，读-改-写交错会丢字段（lost-update 被检出）；
+    ② 读者直接对裸文件 json.loads——若写退回非原子 write_text，会读到半截（解析失败被计数）。
+    反证：把任一修复退回，本测试必红。"""
+    import json as _json
+    import threading
+
+    a = engine_factory()
+    b = engine_factory()
+    jid = a.submit(content="# t\n内容", title="t", pages=1)
+    a._write_job(jid, pid=12345, started_at=1.0)
+    jp = a._job_dir(jid) / "job.json"
+
+    stop = threading.Event()
+    torn: list[str] = []
+
+    def raw_reader():
+        """裸读文件并解析：只验证原子性，不经过 _read_job 的重试兜底。"""
+        while not stop.is_set():
+            raw = jp.read_text(encoding="utf-8")
+            try:
+                _json.loads(raw)
+            except Exception as exc:
+                torn.append(f"读到非完整 JSON（len={len(raw)}）：{exc}")
+
+    t = threading.Thread(target=raw_reader, daemon=True)
+    t.start()
+    try:
+        # 两实例并发写不同字段：锁失效（实例级）时合并基底互踩，字段会丢。
+        for i in range(150):
+            a._write_job(jid, mark_a=f"a{i}")
+            b._write_job(jid, mark_b=f"b{i}")
+    finally:
+        stop.set()
+        t.join(timeout=2)
+    assert not torn, torn[:3]
+    final = b._read_job(jid)
+    assert final.get("pid") == 12345 and final.get("status"), "并发写不得丢已有字段"
+    assert final.get("mark_a") and final.get("mark_b"), "两实例的字段都不得被对方覆盖"
+
+
+def test_损坏的job_json留证重建且不静默清底(engine_factory, caplog):
+    """job.json 半截时：读方不得把 {} 当真数据用，写方必须先留证再重建。"""
+    import json
+    import logging as _logging
+
+    eng = engine_factory()
+    jid = eng.submit(content="# t\n内容", title="t", pages=1)
+    jp = eng._job_dir(jid) / "job.json"
+    jp.write_text('{"status": "runn', encoding="utf-8")  # 模拟半截
+
+    with caplog.at_level(_logging.ERROR, logger="decksmith.engine.guizang_ppt"):
+        assert eng._read_job(jid) == {}
+        eng._write_job(jid, status="completed")
+    backups = list(eng._job_dir(jid).glob("job.json.corrupt-*"))
+    assert len(backups) == 1, "损坏现场必须留证"
+    # 同一秒内第二次损坏：备份名含 uuid，不得覆盖上一次留证。
+    jp.write_text('{"status": "runn', encoding="utf-8")
+    eng._write_job(jid, status="completed")
+    backups = list(eng._job_dir(jid).glob("job.json.corrupt-*"))
+    assert len(backups) == 2, f"同秒二次损坏不得覆盖留证：{[b.name for b in backups]}"
+    assert "半截" not in (jp.read_text(encoding="utf-8"))
+    data = json.loads(jp.read_text(encoding="utf-8"))
+    assert data["status"] == "completed"
+    assert any("损坏" in r.message for r in caplog.records), "损坏必须报 ERROR 不得静默"

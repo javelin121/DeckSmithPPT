@@ -316,6 +316,9 @@ export default function GenerationJobsPanel({
                 {outputEngines.find((e) => e.name === drawer.engine)?.display_name || '-'}
               </Descriptions.Item>
               <Descriptions.Item label="创建时间">{formatDate(drawer.created_at)}</Descriptions.Item>
+              <Descriptions.Item label="任务编号（供报障核对）">
+                <span style={{ fontFamily: 'monospace' }}>{drawer.job_id.slice(0, 8)}</span>
+              </Descriptions.Item>
               {isTerminal(drawer.status) && (
                 <Descriptions.Item label="消耗">
                   {tokenUsageTotal(drawer.token_usage)}
