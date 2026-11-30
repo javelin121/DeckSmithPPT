@@ -1,10 +1,11 @@
-"""ppt_master_v6 引擎实现（专供上游 ppt-master v6.6.0 技能）。
+"""ppt_master_v6 引擎实现（专供上游 ppt-master v6 线技能）。
 
 独立实现，不继承、不复用 `ppt_master`（ADR-015：双引擎策略——`ppt_master` 锁旧版技能、
-本引擎专供 v6.6.0，各自演化互不牵连）。驱动 `lib/ppt-master-v6/`（钉在 tag v6.6.0 的
-submodule）走其路由式工作流生成原生可编辑 PPTX。与旧引擎的关键差异：
+本引擎专供 v6 线，各自演化互不牵连）。驱动 `lib/ppt-master-v6/`（submodule 钉住具体提交，
+代码里不写死小版本号；当前实际版本以 `git -C lib/ppt-master-v6 describe --tags` 与该技能
+`SKILL.md` 的 `version:` 字段为准）走其路由式工作流生成原生可编辑 PPTX。与旧引擎的关键差异：
   - 技能仓库根指向 `lib/ppt-master-v6`；
-  - prompt **全量接线** v6.6 参数（route_profile / generation_mode / pptx_structure_mode /
+  - prompt **全量接线** v6 参数（route_profile / generation_mode / pptx_structure_mode /
     format / notes / animation / style / mode），并默认钉 `quick-generate` 保证无人值守可复现；
   - 逐页产物定位带「非空页 SVG 才算落定」的实质校验（v6 的 quick-generate 会让 project_manager
     先在技能仓库 projects/ 落下 svg_output 为空的脚手架，旧版「目录存在即 pin」会把预览钉死在空壳）。
@@ -120,7 +121,7 @@ def strip_source_noise(md: str) -> str:
 
 
 class PptMasterV6Engine(PptEngine):
-    """通过 ppt-master v6.6.0 工作流生成 PPTX（长任务、异步）。
+    """通过 ppt-master v6 工作流生成 PPTX（长任务、异步）。
 
     jobs_root 来自 config（环境变量 DECKSMITH_JOBS_ROOT > .env > 默认 outputs/jobs），
     部署时可通过环境变量改路径，无需改代码。状态机：running -> completed/failed/timeout。
@@ -505,7 +506,7 @@ class PptMasterV6Engine(PptEngine):
         ):
             if ep.get(key):
                 lines.append(f"- {key}（{label}）：{ep[key]}")
-        return f"""请根据以下内容生成 PPT（走 ppt-master v6.6.0 生成路线）：
+        return f"""请根据以下内容生成 PPT（走 ppt-master v6 生成路线）：
 
 标题：{title}
 页数：{pages}

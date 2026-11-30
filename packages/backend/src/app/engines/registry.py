@@ -66,7 +66,7 @@ GUIZANG_PPT_PARAMS = _load_guizang_ppt_params()
 # 新增引擎只需在此与 ENGINE_REGISTRY 各加一项，factory 与 entrypoint 无需改动。
 _ENGINE_CLASSES: dict[str, tuple[str, str]] = {
     "ppt_master": ("engine.impl.ppt_master.engine", "PptMasterEngine"),
-    # 专供上游 ppt-master v6.6.0 的独立引擎（ADR-015 双引擎策略），不继承 ppt_master
+    # 专供上游 ppt-master v6 线的独立引擎（实际钉定版本见子模块指针，不在文案里写死）（ADR-015 双引擎策略），不继承 ppt_master
     "ppt_master_v6": ("engine.impl.ppt_master_v6.engine", "PptMasterV6Engine"),
     # 草稿与输出分属两个类：能力位按实现类探测，同类注册两名会让草稿被误标 page_preview
     "ppt_master_draft": ("engine.impl.ppt_master.engine", "PptMasterDraftEngine"),
@@ -176,8 +176,8 @@ ENGINE_REGISTRY = {
     },
     "ppt_master_v6": {
         "name": "ppt_master_v6",
-        "display_name": "PPT Master 6.6 版",
-        "description": "PPT Master 6.6 版生成方式，比标准版多出内容类型、配图来源等可选设置",
+        "display_name": "PPT Master V6 版",
+        "description": "PPT Master V6 版生成方式，比标准版多出内容类型、配图来源等可选设置",
         "engine_type": "output",  # 输出引擎
         "params_schema": PPT_MASTER_V6_PARAMS,
     },
