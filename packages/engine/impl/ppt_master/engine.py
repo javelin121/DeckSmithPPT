@@ -537,6 +537,10 @@ class PptMasterEngine(PptEngine):
   不要用相对路径，也不要 `cd` 进 skills/ 或 projects/ 子目录。
 - **产物落点（硬约束）**：本次任务的工作目录是 {job_dir}。项目初始化与全部中间产物、
   导出文件都必须落在该目录下的 `projects/` 内；**严禁**向技能仓库 {root} 内写入或创建任何文件。
+- **路线钉死（硬约束）**：本次只走说明书里的 **Generate PPTX（默认/quick-generate）路线**，
+  从 Markdown 素材生成新演示文稿。**禁止**进入 `edit-native-pptx`、`create-template` 等
+  其它顶层路由——即使 AGENTS.md 的速查表看起来允许、即使用户素材是 .pptx，也不改道。
+  （理由：本引擎的产物协议、逐页预览与导出闸只对接了 Generate 路线，改道会静默产出对不上的产物。）
 """
 
     # ── PptEngine 协议 ──
