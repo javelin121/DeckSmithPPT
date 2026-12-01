@@ -24,7 +24,7 @@ import yaml
 
 REPO = Path(__file__).resolve().parents[2]
 BACKEND_SRC = REPO / "packages" / "backend" / "src"
-for p in (str(BACKEND_SRC), str(REPO / "packages")):
+for p in (str(BACKEND_SRC), str(REPO / "packages"), str(REPO / "tests" / "contract")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
@@ -44,7 +44,8 @@ def _identity(role=None, user_id=None, visitor_id=None):
 def test_ghost_endpoint_is_gone_from_contract_and_app():
     assert GHOST_PATH not in DOC["paths"], "契约里还挂着已下线的接口"
     from app.main import app
-    live = {r.path for r in app.routes}
+    from route_probe import paths as _impl_paths  # 摊平 app.routes：fastapi 0.141 起 include_router
+    live = _impl_paths(app)  # 的内容包在 _IncludedRouter 里，直接取 .path 会漏读成「不存在」
     assert GHOST_PATH not in live, "契约删了但实现还在＝没人知道却开着的口子"
 
 

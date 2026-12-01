@@ -467,6 +467,10 @@ export default function DraftsPanel({
         if (value === undefined || value === null || value === '') continue;
         if (Array.isArray(value) && value.length === 0) continue; // 多选清空＝没选，不下发空数组
         if (!dependencySatisfied(genEngineProps[key], rawParams)) continue;
+        // 取值不在本引擎契约枚举里的，一律不下发：界面上出现的英文原值（如切引擎残留的
+        // swiss）既不该显示，也不该当真一次选择送进引擎。
+        const allowed = genEngineProps[key]?.enum;
+        if (allowed?.length && !allowed.includes(value as never)) continue;
         engineParams[key] = value;
       }
       if (genEngineProps.pages && values.pages != null) engineParams.pages = values.pages;

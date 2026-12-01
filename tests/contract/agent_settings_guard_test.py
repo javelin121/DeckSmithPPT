@@ -23,9 +23,11 @@ import yaml
 
 REPO = Path(__file__).resolve().parents[2]
 BACKEND_SRC = REPO / "packages" / "backend" / "src"
-for p in (str(BACKEND_SRC), str(REPO / "packages")):
+for p in (str(BACKEND_SRC), str(REPO / "packages"), str(REPO / "tests" / "contract")):
     if p not in sys.path:
         sys.path.insert(0, p)
+
+from route_probe import endpoint_set  # noqa: E402  # 跨 FastAPI 版本摊平 app.routes
 
 from app.core.agent_registry import AGENTS, FIELD_TYPES, agent_spec  # noqa: E402
 from app.main import app  # noqa: E402
@@ -153,15 +155,13 @@ def test_渲染路径下不许出现需重启才生效的字段(env_case):
 # ───────────────── 3. 契约与实现双向相等 ─────────────────
 
 def _impl_admin_routes() -> set[tuple[str, str]]:
-    out: set[tuple[str, str]] = set()
-    for route in app.routes:
-        path = getattr(route, "path", "")
-        if not path.startswith("/api/admin/"):
-            continue
-        for method in getattr(route, "methods", set()) or ():
-            if method in ("GET", "POST", "PUT", "PATCH", "DELETE"):
-                out.add((method.lower(), path))
-    return out
+    """实现侧的管理端接口。
+
+    必须走 `route_probe` 摊平，不能直接遍历 `app.routes` 取 `.path`：fastapi 0.141 把
+    `include_router` 的内容包进 `_IncludedRouter`（顶层 12 项里 8 项没有 `.path`），
+    直接取会把明明存在的 16 条 `/api/admin/*` 读成「后端没实现」——本条看守 2026-11 就是这么假红。
+    """
+    return endpoint_set(app, prefix="/api/admin/")
 
 
 def _contract_admin_routes() -> set[tuple[str, str]]:
