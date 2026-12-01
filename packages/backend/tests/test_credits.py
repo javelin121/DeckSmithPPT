@@ -12,6 +12,7 @@
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -26,6 +27,7 @@ for p in (str(_BACKEND_SRC), str(_PACKAGES)):
 from fastapi import HTTPException  # noqa: E402
 from app.models import Base, AgentProvider, make_engine, make_session_factory  # noqa: E402
 from app.repository.credits import CreditRepo  # noqa: E402
+from app.repository.jobs import JobRepo as JobRepoForStamp  # noqa: E402
 from app.service.credits import credit_service, MICRO_PER_CREDIT  # noqa: E402
 
 
@@ -174,3 +176,125 @@ def test_首次消耗才按默认额度起手(db):
     credit_service.set_default_credits(db, new_user=30, new_visitor=30, operator_id="m")
     acct = credit_service.ensure_account(db, "first_use", "user")  # grant_default 默认 True
     assert acct.balance == 30 * MICRO_PER_CREDIT
+
+
+# ── 消耗来源可核对（ADR-036 2026-12-01）──
+def _mk_job(db, job_id, **kw):
+    from app.repository.jobs import JobRepo
+    ts = "2026-12-01T00:00:00+00:00"
+    JobRepo().create(db, job_id=job_id, project_id="p1", task_type="output", status="running",
+                     engine="ppt_master_v6", agent="claude", content_style="marketing_promo",
+                     engine_params={}, content="# 草稿", created_at=ts, updated_at=ts, **kw)
+    return JobRepo().get(db, job_id)
+
+
+def test_consume两行流水带引擎用量快照与口径_并返回实扣(db):
+    from app.service.credits import RATE_ID
+    credit_service.ensure_account(db, "u1", "user", grant_default=False)
+    _make_provider(db, "p1", credit_balance=200 * MICRO_PER_CREDIT)
+    usage = _usage(4_500_000)
+    cost = credit_service.consume_on_finalize(db, {
+        "job_id": "j1", "created_by": "u1", "provider_id": "p1", "task_type": "output",
+        "engine": "ppt_master_v6", "token_usage": usage})
+    assert cost == 4_500_000
+    for t in CreditRepo().list_txns(db, job_id="j1"):
+        assert t.engine == "ppt_master_v6"
+        assert t.rate == RATE_ID
+        assert json.loads(t.token_usage) == usage
+    ident = [t for t in CreditRepo().list_txns(db, job_id="j1") if t.scope == "identity"][0]
+    assert ident.provider_id is None   # 身份行不补 provider_id：按来源筛的求和语义保持"一行只动一个池"
+    # 用量未记录：证据行也带引擎与口径，让人看出"这条是哪个引擎跑的、只是没计量"
+    assert credit_service.consume_on_finalize(db, {
+        "job_id": "j2", "created_by": "u1", "engine": "guizang_ppt", "token_usage": None}) is None
+    ev = CreditRepo().list_txns(db, job_id="j2")[0]
+    assert (ev.reason, ev.engine, ev.rate) == ("usage_unrecorded", "guizang_ppt", RATE_ID)
+
+
+def test_consume_and_stamp回写实扣且幂等_扣账异常返回None不改任务(db):
+    credit_service.ensure_account(db, "u1", "user", grant_default=False)
+    row = _mk_job(db, "j_stamp", created_by="u1", token_usage=_usage(2_000_000))
+    assert row["credits_charged"] is None
+
+    assert credit_service.consume_and_stamp(db, row, JobRepoForStamp()) == 2_000_000
+    stamped = JobRepoForStamp().get(db, "j_stamp")
+    assert stamped["credits_charged"] == 2.0           # 行字典出积分
+    assert stamped["status"] == "running"              # 回写不碰终态/状态
+    # 再扣一次（模拟误调用）：账本会再扣（调用方须靠 CAS 保证只进来一次），但 credits_charged 不被覆盖
+    credit_service.consume_and_stamp(db, stamped, JobRepoForStamp())
+    assert JobRepoForStamp().get(db, "j_stamp")["credits_charged"] == 2.0
+    # 扣账抛异常：吞掉、返回 None，任务行不动
+    def boom(*_a, **_k):
+        raise RuntimeError("ledger down")
+    orig = credit_service.consume_on_finalize
+    credit_service.consume_on_finalize = boom
+    try:
+        assert credit_service.consume_and_stamp(db, stamped, JobRepoForStamp()) is None
+    finally:
+        credit_service.consume_on_finalize = orig
+    assert JobRepoForStamp().get(db, "j_stamp")["credits_charged"] == 2.0
+
+
+def test_流水出参批量联出任务标题_任务被删则None_账本引擎优先(db):
+    from app.repository.jobs import JobRepo
+    _mk_job(db, "j_t", title="季度汇报")
+    credit_service.ensure_account(db, "u1", "user", grant_default=False)
+    credit_service.consume_on_finalize(db, {
+        "job_id": "j_t", "created_by": "u1", "engine": "ppt_master_v6", "token_usage": _usage(10)})
+    CreditRepo().add_txn(db, scope="identity", reason="recharge", amount=5, subject_id="u1",
+                         job_id="j_gone", balance_after=5)  # 任务已级联删除的流水
+    CreditRepo().add_txn(db, scope="identity", reason="grant_default", amount=1, subject_id="u1",
+                         job_id="j_t")                    # 加列之前的旧行：engine 为空 → 回落 jobs.engine
+
+    rows = credit_service.txn_outs_with_job(db, CreditRepo().list_txns(db, subject_id="u1"))
+    outs = {o["job_id"]: o for o in rows}
+    consume = next(o for o in rows if o["reason"] == "consume")
+    assert consume["job_title"] == "季度汇报" and consume["engine"] == "ppt_master_v6"
+    assert consume["token_usage"]["total_tokens"] == 10 and consume["rate"]
+    legacy = next(o for o in rows if o["reason"] == "grant_default")
+    assert legacy["engine"] == "ppt_master_v6"   # 账本列空 → 联表值兜底
+    assert outs["j_gone"]["job_title"] is None and outs["j_gone"]["engine"] is None
+
+
+def test_旧库升级补出流水三列与任务实扣列_历史行为NULL(tmp_path):
+    """v0.8.0 的 credit_transactions 是 create_all 直建的，之后加列必须走 _MIGRATIONS；
+    漏了这组，老库插流水直接 500（积分测试全部用新库，测不到这条）。"""
+    import sqlite3
+    from app.core.db import run_startup_migrations
+
+    db_path = tmp_path / "decksmith.db"
+    conn = sqlite3.connect(db_path)
+    with conn:
+        conn.executescript(
+            "CREATE TABLE projects (id INTEGER PRIMARY KEY, project_id VARCHAR(64) UNIQUE,"
+            " name VARCHAR(255) NOT NULL, created_at VARCHAR(32), updated_at VARCHAR(32));"
+            "CREATE TABLE presentations (id INTEGER PRIMARY KEY, presentation_id VARCHAR(64),"
+            " project_id VARCHAR(64), task_id VARCHAR(64), filename VARCHAR(255),"
+            " format VARCHAR(16), path VARCHAR(512), created_at VARCHAR(32));"
+            "CREATE TABLE jobs (id INTEGER PRIMARY KEY, job_id VARCHAR(64) UNIQUE,"
+            " project_id VARCHAR(64), status VARCHAR(16) NOT NULL, title VARCHAR(255),"
+            " pages INTEGER, engine VARCHAR(64), agent VARCHAR(32), engine_params TEXT,"
+            " content TEXT, result_path VARCHAR(512), error TEXT,"
+            " created_at VARCHAR(32), updated_at VARCHAR(32));"
+            "CREATE TABLE credit_transactions (id INTEGER NOT NULL, subject_id VARCHAR(64),"
+            " subject_kind VARCHAR(16), provider_id VARCHAR(64), scope VARCHAR(16) NOT NULL,"
+            " job_id VARCHAR(64), task_type VARCHAR(16), amount INTEGER NOT NULL,"
+            " reason VARCHAR(24) NOT NULL, balance_after INTEGER, operator_id VARCHAR(64),"
+            " created_at VARCHAR(32) NOT NULL, PRIMARY KEY (id));"
+        )
+        conn.execute("INSERT INTO jobs (job_id,status,engine,agent,engine_params,created_at,updated_at)"
+                     " VALUES ('old1','completed','ppt_master','claude','{}','t','t')")
+        conn.execute("INSERT INTO credit_transactions (scope,reason,amount,job_id,created_at)"
+                     " VALUES ('identity','consume',-4760000,'old1','t')")
+    conn.close()
+
+    run_startup_migrations(db_path)
+
+    c = sqlite3.connect(db_path)
+    txn_cols = {r[1] for r in c.execute("PRAGMA table_info(credit_transactions)")}
+    assert {"engine", "token_usage", "rate"} <= txn_cols
+    job_cols = {r[1] for r in c.execute("PRAGMA table_info(jobs)")}
+    assert "credits_charged" in job_cols
+    # 历史行停在 NULL：不回填估算（与 token_usage 的存量口径一致）
+    assert c.execute("SELECT engine, token_usage, rate FROM credit_transactions").fetchone() == (None, None, None)
+    assert c.execute("SELECT credits_charged FROM jobs").fetchone() == (None,)
+    c.close()

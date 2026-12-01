@@ -314,6 +314,78 @@ def test_运行中任务有cancel能力则真杀并落cancelled(db):
     assert out.token_usage is None       # 未上报就是未记录，不冒领也不抹掉（ADR-016）
 
 
+def test_取消运行中任务_按逐事件累计用量扣费并回写实扣(db, jobs_root):
+    """取消是先杀进程再落终态，result 不会来；用量取 pump 累计的 usage_partial（ADR-016 决策四修订），
+    与终态同一条 CAS 写入，CAS 成功才扣（与调度器 _finalize 互斥，全库只扣一次）。"""
+    from app.repository.credits import CreditRepo
+    from app.service.credits import credit_service, RATE_ID, MICRO_PER_CREDIT
+
+    credit_service.ensure_account(db, "u_bill", "user", grant_default=False)
+    credit_service.repo.set_account_balance(db, credit_service.repo.get_account(db, "u_bill"), 100 * MICRO_PER_CREDIT)
+    _mk(db, "run_bill", status="running", created_by="u_bill", engine="guizang_ppt")
+    partial = {"input_tokens": 3_000_000, "cache_creation_input_tokens": None,
+               "cache_read_input_tokens": 1_500_000, "output_tokens": 60_000, "total_tokens": 4_560_000}
+    d = jobs_root / "run_bill"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "job.json").write_text(json.dumps({"status": "running", "usage_partial": partial}), encoding="utf-8")
+
+    out = JobService(JobRepo(), engine_factory=lambda name: FakeEngine()).cancel(db, "run_bill")
+
+    assert out.status == "cancelled"
+    assert out.token_usage.model_dump() == partial
+    assert "按取消前累计用量计费" in out.status_detail
+    assert out.credits_charged == 4.56                       # 契约出积分
+    assert JobRepo().get(db, "run_bill")["credits_charged"] == 4.56  # 行字典与契约同单位（积分）；库列是微积分
+    assert credit_service.get_balance(db, "u_bill") == (100 - 4.56) * MICRO_PER_CREDIT
+    txns = CreditRepo().list_txns(db, job_id="run_bill")
+    assert [(t.scope, t.reason) for t in txns] == [("identity", "consume")]
+    t = txns[0]
+    assert t.engine == "guizang_ppt" and t.rate == RATE_ID
+    assert json.loads(t.token_usage)["total_tokens"] == 4_560_000
+    assert t.provider_id is None   # 身份行不补 provider_id：按来源筛流水的求和语义不变
+
+
+def test_取消时用量未记录_只留证据行不扣(db, jobs_root):
+    from app.repository.credits import CreditRepo
+    from app.service.credits import credit_service, MICRO_PER_CREDIT
+
+    credit_service.ensure_account(db, "u_noutil", "user", grant_default=False)
+    credit_service.repo.set_account_balance(db, credit_service.repo.get_account(db, "u_noutil"), 5 * MICRO_PER_CREDIT)
+    _mk(db, "run_noutil", status="running", created_by="u_noutil")
+    d = jobs_root / "run_noutil"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "job.json").write_text(json.dumps({"status": "running"}), encoding="utf-8")  # 一个用量都没记
+
+    out = JobService(JobRepo(), engine_factory=lambda name: FakeEngine()).cancel(db, "run_noutil")
+
+    assert out.status == "cancelled" and out.token_usage is None and out.credits_charged is None
+    assert credit_service.get_balance(db, "u_noutil") == 5 * MICRO_PER_CREDIT
+    assert [(t.reason, t.amount) for t in CreditRepo().list_txns(db, job_id="run_noutil")] == [("usage_unrecorded", 0)]
+
+
+def test_取消时CAS输给调度器_不再扣费(db, jobs_root, monkeypatch):
+    """杀进程的这几秒里调度器先落了真实终态并扣过：取消这边 CAS 失败就一分不能再扣（双扣的唯一窗口）。"""
+    from app.repository.credits import CreditRepo
+    from app.repository.jobs import JobRepo as JR
+    from app.service.credits import credit_service, MICRO_PER_CREDIT
+
+    credit_service.ensure_account(db, "u_race", "user", grant_default=False)
+    credit_service.repo.set_account_balance(db, credit_service.repo.get_account(db, "u_race"), 50 * MICRO_PER_CREDIT)
+    _mk(db, "run_race", status="running", created_by="u_race")
+    d = jobs_root / "run_race"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "job.json").write_text(json.dumps({"status": "running", "usage_partial": {
+        "input_tokens": 1, "cache_creation_input_tokens": None, "cache_read_input_tokens": None,
+        "output_tokens": 1, "total_tokens": 2}}), encoding="utf-8")
+
+    monkeypatch.setattr(JR, "cas_status", lambda self, db_, job_id, **kw: False)  # 模拟调度器抢先落终态
+    out = JobService(JR(), engine_factory=lambda name: FakeEngine()).cancel(db, "run_race")
+
+    assert credit_service.get_balance(db, "u_race") == 50 * MICRO_PER_CREDIT
+    assert CreditRepo().list_txns(db, job_id="run_race") == []
+    assert out.credits_charged is None
+
+
 def test_终态任务不可撤销(db):
     from fastapi import HTTPException
 

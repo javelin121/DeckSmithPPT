@@ -24,11 +24,15 @@ from sqlalchemy.orm import Session
 
 from ..core.db import SessionLocal, JOBS_ROOT
 from ..core import ownership, runtime_settings
+from ..core.job_json import engine_reported_usage
 from ..repository.jobs import (
     ProjectRepo, JobRepo, DraftRepo, DraftVersionRepo, PresentationRepo, SubPresentationRepo,
 )
 from ..repository.providers import AgentProviderRepo
 from .credits import credit_service
+
+#: 取消/超时后读 job.json 用量前给 pump 收尾的时间（秒）
+_CANCEL_USAGE_SETTLE_SECONDS = 0.3
 from ..core.schemas import (
     DeckRequest, JobOut, ProgressInfo, PageItem, JobPages, ReviseRequest,
 )
@@ -794,12 +798,27 @@ class JobService:
                 detail="正在生成的任务无法停止，仅可取消排队中的任务")
         if not self._terminate(engine, job_id):
             raise HTTPException(status_code=409, detail="停止未成功，任务仍在进行，请重试")
-        if not self.repo.cas_status(
-                db, job_id, from_status="running", status="cancelled",
-                status_detail="已取消", error="已由用户取消，生成已停止"):
-            # 我们杀进程的这段时间里调度器已把真实终态落了（比如它刚好跑完）。
-            # 谁先落谁赢，这里如实返回当前状态，不覆盖别人的结论。
-            pass
+        # 取消照扣（ADR-036 消耗来源可核对）：进程已被 terminate，result 事件不会再来，
+        # 用量只能取 pump 逐事件累计的 usage_partial（ADR-016 决策四修订）。
+        # 用量与终态写进**同一条** CAS——谁先落谁赢；CAS 失败说明调度器已按真实终态落库并扣过，这里不再扣。
+        # 进程已确认死亡，但 pump 线程可能还在处理管道尾部最后一次 message_stop：留一小段时间再读 job.json，
+        # 否则会少计一次模型调用（有界、只少不多）。
+        time.sleep(_CANCEL_USAGE_SETTLE_SECONDS)
+        fields: dict = {
+            "status": "cancelled",
+            "status_detail": "已取消",
+            "error": "已由用户取消，生成已停止",
+        }
+        usage = engine_reported_usage(job_id, prefer_partial=True)
+        if usage:
+            fields["token_usage"] = usage
+            fields["status_detail"] = "已取消（按取消前累计用量计费）"
+        if self.repo.cas_status(db, job_id, from_status="running", **fields):
+            fresh = self.repo.get(db, job_id)
+            if fresh is not None:
+                credit_service.consume_and_stamp(db, fresh, self.repo)
+        # else：我们杀进程的这段时间里调度器已把真实终态落了（比如它刚好跑完）。
+        # 谁先落谁赢，这里如实返回当前状态，不覆盖别人的结论。
         return self.get(db, job_id)
 
     @staticmethod

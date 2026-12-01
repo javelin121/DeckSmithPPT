@@ -61,6 +61,16 @@ _MIGRATIONS = {
         "provider_id": "ALTER TABLE jobs ADD COLUMN provider_id VARCHAR(64)",
         # 技能版本快照（提交时写入）：可空列，不升 SCHEMA_VERSION
         "skill_version": "ALTER TABLE jobs ADD COLUMN skill_version VARCHAR(64)",
+        # 账本实扣（ADR-036 消耗来源可核对，微积分整数）：终态扣费成功后回写，NULL=未入账/用量未记录
+        "credits_charged": "ALTER TABLE jobs ADD COLUMN credits_charged INTEGER",
+    },
+    # 积分流水表上线时由 create_all 直建（v0.8.0），之后的加列必须走这里：老库表已存在，
+    # create_all 不会补列——漏了这一组，插流水直接 500（同上文 2026-11-02 事故）。
+    "credit_transactions": {
+        # 消耗来源可核对（ADR-036）：引擎注册名 / 用量 JSON 快照 / 计费口径标识。均可空，不升版本。
+        "engine": "ALTER TABLE credit_transactions ADD COLUMN engine VARCHAR(64)",
+        "token_usage": "ALTER TABLE credit_transactions ADD COLUMN token_usage TEXT",
+        "rate": "ALTER TABLE credit_transactions ADD COLUMN rate VARCHAR(64)",
     },
     "projects": {
         "project_name": "ALTER TABLE projects ADD COLUMN project_name VARCHAR(255)",

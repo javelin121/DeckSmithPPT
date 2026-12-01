@@ -107,6 +107,9 @@ class Job(Base):
     # 本任务引擎主会话累计的 token 消耗，存为 JSON 文本（与 engine_params 同一存法）。
     # NULL = 未记录（存量任务、或引擎不上报用量），不得用 "0" 冒充（ADR-016）
     token_usage: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # 账本实扣（ADR-036 消耗来源可核对）：终态扣费成功后由调用方回写，微积分整数。
+    # NULL = 未入账（用量未记录、或扣账异常），不得用 0 冒充。
+    credits_charged: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     created_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
     updated_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
@@ -351,6 +354,9 @@ class CreditTransaction(Base):
     - reason：consume(生成/修改/重试合一，细分靠 task_type)/recharge/deduct/merge/usage_unrecorded。
     - 未记录用量（token_usage 为 NULL）不扣费，但仍写一行 amount=0、reason=usage_unrecorded 做证据，
       与 ADR-016"未记录不是 0"同源——让人看得见"这条跑过但没计量"，而不是凭空消失。
+    - 消耗来源可核对（ADR-036 2026-12-01）：consume 行另记 engine（引擎注册名）、token_usage
+      （用量 JSON 快照，与 jobs.token_usage 同形态）、rate（计费口径标识）。这三列是 v0.8.0
+      之后加的，老库靠 _MIGRATIONS["credit_transactions"] 补列（表本身仍由 create_all 建）。
     """
     __tablename__ = "credit_transactions"
 
@@ -361,6 +367,9 @@ class CreditTransaction(Base):
     scope: Mapped[str] = mapped_column(String(16))  # identity|provider
     job_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     task_type: Mapped[str | None] = mapped_column(String(16), nullable=True)  # draft/output/revise
+    engine: Mapped[str | None] = mapped_column(String(64), nullable=True)  # 引擎注册名（仅 consume 行）
+    token_usage: Mapped[str | None] = mapped_column(Text, nullable=True)  # 用量 JSON 快照（仅 consume 行）
+    rate: Mapped[str | None] = mapped_column(String(64), nullable=True)  # 计费口径标识，如 1_credit_per_1e6_tokens
     amount: Mapped[int] = mapped_column(Integer, default=0)  # 微积分
     reason: Mapped[str] = mapped_column(String(24))
     balance_after: Mapped[int | None] = mapped_column(Integer, nullable=True)  # 该池变动后快照，来源未配置时为 NULL

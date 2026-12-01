@@ -94,7 +94,7 @@ def list_transactions(
 ):
     rows = _repo.list_txns(db, subject_id=subject_id, provider_id=provider_id,
                            reason=reason, limit=limit, offset=offset)
-    return [CreditTransactionOut(**credit_service.txn_out(t)) for t in rows]
+    return [CreditTransactionOut(**o) for o in credit_service.txn_outs_with_job(db, rows)]
 
 
 @router.post("/api/admin/credits/identity/{subject_id}/charge", response_model=CreditAccountOut)
@@ -150,5 +150,5 @@ def my_transactions(limit: int = Query(default=50, ge=1, le=200),
     rows = _repo.list_txns(db, subject_id=user.user_id, limit=limit)
     return CreditMeOut(
         balance_credits=(acct.balance / 1_000_000) if acct else 0.0,
-        transactions=[CreditTransactionOut(**credit_service.txn_out(t)) for t in rows],
+        transactions=[CreditTransactionOut(**o) for o in credit_service.txn_outs_with_job(db, rows)],
     )

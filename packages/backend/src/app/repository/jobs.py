@@ -212,6 +212,8 @@ class JobRepo:
             "provider_id": obj.provider_id,
             # 技能版本快照（提交时按引擎钩子读上游说明书写入；NULL=读不到/存量任务）
             "skill_version": obj.skill_version,
+            # 账本实扣（契约与行字典一律出**积分**；库列是微积分，NULL=未入账/用量未记录）
+            "credits_charged": (obj.credits_charged / 1_000_000) if obj.credits_charged is not None else None,
             "created_by": obj.created_by,
             "updated_by": obj.updated_by,
             "created_at": obj.created_at,
@@ -266,6 +268,32 @@ class JobRepo:
         db.refresh(obj)
         return self._row_to_dict(obj)
 
+    def set_credits_charged_if_null(self, db, job_id: str, micro: int) -> bool:
+        """账本实扣回写（ADR-036 消耗来源可核对）：只在还没记过时写，幂等、不刷新 updated_at。
+
+        终态已由 cas_status 落定，之后没人再改 status 列；这里单列 UPDATE 不会覆盖别人的写入。
+        不刷新 updated_at：终态时间不该被账本回写推后。
+        """
+        res = db.execute(
+            update(Job)
+            .where(Job.job_id == job_id, Job.credits_charged.is_(None))
+            .values(credits_charged=int(micro))
+        )
+        db.commit()
+        return res.rowcount > 0
+
+    def job_briefs_by_ids(self, db, job_ids) -> dict[str, dict]:
+        """按 job_id 批量取 {title, engine}，供积分流水标出「哪条任务」。
+
+        任务被级联删除（访客项目整删）后流水仍在，这类 id 不在结果里，调用方回落显示短号。
+        """
+        ids = [j for j in dict.fromkeys(job_ids) if j]
+        if not ids:
+            return {}
+        rows = db.execute(
+            select(Job.job_id, Job.title, Job.engine).where(Job.job_id.in_(ids))
+        ).all()
+        return {jid: {"job_title": title, "engine": engine} for jid, title, engine in rows}
     # ── 调度器专用写入（ADR-019 决策 3/4）──────────────────────────────
     # 共同口径：**一律带前置条件**，以 rowcount 判定自己是否抢到；抢不到就放弃覆写，
     # 绝不"先 SELECT 再 UPDATE"（那是 TOCTOU），也绝不无条件 UPDATE（那会把别人已落的

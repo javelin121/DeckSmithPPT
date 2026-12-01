@@ -9,17 +9,23 @@
 """
 from __future__ import annotations
 
+import json
 import logging
 from typing import Any
 
 from fastapi import HTTPException
 
 from ..repository.credits import CreditRepo
+from ..repository.jobs import JobRepo
 from ..repository.settings import SystemSettingRepo
 
 logger = logging.getLogger("decksmith.credits")
 
 MICRO_PER_CREDIT = 1_000_000
+
+#: 计费口径标识，随每条 consume 流水落库（ADR-036 消耗来源可核对）。
+#: 现为平价：1 积分 = MICRO_PER_CREDIT token，不分输入/输出/缓存。日后分价须换标识、不得复用。
+RATE_ID = "1_credit_per_1e6_tokens"
 
 #: 默认发放额度存进 system_settings 的键（不进 settings_catalog，故系统设置页不冒积分项 ——
 #: 配置集中在积分页，与 ADR-036 决策八一致）。值即"微积分"整数。
@@ -50,6 +56,8 @@ class CreditService:
     def __init__(self) -> None:
         self.repo = CreditRepo()
         self._settings = SystemSettingRepo()
+        # 只为流水标出「哪条任务」与实扣回写用（ADR-036 消耗来源可核对），不碰任务的其它读写
+        self._jobs_repo = JobRepo()
 
     # ── 默认发放额度（积分页读写）──
     def get_default_credits(self, db) -> dict:
@@ -124,19 +132,28 @@ class CreditService:
                                     detail="当前模型来源的积分已用尽，暂时无法发起。请联系管理员。")
 
     # ── 终态据实扣（在调度器认领到终态写入权后调用，天然不重复计费）──
-    def consume_on_finalize(self, db, job_row: dict) -> None:
+    def consume_on_finalize(self, db, job_row: dict) -> int | None:
         """按 `token_usage.total_tokens` 扣身份池 + 来源池各一笔，各写一行流水。
 
         - 用量未记录（token_usage 为 NULL）→ 不扣，仅在身份侧写一行 usage_unrecorded（amount=0）做证据。
         - 身份缺失（存量任务 created_by 为空）→ 跳过身份侧，绝不凭空造账。
         - 来源未配置额度（credit_balance 为 NULL）→ 不动来源池（该来源本就不受闸）。
+
+        返回按口径应扣的微积分（= total_tokens，任务烧掉的就是这么多），用量未记录返回 None；
+        调用方据此回写 `jobs.credits_charged`。注意：身份缺失（存量 created_by 为空）且来源未配额度时
+        两个池都不会被扣，但仍返回 cost——credits_charged 记的是「任务烧了多少」，不是「谁付了钱」
+        （ADR-036 消耗来源可核对）。consume 两行都带 engine / 用量快照 / 计费口径，让一笔流水能自答
+        「哪个引擎、烧了多少、按什么价」。
         """
         subject_id = job_row.get("created_by")
         task_type = job_row.get("task_type")
         job_id = job_row.get("job_id")
         provider_id = job_row.get("provider_id")
-
+        engine = job_row.get("engine")
+        # 只要是合法 TokenUsage 就原样快照（含分项）；取 total 的判法与下方一致
         usage = job_row.get("token_usage")
+        usage_snap = usage if isinstance(usage, dict) else None
+
         total_tokens = None
         if isinstance(usage, dict) and isinstance(usage.get("total_tokens"), int):
             total_tokens = usage.get("total_tokens")
@@ -148,13 +165,14 @@ class CreditService:
                 self.repo.add_txn(
                     db, scope="identity", reason="usage_unrecorded", amount=0,
                     subject_id=subject_id, subject_kind=acct.subject_kind if acct else None,
-                    job_id=job_id, task_type=task_type,
+                    job_id=job_id, task_type=task_type, engine=engine, rate=RATE_ID,
                     balance_after=acct.balance if acct else None)
-            return
+            return None
 
         cost = int(total_tokens)  # 微积分 == total_tokens
 
         # 身份池扣（允许负）；账户缺失（存量任务没建行）→ 不凭空造账，跳过身份侧
+        # 身份行不补 provider_id：按来源筛流水的求和语义要保持"一行只动一个池"（ADR-036 决策八）
         if subject_id:
             acct = self.repo.get_account(db, subject_id)
             if acct is not None:
@@ -163,7 +181,8 @@ class CreditService:
                 self.repo.add_txn(
                     db, scope="identity", reason="consume", amount=-cost,
                     subject_id=subject_id, subject_kind=acct.subject_kind,
-                    job_id=job_id, task_type=task_type, balance_after=new_bal)
+                    job_id=job_id, task_type=task_type, balance_after=new_bal,
+                    engine=engine, token_usage=usage_snap, rate=RATE_ID)
 
         # 来源池扣（仅当该来源已配置额度）
         if provider_id:
@@ -174,7 +193,27 @@ class CreditService:
                 self.repo.add_txn(
                     db, scope="provider", reason="consume", amount=-cost,
                     provider_id=provider_id, job_id=job_id, task_type=task_type,
-                    balance_after=new_pbal)
+                    balance_after=new_pbal, engine=engine, token_usage=usage_snap, rate=RATE_ID)
+        return cost
+
+    def consume_and_stamp(self, db, job_row: dict, jobs_repo) -> int | None:
+        """终态扣费 + 把实扣回写 `jobs.credits_charged`（只在还没记过时，幂等）。
+
+        两个调用点（调度器 `_finalize`、用户取消 `cancel`）都走这里，异常处理只写一遍：
+        扣账异常不能把任务终态改判（终态已由 CAS 落定），记 error 日志、返回 None。
+        """
+        job_id = str(job_row.get("job_id") or "")
+        try:
+            cost = self.consume_on_finalize(db, job_row)
+        except Exception:  # noqa: BLE001
+            logger.exception("任务 %s 积分扣减失败（不影响任务终态）", job_id[:8])
+            return None
+        if cost is not None:
+            try:
+                jobs_repo.set_credits_charged_if_null(db, job_id, cost)
+            except Exception:  # noqa: BLE001
+                logger.exception("任务 %s 实扣回写失败（账本已扣，jobs.credits_charged 为空）", job_id[:8])
+        return cost
 
     # ── 管理员充 / 扣 ──
     def charge_identity(self, db, subject_id: str, delta_credits: float, *,
@@ -244,6 +283,12 @@ class CreditService:
         }
 
     def txn_out(self, t) -> dict:
+        usage = None
+        if getattr(t, "token_usage", None):
+            try:
+                usage = json.loads(t.token_usage)
+            except (TypeError, ValueError):
+                usage = None
         return {
             "id": t.id,
             "scope": t.scope,
@@ -254,10 +299,30 @@ class CreditService:
             "provider_id": t.provider_id,
             "job_id": t.job_id,
             "task_type": t.task_type,
+            # 消耗来源可核对（ADR-036）：引擎名 / 用量快照 / 计费口径；非 consume 行为 None
+            "engine": getattr(t, "engine", None),
+            "token_usage": usage,
+            "rate": getattr(t, "rate", None),
             "balance_after_credits": micro_to_credits(t.balance_after),
             "operator_id": t.operator_id,
             "created_at": t.created_at,
         }
+
+    def txn_outs_with_job(self, db, txns) -> list[dict]:
+        """流水出参并给每行补 `job_title`（批量 IN 查 jobs，不逐行查）。
+
+        账本早就有 job_id，界面却一直没显示——这一步让"哪笔任务扣的"在接口层就能回答。
+        任务被级联删除或标题未回填时 job_title 为 None，界面回落显示短号。
+        流水行自带的 engine（账本列）优先于 jobs.engine（联表值），两者本应一致。
+        """
+        outs = [self.txn_out(t) for t in txns]
+        briefs = self._jobs_repo.job_briefs_by_ids(db, [o["job_id"] for o in outs if o.get("job_id")])
+        for o in outs:
+            brief = briefs.get(o.get("job_id") or "")
+            o["job_title"] = brief["job_title"] if brief else None
+            if not o.get("engine") and brief:
+                o["engine"] = brief["engine"]
+        return outs
 
 
 credit_service = CreditService()

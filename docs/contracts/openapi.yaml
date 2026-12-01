@@ -2485,6 +2485,8 @@ components:
 
         - 数据源为 claude CLI stream-json 的 result 事件 usage，该值是整段会话的累计量而非末轮快照。
 
+        - 例外（ADR-016 决策四修订）：任务被取消或超时是先杀进程再落终态，result 事件不会到来，此时取引擎 pump 逐事件累计的用量（截至终止前最后一次完成的模型调用，形态与本对象相同）；界面在任务状态里注明"按取消前/超时前累计用量计费"。
+
         - 分项逐项可空：第三方 Anthropic 兼容网关可能不回报 cache_* 字段，未回报项为 null，
         total_tokens 只对已回报项求和。
 
@@ -2590,6 +2592,11 @@ components:
           - string
           - 'null'
           description: 本次发起所用技能的版本快照（发起那一刻记下，之后不随技能升级而变）。null＝该引擎读不到版本、或本次改动之前的存量任务；界面此时不显示这一项。
+        credits_charged:
+          type:
+          - number
+          - 'null'
+          description: 账本实扣（积分，与 amount_credits 同单位）。终态扣费成功后回写；null＝未入账（用量未记录、扣账异常、或本次改动之前的存量任务），界面此时回退按 token_usage 换算显示。
         content_style:
           type: string
           description: 内容风格（用于草稿重写和内容表达）
@@ -4018,6 +4025,20 @@ components:
           type: [string, "null"]
         task_type:
           type: [string, "null"]
+        job_title:
+          type: [string, "null"]
+          description: 该笔消耗对应的任务标题（接口层按 job_id 批量联出；任务被删或标题未回填则 null，界面回落显示 job_id 短号）
+        engine:
+          type: [string, "null"]
+          description: 引擎注册名（仅 consume / usage_unrecorded 行有值）
+        token_usage:
+          oneOf:
+          - type: "null"
+          - $ref: '#/components/schemas/TokenUsage'
+          description: 扣费所依据的用量快照（与 Job.token_usage 同形态）；非 consume 行为 null
+        rate:
+          type: [string, "null"]
+          description: 计费口径标识，现为 1_credit_per_1e6_tokens（1 积分 = 100 万 token，平价）；非 consume 行为 null
         balance_after_credits:
           type: [number, "null"]
           description: 该池变动后余额快照；来源未配置额度时为 null

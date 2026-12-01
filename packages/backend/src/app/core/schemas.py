@@ -292,6 +292,9 @@ class JobOut(BaseModel):
     agent: str | None = None
     # 本次发起所用技能的版本快照（NULL=读不到或存量任务；界面据此显示「技能版本」）
     skill_version: str | None = None
+    # 账本实扣（积分，与其余积分字段同单位；NULL=未入账/用量未记录，界面回退用量换算）。
+    # 任务列表里的「消耗」以它为准，不再只靠前端拿 token 自己除（ADR-036 消耗来源可核对）
+    credits_charged: float | None = None
     content_style: str | None = None
     engine_params: dict[str, Any] = Field(default_factory=dict)
     result_path: str | None = None
@@ -684,6 +687,12 @@ class CreditTransactionOut(BaseModel):
     provider_id: str | None = None
     job_id: str | None = None
     task_type: str | None = None
+    # 消耗来源可核对（ADR-036）：哪条任务（标题，任务被删/未回填则 null）、哪个引擎、烧了多少、按什么口径。
+    # 非 consume 行 engine/token_usage/rate 为 null；job_title 由接口层批量联 jobs 补上
+    job_title: str | None = None
+    engine: str | None = None
+    token_usage: TokenUsage | None = None
+    rate: str | None = None
     balance_after_credits: float | None = None
     operator_id: str | None = None
     created_at: str

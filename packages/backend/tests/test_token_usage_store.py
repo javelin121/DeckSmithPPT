@@ -121,12 +121,42 @@ def test_旧库升级补token_usage列且历史行为null(tmp_path):
     assert after is None  # 存量任务停在「未记录」，不回填估算（ADR-016 未采纳方案三）
 
 
+def _reported_usage_p(tmp_path, monkeypatch, job_json: dict, prefer_partial: bool):
+    from app.core import db as app_db
+    from app.service.scheduler import Scheduler
+
+    jobs_root = tmp_path / "jobs" / "jid"
+    jobs_root.mkdir(parents=True, exist_ok=True)
+    (jobs_root / "job.json").write_text(json.dumps(job_json), encoding="utf-8")
+    monkeypatch.setattr(app_db, "JOBS_ROOT", tmp_path / "jobs")
+    return Scheduler._engine_reported_usage("jid", prefer_partial=prefer_partial)
+
+
+_PARTIAL = {**_USAGE, "total_tokens": 7}
+_RESULT = {**_USAGE, "total_tokens": 900}
+
+
+def test_收割顺序_正常终态先result_被杀终态先逐事件累计(tmp_path, monkeypatch):
+    both = {"token_usage": _RESULT, "usage_partial": _PARTIAL}
+    # 正常终态：完成态口径不变，仍以 result（CLI 自己的累计）为准
+    assert _reported_usage_p(tmp_path, monkeypatch, both, prefer_partial=False) == _RESULT
+    # 取消/超时：result 可能只是前几段的，逐事件累计覆盖到被杀前最后一次模型调用
+    assert _reported_usage_p(tmp_path, monkeypatch, both, prefer_partial=True) == _PARTIAL
+    # 只有一边时另一边兜底；顺序不会把"有数"读成"未记录"
+    assert _reported_usage_p(tmp_path, monkeypatch, {"usage_partial": _PARTIAL}, False) == _PARTIAL
+    assert _reported_usage_p(tmp_path, monkeypatch, {"token_usage": _RESULT}, True) == _RESULT
+    # 残缺的中途数不冒充：仍按未记录处理，不补 0
+    assert _reported_usage_p(tmp_path, monkeypatch, {"usage_partial": {"input_tokens": 5}}, True) is None
+
+
 # ── JobOut 出参 ──
 def test_jobout缺usage为None_分项null原样出参():
     job = JobOut(job_id="j3", status="completed")
     assert job.token_usage is None
 
     part = JobOut(job_id="j4", status="completed", token_usage=_USAGE)
+    assert part.credits_charged is None  # 未入账/存量任务：None，不是 0
+    assert JobOut(job_id="j5", status="completed", credits_charged=4.76).credits_charged == 4.76
     assert part.token_usage.cache_creation_input_tokens is None
     assert part.token_usage.total_tokens == 1040
     assert part.model_dump()["token_usage"]["cache_read_input_tokens"] == 900
@@ -188,7 +218,7 @@ def _seed_running(db, job_id="pj1"):
     )
 
 
-def _make_scheduler(monkeypatch, db, tmp_path, statuses):
+def _make_scheduler(monkeypatch, db, tmp_path, statuses, job_json=None):
     """造一个只跑一拍的调度器：假引擎 + 临时库 + 临时 jobs 根。
 
     原先这批用例打的是 `JobService._poll_until_done`（每任务一条线程的轮询）。
@@ -199,13 +229,36 @@ def _make_scheduler(monkeypatch, db, tmp_path, statuses):
 
     jobs_root = tmp_path / "jobs" / "pj1"
     jobs_root.mkdir(parents=True, exist_ok=True)
-    (jobs_root / "job.json").write_text(json.dumps({"token_usage": _USAGE}), encoding="utf-8")
+    (jobs_root / "job.json").write_text(json.dumps(job_json or {"token_usage": _USAGE}), encoding="utf-8")
     monkeypatch.setattr(app_db, "JOBS_ROOT", tmp_path / "jobs")
 
     eng = _FakeEngine(statuses)
     svc = JobService(JobRepo(), engine_factory=lambda name: eng)
     return Scheduler(service=svc, engine_factory=lambda name: eng,
                      session_factory=lambda: db), eng
+
+
+def test_完成态两本账并存时落result_不被逐事件累计顶替(db, tmp_path, monkeypatch):
+    """usage_partial 只是"被杀时的兜底"：正常完成仍以 result.usage（CLI 自己的累计）为准（ADR-016 决策四修订）。"""
+    partial = {**_USAGE, "total_tokens": 7}
+    _seed_running(db)
+    sched, _eng = _make_scheduler(monkeypatch, db, tmp_path, ["completed"],
+                                  job_json={"token_usage": _USAGE, "usage_partial": partial})
+    sched.sweep()
+    assert JobRepo().get(db, "pj1")["token_usage"] == _USAGE
+
+
+def test_超时终态改取逐事件累计_并注明按超时前用量计费(db, tmp_path, monkeypatch):
+    partial = {**_USAGE, "total_tokens": 4242}
+    _seed_running(db)
+    sched, _eng = _make_scheduler(monkeypatch, db, tmp_path, ["running"],
+                                  job_json={"token_usage": _USAGE, "usage_partial": partial})
+    sched.timeout_seconds = -999          # 立刻判超时（先杀进程再落终态，result 不会再来）
+    sched.sweep()
+    row = JobRepo().get(db, "pj1")
+    assert row["status"] == "timeout"
+    assert row["token_usage"] == partial   # 取覆盖到被杀前的那本账，而不是前几段的 result
+    assert "按超时前累计用量计费" in row["status_detail"]
 
 
 def test_failed任务也回填用量(db, tmp_path, monkeypatch):

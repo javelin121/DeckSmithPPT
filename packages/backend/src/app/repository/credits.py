@@ -9,6 +9,7 @@
 """
 from __future__ import annotations
 
+import json
 from datetime import datetime, timezone
 
 from sqlalchemy import select
@@ -82,12 +83,17 @@ class CreditRepo:
                 provider_id: str | None = None, job_id: str | None = None,
                 task_type: str | None = None,
                 balance_after: int | None = None,
-                operator_id: str | None = None) -> CreditTransaction:
+                operator_id: str | None = None,
+                engine: str | None = None, token_usage: dict | None = None,
+                rate: str | None = None) -> CreditTransaction:
         txn = CreditTransaction(
             scope=scope, reason=reason, amount=int(amount),
             subject_id=subject_id, subject_kind=subject_kind, provider_id=provider_id,
             job_id=job_id, task_type=task_type, balance_after=balance_after,
-            operator_id=operator_id, created_at=_now(),
+            operator_id=operator_id,
+            # 消耗来源可核对（ADR-036）：consume 行带引擎名 / 用量快照 / 计费口径
+            engine=engine, token_usage=json.dumps(token_usage) if token_usage else None,
+            rate=rate, created_at=_now(),
         )
         db.add(txn)
         db.commit()

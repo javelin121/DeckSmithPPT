@@ -30,6 +30,7 @@ from datetime import datetime
 from ..core import runtime_settings
 from ..core.config import JOB_TIMEOUT_GRACE_SECONDS
 from ..core.db import SessionLocal
+from ..core.job_json import engine_reported_usage, read_job_json
 from ..engines.factory import get_engine   # 它会把 packages/ 塞进 sys.path，engine 包因此可导入
 from ..repository.jobs import JobRepo
 from ..repository.providers import AgentProviderRepo
@@ -395,10 +396,17 @@ class Scheduler:
         }
         if status != "completed":
             fields["error"] = extra_error or data.get("error") or "生成失败，可重新生成；反复失败请联系管理员"
-        # token 消耗：失败/超时的也已烧掉的部分同样如实回填，未上报仍为 NULL（ADR-016）
-        usage = self._engine_reported_usage(job_id)
-        if usage:
-            fields["token_usage"] = usage
+        # token 消耗：失败/超时的也已烧掉的部分同样如实回填，未上报仍为 NULL（ADR-016）。
+        # 超时是先杀进程再落终态，result 事件不会来——优先取 pump 逐事件累计的 usage_partial
+        if status == "timeout":
+            usage = self._engine_reported_usage(job_id, prefer_partial=True)
+            if usage:
+                fields["token_usage"] = usage
+                fields["status_detail"] = "生成超时（按超时前累计用量计费）"
+        else:
+            usage = self._engine_reported_usage(job_id)
+            if usage:
+                fields["token_usage"] = usage
         # 用户没给标题时，回填引擎从素材里拟的那个
         if status == "completed" and not row.get("title"):
             engine_title = self._engine_reported_title(job_id)
@@ -412,11 +420,8 @@ class Scheduler:
         fresh = self.repo.get(db, job_id) or {**row, **fields}
         # 积分据实扣（ADR-036）：拿到终态写入权 = 全库仅此一次进这里，天然不重复计费。
         # 失败/超时同样按已烧 token 扣（与 ADR-016"烧掉的 token 是事实"一致）；未记录用量只留证据行。
-        # 独立 try：扣账异常不能把任务改判，任务落终态这件事已经成立。
-        try:
-            credit_service.consume_on_finalize(db, fresh)
-        except Exception:  # noqa: BLE001
-            logger.exception("任务 %s 积分扣减失败（不影响任务终态）", job_id[:8])
+        # 扣完把实扣回写 jobs.credits_charged（consume_and_stamp 内含独立 try：扣账异常不能把任务改判）。
+        credit_service.consume_and_stamp(db, fresh, self.repo)
         try:
             task_type = fresh.get("task_type")
             if status == "completed" and task_type == "output" and result_path:
@@ -454,20 +459,12 @@ class Scheduler:
     @staticmethod
     def _job_json(job_id: str) -> dict:
         """读引擎自己写的 job.json（标题与 token 用量的落点，口径见 ADR-016）。"""
-        from ..core.db import JOBS_ROOT
-        path = JOBS_ROOT / str(job_id) / "job.json"
-        try:
-            return json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            return {}
+        return read_job_json(job_id)
 
     @classmethod
-    def _engine_reported_usage(cls, job_id: str) -> dict | None:
-        """只认带派生总数的形态；残缺对象按"未记录"处理，不补 0（ADR-016）。"""
-        usage = cls._job_json(job_id).get("token_usage")
-        if isinstance(usage, dict) and isinstance(usage.get("total_tokens"), int):
-            return usage
-        return None
+    def _engine_reported_usage(cls, job_id: str, *, prefer_partial: bool = False) -> dict | None:
+        """收割引擎上报的用量；实现在 app/core/job_json.py（与 jobs.service 共用，避免循环导入）。"""
+        return engine_reported_usage(job_id, prefer_partial=prefer_partial)
 
     @classmethod
     def _engine_reported_title(cls, job_id: str) -> str | None:
