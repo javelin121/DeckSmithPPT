@@ -59,6 +59,8 @@ _MIGRATIONS = {
         "revise_meta": "ALTER TABLE jobs ADD COLUMN revise_meta TEXT",
         # 任务实际所用模型来源快照（ADR-036）：终态据此扣对应来源积分池，可空列不升版本。
         "provider_id": "ALTER TABLE jobs ADD COLUMN provider_id VARCHAR(64)",
+        # 技能版本快照（提交时写入）：可空列，不升 SCHEMA_VERSION
+        "skill_version": "ALTER TABLE jobs ADD COLUMN skill_version VARCHAR(64)",
     },
     "projects": {
         "project_name": "ALTER TABLE projects ADD COLUMN project_name VARCHAR(255)",

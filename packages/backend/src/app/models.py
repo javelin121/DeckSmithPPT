@@ -85,6 +85,11 @@ class Job(Base):
     # 档案，会把账扣到"换了之后的那套"上，扣错缸。可空：未配来源 / 存量任务为 NULL。
     # 迁移走 _MIGRATIONS 补列（可空，不升 SCHEMA_VERSION）。
     provider_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    # 本任务所用技能的版本快照（提交时按引擎 skill_version 钩子读上游说明书）。
+    # 为什么要入库而不是查当前注册表：技能会随出包升级，事后看旧任务时"现在这版"
+    # 已不等于"当时那版"——2026-12-09 就是靠当前值反推旧成品吃了亏。
+    # 可空：读不到版本的引擎（或存量任务）为 NULL，界面不显示。迁移走 _MIGRATIONS，不升 SCHEMA_VERSION。
+    skill_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
     # 素材来源（JSON 文本）。ADR-019 决策 2 把 engine.submit 从请求线程搬进调度器，
     # 于是认领时必须能还原 sources —— 它原先只在请求线程的栈上活着，从不入库。
     # 这是搬家的**硬前置**：漏了这一列，带上传文件的草稿任务会静默丢掉素材。

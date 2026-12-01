@@ -53,6 +53,21 @@ def is_terminal(status: str | None) -> bool:
     return status in TERMINAL_STATUSES
 
 
+def _skill_version_for(engine_name: str | None) -> str | None:
+    """本次发起所用技能的版本（注册表按引擎 skill_version 钩子从上游说明书读出）。
+
+    取数只走注册表这一处，服务层不自己拼路径读文件、也不写死版本号——写死就会和
+    子模块指针漂移（2026-12-09 实测：技能已升到 6.10.0，界面显示名还停在「6.6 版」）。
+    读不到返回 None：宁可不显示，不拿猜测值冒充事实。
+    """
+    if not engine_name:
+        return None
+    from ..engines.registry import ENGINE_REGISTRY  # 延迟导入：避开 registry→service 的环
+
+    entry = ENGINE_REGISTRY.get(engine_name)
+    return entry.get("skill_version") if entry else None
+
+
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -361,6 +376,7 @@ class JobService:
             pages=req.pages,
             engine=req.engine,
             agent=req.agent,
+            skill_version=_skill_version_for(req.engine),
             content_style=req.content_style or engine_params.get("content_style"),
             engine_params=engine_params,
             content=content,
@@ -452,6 +468,7 @@ class JobService:
             status_detail="排队中",
             engine=engine_name,
             agent=req.agent,
+            skill_version=_skill_version_for(engine_name),
             engine_params={},
             revise_meta={
                 "source_task_id": source_task_id,
@@ -718,6 +735,7 @@ class JobService:
             pages=row.get("pages"),
             engine=row.get("engine"),
             agent=row.get("agent"),
+            skill_version=_skill_version_for(row.get("engine")) or row.get("skill_version"),
             content_style=row.get("content_style"),
             engine_params=row.get("engine_params") or {},
             content=content,

@@ -41,6 +41,7 @@ from engine.core.failure_message import no_result_reason
 from engine.core.models import Job, JobId, EngineJobStatus, EngineType
 from engine.core.proc import feed_stdin, terminate_tree
 from engine.core.protocol import PptEngine
+from engine.core.skill_version import read_skill_version
 from engine.core.usage import add_usage, usage_from_result
 
 # 仓库根：packages/engine/impl/ppt_master/engine.py
@@ -48,6 +49,8 @@ from engine.core.usage import add_usage, usage_from_result
 _REPO_ROOT = Path(__file__).resolve().parents[4]
 _PPT_MASTER_DIR = _REPO_ROOT / "lib" / "ppt-master"
 _SOURCE_TO_MD = _PPT_MASTER_DIR / "skills" / "ppt-master" / "scripts" / "source_to_md.py"
+#: 上游技能说明书：技能版本的唯一来源（见 skill_version()）
+_SKILL_MD = _PPT_MASTER_DIR / "skills" / "ppt-master" / "SKILL.md"
 _CLAUDE_BIN = "claude"
 _DEFAULT_TIMEOUT_SECONDS = 3600
 
@@ -154,6 +157,16 @@ class PptMasterEngine(PptEngine):
         self.agent = agent
         self.claude_bin = claude_bin
         self.timeout_seconds = timeout_seconds
+
+    # ── 技能版本（协议可选钩子，界面「技能版本」的取数处）──
+    @classmethod
+    def skill_version(cls) -> str | None:
+        """上游技能自己声明的版本（读 `SKILL.md` 的 `version:`），不读我方文案。
+
+        `PptMasterDraftEngine` / `ClaudeDraftEngine` 继承本方法：三个注册名驱动的是同一份
+        说明书，读出来的就是同一版本——写三份必然漂移。
+        """
+        return read_skill_version(_SKILL_MD)
 
     # ── 运行前置条件（协议可选钩子，见 engine.core.protocol.OutputEngine）──
     def prepare_runtime(self, job_dir: Path | None = None) -> str | None:

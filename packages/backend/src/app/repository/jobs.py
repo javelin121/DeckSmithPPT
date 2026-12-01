@@ -210,6 +210,8 @@ class JobRepo:
             "token_usage": json.loads(obj.token_usage) if obj.token_usage else None,
             # 任务实际所用模型来源快照（ADR-036）：调度器 fork 时写入，终态据此扣来源池。
             "provider_id": obj.provider_id,
+            # 技能版本快照（提交时按引擎钩子读上游说明书写入；NULL=读不到/存量任务）
+            "skill_version": obj.skill_version,
             "created_by": obj.created_by,
             "updated_by": obj.updated_by,
             "created_at": obj.created_at,

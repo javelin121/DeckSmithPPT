@@ -46,6 +46,7 @@ from engine.core.failure_message import no_result_reason
 from engine.core.models import Job, JobId, EngineJobStatus, EngineType
 from engine.core.proc import feed_stdin, terminate_tree
 from engine.core.protocol import OutputEngine
+from engine.core.skill_version import read_skill_version
 from engine.core.usage import add_usage, usage_from_result
 
 from .guard import check_and_heal
@@ -234,6 +235,18 @@ class GuizangPptEngine(OutputEngine):
         # submit 时的引擎不是同一个对象），实例锁互不相识等于没锁——生产曾因此把
         # 在跑任务的 job.json 并发写坏、进程句柄丢失，任务被误判失败（2026-11-27）。
         self._lock = _JOB_IO_LOCK
+
+    # ── 技能版本（协议可选钩子，界面「技能版本」的取数处）──
+    @classmethod
+    def skill_version(cls) -> str | None:
+        """上游若声明了版本就用它；**没声明就返回 None，界面不显示这一项**。
+
+        上游 guizang-ppt-skill 的 `SKILL.md` 没有 `version:` 字段（2026-12-09 实测）。
+        我方不替它编一个版本号，也不拿子模块短码冒充「技能版本」——那种串对用户没有
+        解释力（2026-12-09 龚成定口径：未标注就不显示）。要查当时钉的是哪次提交，
+        看仓库子模块指针与发版记录，不占界面位置。
+        """
+        return read_skill_version(_SKILL_DIR / "SKILL.md")
 
     # ── 运行前置条件（协议可选钩子，见 engine.core.protocol.OutputEngine）──
     def prepare_runtime(self, job_dir: Path | None = None) -> str | None:

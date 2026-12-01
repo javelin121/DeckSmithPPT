@@ -290,6 +290,8 @@ class JobOut(BaseModel):
     pages: int | None = None
     engine: str | None = None
     agent: str | None = None
+    # 本次发起所用技能的版本快照（NULL=读不到或存量任务；界面据此显示「技能版本」）
+    skill_version: str | None = None
     content_style: str | None = None
     engine_params: dict[str, Any] = Field(default_factory=dict)
     result_path: str | None = None
@@ -322,6 +324,8 @@ class EngineInfo(BaseModel):
     params_schema: dict[str, Any]
     # 能力位（如 page_preview）：由「引擎是否真实实现逐页枚举钩子」自动派生，不按引擎名写死
     capabilities: list[str] = Field(default_factory=list)
+    # 技能版本：由引擎的 skill_version 钩子从上游技能说明书读出；读不到为 null（界面不显示）
+    skill_version: str | None = None
 
 
 class UploadResponse(BaseModel):

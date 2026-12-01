@@ -315,6 +315,10 @@ export default function GenerationJobsPanel({
               <Descriptions.Item label="生成方式">
                 {outputEngines.find((e) => e.name === drawer.engine)?.display_name || '-'}
               </Descriptions.Item>
+              {/* 技能版本＝发起那一刻记下的快照，不随技能升级而变；读不到就不显示这一行 */}
+              {drawer.skill_version && (
+                <Descriptions.Item label="技能版本">{drawer.skill_version}</Descriptions.Item>
+              )}
               <Descriptions.Item label="创建时间">{formatDate(drawer.created_at)}</Descriptions.Item>
               <Descriptions.Item label="任务编号（供报障核对）">
                 <span style={{ fontFamily: 'monospace' }}>{drawer.job_id.slice(0, 8)}</span>

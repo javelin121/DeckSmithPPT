@@ -81,6 +81,8 @@ PAGE_PREVIEW_HOOK = "get_pages"
 CANCEL_HOOK = "cancel"
 # 逐页修改重导出的钩子；实现它即点亮 svg_edit 能力（前端据此决定"修改"入口，ADR-023）。
 REVISE_HOOK = "revise"
+# 技能版本钩子；实现它的引擎在界面与任务记录里带出「技能版本」（取数见 engine.core.skill_version）
+SKILL_VERSION_HOOK = "skill_version"
 
 
 def implements_hook(target: object, hook: str) -> bool:
@@ -212,9 +214,31 @@ ENGINE_REGISTRY = {
     },
 }
 
+def _derive_skill_version(name: str) -> str | None:
+    """引擎所驱动技能的版本号。
+
+    取数走引擎的 `skill_version()` 钩子（读上游 `SKILL.md` 的 `version:`），
+    注册表不另存一份——写死在这里就会和子模块指针漂移（2026-12-09 实测：技能已升到
+    6.10.0，界面显示名还停在「6.6 版」）。没实现钩子/读不到一律返回 None，界面不显示，
+    绝不拿猜测值冒充事实。
+    """
+    try:
+        engine_cls = engine_class(name)
+    except Exception:
+        return None
+    if not implements_hook(engine_cls, SKILL_VERSION_HOOK):
+        return None
+    try:
+        value = engine_cls.skill_version()
+    except Exception:
+        return None
+    return str(value) if value else None
+
+
 # 能力位自动派生（同上，不写死任何引擎名 -> 能力的映射）
 for _entry in ENGINE_REGISTRY.values():
     _entry["capabilities"] = _derive_capabilities(_entry["name"])
+    _entry["skill_version"] = _derive_skill_version(_entry["name"])
 
 
 def list_engines(engine_type: str | None = None) -> list[dict]:

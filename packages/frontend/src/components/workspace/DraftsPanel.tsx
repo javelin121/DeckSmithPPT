@@ -1000,12 +1000,29 @@ export default function DraftsPanel({
           {/* 基础三项一行放完。minmax(0,1fr) 是关键：不写这个 0，网格列会被长内容撑破，
               右列控件就会顶出弹窗边缘（560 宽那版正是这么露馅的）。 */}
           <div style={GEN_GRID_STYLE}>
-            <Form.Item name="engine" label="生成方式" rules={[{ required: true }]}>
+            <Form.Item
+              name="engine"
+              label="生成方式"
+              rules={[{ required: true }]}
+              /* 技能版本随所选生成方式实时显示：技能会随出包升级，用户在这里就该知道
+                 当下这单会用哪版技能（2026-12-09 龚成：升级后界面上看不出用的是哪版）。
+                 上游没声明版本的引擎整行不显示，不塞「未标注」这类冒充版本号的句子。 */
+              extra={genEngineInfo?.skill_version ? (
+                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                  技能版本 {genEngineInfo.skill_version}
+                </span>
+              ) : undefined}
+            >
+              {/* 换生成方式必须清空已填的引擎参数：各引擎的取值集合互不相通
+                  （如「视觉风格」在 Guizang 里是 magazine/swiss，在 V6 里是 18 个风格名），
+                  留着上一台引擎的值会显示成界面上没有的英文原值，还会被当真选下去提交
+                  （2026-12-09 龚成截图实测：切到 V6 后视觉风格显示 swiss）。 */}
               <Select
                 options={outputEngines.map((e) => ({
                   value: e.name,
                   label: e.display_name || e.name,
                 }))}
+                onChange={() => genForm.setFieldsValue({ engine_params: undefined })}
               />
             </Form.Item>
             <Form.Item name="title" label="PPT 标题">

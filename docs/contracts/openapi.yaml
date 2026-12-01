@@ -2337,6 +2337,11 @@ components:
           items:
             type: string
           default: []
+        skill_version:
+          type:
+          - string
+          - 'null'
+          description: 该生成方式当前所驱动技能的版本号。由引擎的技能版本钩子从技能说明书里读，界面显示为「技能版本」；说明书没声明版本、或读不到时为 null，界面不显示这一项。界面不得据此判断历史任务的历史版本——历史任务看 Job.skill_version。
 
     # ===== 通用层 =====
     DeckRequest:
@@ -2580,6 +2585,11 @@ components:
         agent:
           type: string
           description: 驱动引擎的 AI agent
+        skill_version:
+          type:
+          - string
+          - 'null'
+          description: 本次发起所用技能的版本快照（发起那一刻记下，之后不随技能升级而变）。null＝该引擎读不到版本、或本次改动之前的存量任务；界面此时不显示这一项。
         content_style:
           type: string
           description: 内容风格（用于草稿重写和内容表达）
