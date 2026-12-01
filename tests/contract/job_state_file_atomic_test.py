@@ -34,6 +34,7 @@ for _p in (REPO_ROOT / "packages",):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
+from engine.impl.guizang_ppt.engine import GuizangPptEngine  # noqa: E402
 from engine.impl.ppt_master.engine import PptMasterEngine  # noqa: E402
 from engine.impl.ppt_master_v6.engine import PptMasterV6Engine  # noqa: E402
 
@@ -93,6 +94,34 @@ def test_半截记录_status按running处理_不写盘_ppt_master_v6(tmp_path):
     )
 
 
+def test_半截记录_status按running处理_不写盘_guizang(tmp_path):
+    """guizang 同守这条契约。
+
+    2026-11-27 生产事故（任务 6bcd50cd）：跨引擎实例的锁互不相识 + 解析失败被吞成 `{}`，
+    于是 `status()` 把「读到半截」当成「没记录」，认不出自己还在跑的子进程，判了
+    「生成中断，未得到结果文件」——而 claude 十几分钟后正常跑完并写出了 result.html。
+    """
+    eng = GuizangPptEngine(jobs_root=tmp_path / "jobs")
+    job_id = "torn-guizang"
+    p = eng._job_dir(job_id) / "job.json"  # noqa: SLF001
+    p.parent.mkdir(parents=True, exist_ok=True)
+    # 输出任务运行中的记录形状（pid 在、产物尚未写出）
+    torn = _tear_record({
+        "status": "running", "pid": 4242, "started_at": 1234.5,
+        "claude_session_id": "abc", "supervisor_pid": 1,
+    })
+    p.write_text(torn, encoding="utf-8")
+
+    got = eng.status(job_id)
+
+    assert got.value == "running", (
+        f"记录读成半截时 status() 判成了 {got.value}——没有完整记录就没资格下结论"
+    )
+    assert p.read_text(encoding="utf-8") == torn, (
+        "status() 在记录解析不了时改写了 job.json——半截现场是判据，不许抹掉"
+    )
+
+
 # ── 写入原子性：写入期间读者只许看到完整记录 ─────────────────────
 
 def _hammer_atomic_write(cls, tmp_path: Path) -> list[str]:
@@ -144,6 +173,10 @@ def test_写入期间读者只见完整记录_ppt_master(tmp_path):
 
 def test_写入期间读者只见完整记录_ppt_master_v6(tmp_path):
     _hammer_atomic_write(PptMasterV6Engine, tmp_path)
+
+
+def test_写入期间读者只见完整记录_guizang(tmp_path):
+    _hammer_atomic_write(GuizangPptEngine, tmp_path)
 
 
 # ── 对照组：修复前形状 + 现行 status()，假失败必须被确定性复现 ────

@@ -614,27 +614,5 @@ def test_跨实例共享锁且写入原子(engine_factory):
     assert final.get("mark_a") and final.get("mark_b"), "两实例的字段都不得被对方覆盖"
 
 
-def test_损坏的job_json留证重建且不静默清底(engine_factory, caplog):
-    """job.json 半截时：读方不得把 {} 当真数据用，写方必须先留证再重建。"""
-    import json
-    import logging as _logging
-
-    eng = engine_factory()
-    jid = eng.submit(content="# t\n内容", title="t", pages=1)
-    jp = eng._job_dir(jid) / "job.json"
-    jp.write_text('{"status": "runn', encoding="utf-8")  # 模拟半截
-
-    with caplog.at_level(_logging.ERROR, logger="decksmith.engine.guizang_ppt"):
-        assert eng._read_job(jid) == {}
-        eng._write_job(jid, status="completed")
-    backups = list(eng._job_dir(jid).glob("job.json.corrupt-*"))
-    assert len(backups) == 1, "损坏现场必须留证"
-    # 同一秒内第二次损坏：备份名含 uuid，不得覆盖上一次留证。
-    jp.write_text('{"status": "runn', encoding="utf-8")
-    eng._write_job(jid, status="completed")
-    backups = list(eng._job_dir(jid).glob("job.json.corrupt-*"))
-    assert len(backups) == 2, f"同秒二次损坏不得覆盖留证：{[b.name for b in backups]}"
-    assert "半截" not in (jp.read_text(encoding="utf-8"))
-    data = json.loads(jp.read_text(encoding="utf-8"))
-    assert data["status"] == "completed"
-    assert any("损坏" in r.message for r in caplog.records), "损坏必须报 ERROR 不得静默"
+# 半截记录与写入原子性的契约在 tests/contract/job_state_file_atomic_test.py 统一看守
+# （三引擎同口径，含 guizang），此处不再重复一套断言。

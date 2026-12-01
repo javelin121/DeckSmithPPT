@@ -32,6 +32,7 @@ import json
 import logging
 import os
 import subprocess
+import tempfile
 import threading
 import time
 import uuid
@@ -72,6 +73,17 @@ _STYLE_LABEL = {"magazine": "电子杂志 × 电子墨水（magazine）", "swiss
 _STYLE_UI_LABEL = {"magazine": "电子杂志风", "swiss": "瑞士国际主义"}
 #: 运维日志用：界面句子只说结论，缺了什么组件由这里留痕（文案改造定档 2026-11-03）
 logger = logging.getLogger("decksmith.engine.guizang_ppt")
+
+
+class _UnreadableJobRecord(dict):
+    """job.json 在盘上但内容读不出/解析不了的哨兵（与 ppt_master 系同一口径，2026-11-02）。
+
+    行为等同空字典（既有调用方照旧 `.get()` 不炸），但身份可判：`status()` 见到它
+    必须按「信息不明」处理，不得据此下失败结论、更不得改写文件。
+    """
+
+
+_JOB_UNREADABLE = _UnreadableJobRecord()
 
 # job.json 的读改写锁：**模块级**，全部引擎实例共享（理由见 __init__ 内注释）。
 _JOB_IO_LOCK = threading.Lock()
@@ -256,45 +268,52 @@ class GuizangPptEngine(OutputEngine):
         return _SKILL_DIR / "assets" / ("template-swiss.html" if style == "swiss" else "template.html")
 
     def _read_job(self, job_id: Any) -> dict:
+        """读任务记录，「没落过盘」与「内容读不成」两种结果可区分（对齐 2026-11-02 竞态契约）。
+
+        - 文件不存在 → `{}`：任务从未落盘；
+        - 文件在但读不出/解析不了（写侧竞态半截、文件损坏）→ `_JOB_UNREADABLE`；
+        - 其余 → 完整记录。
+
+        解析失败**绝不吞成 `{}`**：2026-11-27 生产事故正是这样让 `status()` 把「读到半截」
+        当成「没记录」，认不出自己的子进程，把还在跑的任务误判成失败。
+        """
         p = self._job_dir(job_id) / "job.json"
         if not p.exists():
             return {}
-        # 半截 JSON 大多是撞上「写一半」：原子写（见 _write_job）之后理论上读不到半截，
-        # 但历史残留/外力损坏仍可能——先短重试，仍坏就如实报警，绝不静默当 {} 用：
-        # 静默 {} 曾让引擎"认不出自己的进程"，把在跑任务误判成失败（2026-11-27 生产事故）。
-        for attempt in range(3):
-            try:
-                loaded = json.loads(p.read_text(encoding="utf-8"))
-                return loaded if isinstance(loaded, dict) else {}
-            except json.JSONDecodeError:
-                if attempt < 2:
-                    time.sleep(0.05)
-            except OSError:
-                return {}
-        logger.error("job.json 损坏且重试无效：%s", p)
-        return {}
+        try:
+            raw = p.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            return {}  # exists 与 read 之间被摘走：按「没记录」算
+        except OSError:
+            return _JOB_UNREADABLE
+        try:
+            loaded = json.loads(raw)
+        except json.JSONDecodeError:
+            return _JOB_UNREADABLE
+        return loaded if isinstance(loaded, dict) else _JOB_UNREADABLE
 
     def _write_job(self, job_id: Any, **fields: Any) -> dict:
         with self._lock:
             p = self._job_dir(job_id) / "job.json"
-            data = self._read_job(job_id)
-            if not data and p.exists():
-                # 文件在但读不出内容：先保全现场再重建，绝不无声覆盖丢证据。
-                # 文件名带 uuid：同一秒内两次损坏也不得互相覆盖丢证。
-                backup = p.with_name(
-                    f"job.json.corrupt-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}-{uuid.uuid4().hex[:6]}"
-                )
-                try:
-                    p.replace(backup)
-                    logger.error("job.json 不可解析，已留证 %s 并按本次字段重建", backup)
-                except OSError:
-                    logger.error("job.json 不可解析且留证失败：%s", p)
+            prev = self._read_job(job_id)
+            # 哨兵是模块级单例，不得原地 update（会污染它）；记录读不成就从当前字段重起，
+            # 但**不改写也不搬走原文件**——半截现场是判据，留给真正写状态的那一方。
+            data = {} if prev is _JOB_UNREADABLE else prev
             data.update(fields)
-            # 原子写：临时文件 + os.replace，读方永远看到完整新文件或完整旧文件，
-            # 不会再读到 write_text 截断到重写之间的半截 JSON。
-            tmp = p.with_name(f".job.json.tmp-{uuid.uuid4().hex[:8]}")
-            tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-            os.replace(tmp, p)
+            # 原子替换：写同目录临时文件后 os.replace，读者要么见旧全文要么见新全文，
+            # 永远撞不见半截（此前直接整文件覆盖写，并发读者会读到写了一半的内容）。
+            fd, tmp = tempfile.mkstemp(dir=str(p.parent), prefix=".job-", suffix=".tmp")
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as f:
+                    f.write(json.dumps(data, ensure_ascii=False, indent=2))
+                os.chmod(tmp, 0o644)  # mkstemp 落 0600，对齐此前 write_text 的可见性
+                os.replace(tmp, p)
+            except BaseException:
+                try:
+                    os.unlink(tmp)
+                except OSError:
+                    pass
+                raise
             return data
 
     @staticmethod
@@ -721,6 +740,10 @@ class GuizangPptEngine(OutputEngine):
         则维持 running 不抢判 failed；租约失效（后端重启、线程已死）才自行派生终态。
         """
         data = self._read_job(job_id)
+        if data is _JOB_UNREADABLE:
+            # 记录在盘上却读不成：没有完整记录就没有资格下结论，按「还在跑」处理且**不写盘**
+            # （半截现场留给真正写状态的那一方）。2026-11-27 生产事故里正是这里把在跑任务判死。
+            return EngineJobStatus.RUNNING
         status = data.get("status", "running")
         if status != "running":
             return EngineJobStatus(status)
