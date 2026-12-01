@@ -17,12 +17,12 @@ import {
   type CreditTransaction,
 } from '@/lib/api';
 import { timeOrDash } from '@/lib/time';
+import { jobCell, taskTypeLabel } from '@/lib/creditsTxn';
 
 const REASON_LABEL: Record<string, string> = {
   consume: '任务消耗', recharge: '管理员充值', deduct: '管理员扣除',
   grant_default: '默认发放', merge: '访客并入', usage_unrecorded: '用量未记录',
 };
-const TASK_LABEL: Record<string, string> = { draft: '生成草稿', output: '导出演示', revise: '逐页修改' };
 
 function fmtCredits(n: number | null | undefined): string {
   if (n === null || n === undefined) return '—';
@@ -105,7 +105,12 @@ export default function SettingsTab() {
   const txnColumns = [
     { title: '时间', dataIndex: 'created_at', key: 'created_at', width: 170, render: (v: string) => timeOrDash(v) },
     { title: '事由', dataIndex: 'reason', key: 'reason', width: 120, render: (r: string) => REASON_LABEL[r] || r },
-    { title: '类型', dataIndex: 'task_type', key: 'task_type', width: 90, render: (v: string | null) => (v ? (TASK_LABEL[v] || v) : '—') },
+    { title: '类型', key: 'task_type', width: 150, render: (_: unknown, t: CreditTransaction) => taskTypeLabel(t) },
+    // 「任务」列：之前账本有 job_id 但没显示，用户只看到"扣了 4.76"却不知是哪一次（ADR-036 消耗来源可核对）
+    {
+      title: '任务', key: 'job', width: 220, ellipsis: true,
+      render: (_: unknown, t: CreditTransaction) => (t.job_id ? jobCell(t) : '—'),
+    },
     { title: '变动', dataIndex: 'amount_credits', key: 'amount_credits', width: 120,
       render: (v: number) => <span style={{ color: v < 0 ? '#d4380d' : '#389e0d' }}>{fmtCredits(v)}</span> },
     { title: '变动后', dataIndex: 'balance_after_credits', key: 'balance_after_credits', width: 120,
@@ -163,7 +168,7 @@ export default function SettingsTab() {
           <Divider style={{ margin: '8px 0 16px' }}>我的积分消耗</Divider>
           {txns.length === 0 && !loading ? <Empty description="暂无积分记录" /> : (
             <Table rowKey="id" size="small" columns={txnColumns} dataSource={txns}
-              pagination={false} scroll={{ x: 620 }} />
+              pagination={false} scroll={{ x: 920 }} />
           )}
         </Card>
       )}

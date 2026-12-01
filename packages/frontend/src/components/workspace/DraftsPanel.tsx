@@ -77,7 +77,7 @@ import {
   type ParamSpec,
 } from '@/lib/engineParams';
 import { stylePreviewFor, stylePreviewModalStyles } from '@/lib/stylePreview';
-import { tokenUsagePartRows, tokenUsageSummary, tokenUsageTotal } from '@/lib/tokenUsage';
+import { jobCreditsSummary, jobCreditsTotal, tokenUsagePartRows } from '@/lib/tokenUsage';
 
 
 /**
@@ -727,7 +727,7 @@ export default function DraftsPanel({
                             <>
                               {job.error || job.status_detail || '生成未成功，可点击「重新生成」再次尝试'}
                               {/* 未成功任务烧掉的 token 也是事实（终态才落库，排队/生成中不显示） */}
-                              {`｜${tokenUsageSummary(job.token_usage)}`}
+                              {`｜${jobCreditsSummary(job)}`}
                             </>
                           ) : (
                             queued
@@ -784,7 +784,7 @@ export default function DraftsPanel({
                         description={
                           <Space split={<Divider type="vertical" />} style={{ fontSize: 12 }}>
                             <span>{versionDisplay(row.version, row.rank)}</span>
-                            <span>{tokenUsageSummary(genJob?.token_usage)}</span>
+                            <span>{jobCreditsSummary(genJob)}</span>
                             <span>{formatDate(row.createdAt || row.draft.updated_at)}</span>
                           </Space>
                         }
@@ -828,7 +828,7 @@ export default function DraftsPanel({
                   <Descriptions.Item label="任务编号（供报障核对）">
                     <span style={{ fontFamily: 'monospace' }}>{viewing.draft.task_id?.slice(0, 8) || '-'}</span>
                   </Descriptions.Item>
-                  <Descriptions.Item label="消耗">{tokenUsageTotal(genJob?.token_usage)}</Descriptions.Item>
+                  <Descriptions.Item label="消耗">{jobCreditsTotal(genJob)}</Descriptions.Item>
                   {tokenUsagePartRows(genJob?.token_usage).map((p) => (
                     <Descriptions.Item key={p.key} label={p.label}>
                       {p.value}

@@ -39,9 +39,37 @@ const CREDITS_DIVISOR = 1_000_000;
  * 此时显示「<0.01 积分」，避免把「确实消耗了一点」误读成「没消耗」。
  */
 export function formatCredits(tokens: number): string {
-  const rounded = Math.round((tokens / CREDITS_DIVISOR) * 100) / 100;
-  if (rounded === 0) return tokens === 0 ? '0 积分' : '不足 0.01 积分';
+  return formatCreditsValue(tokens / CREDITS_DIVISOR);
+}
+
+/** 积分值（已是积分，不是 token）→ 「N.NN 积分」，口径与 formatCredits 一致 */
+export function formatCreditsValue(credits: number): string {
+  const rounded = Math.round(credits * 100) / 100;
+  if (rounded === 0) return credits === 0 ? '0 积分' : '不足 0.01 积分';
   return `${rounded} 积分`;
+}
+
+/** 任务行里与积分相关的两个字段（Job 的子集；credits_charged 为 null = 未入账/存量任务） */
+export type JobCreditsFields = {
+  credits_charged?: number | null;
+  token_usage?: TokenUsage | null;
+};
+
+/**
+ * 任务「消耗」文案：**账本实扣优先**（credits_charged，积分），无则回退按用量换算。
+ * 之前一律拿 token 自己除，账本没写（扣账异常）或被杀任务未计费时，列表数字与余额变动对不上且无从解释。
+ */
+export function jobCreditsSummary(job: JobCreditsFields | null | undefined): string {
+  const charged = job?.credits_charged;
+  if (charged != null) return `消耗 ${formatCreditsValue(charged)}`;
+  return tokenUsageSummary(job?.token_usage);
+}
+
+/** 同上，只出数字部分（或「未记录」），供详情抽屉的「消耗」项取用 */
+export function jobCreditsTotal(job: JobCreditsFields | null | undefined): string {
+  const charged = job?.credits_charged;
+  if (charged != null) return formatCreditsValue(charged);
+  return tokenUsageTotal(job?.token_usage);
 }
 
 /** 列表行用的短句：「消耗 3.47 积分」；未记录时「消耗 未记录」 */

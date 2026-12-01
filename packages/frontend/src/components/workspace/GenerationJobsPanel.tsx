@@ -43,7 +43,7 @@ import PagePreviewGrid from '@/components/features/job/PagePreviewGrid';
 import { useJobPages } from '@/hooks/useJobPages';
 import { formatDate } from '@/lib/formatDate';
 import { engineParamEntries } from '@/lib/engineParams';
-import { tokenUsagePartRows, tokenUsageSummary, tokenUsageTotal } from '@/lib/tokenUsage';
+import { jobCreditsSummary, jobCreditsTotal, tokenUsagePartRows } from '@/lib/tokenUsage';
 
 interface Props {
   jobs: JobWithProgress[];
@@ -253,7 +253,7 @@ export default function GenerationJobsPanel({
                     {`${outputEngines.find((e) => e.name === job.engine)?.display_name || '-'}｜${contentStyleLabel(job.content_style)}｜${formatDate(job.created_at)}`}
                     {/* 只有终态才显示消耗：用量要到结束才落库，「未记录」对跑完仍无数据的
                         任务才有信息量；排队中显示它会让人以为已经花过钱 */}
-                    {isTerminal(job.status) && `｜${tokenUsageSummary(job.token_usage)}`}
+                    {isTerminal(job.status) && `｜${jobCreditsSummary(job)}`}
                   </>
                 }
               />
@@ -325,7 +325,7 @@ export default function GenerationJobsPanel({
               </Descriptions.Item>
               {isTerminal(drawer.status) && (
                 <Descriptions.Item label="消耗">
-                  {tokenUsageTotal(drawer.token_usage)}
+                  {jobCreditsTotal(drawer)}
                 </Descriptions.Item>
               )}
               {isTerminal(drawer.status) &&

@@ -18,13 +18,13 @@ import {
   type CreditAccount, type CreditOverview, type CreditProvider, type CreditTransaction,
 } from '@/lib/api';
 import { timeOrDash } from '@/lib/time';
+import { jobCell, taskTypeLabel } from '@/lib/creditsTxn';
 
 const KIND_LABEL: Record<string, string> = { user: '用户', visitor: '访客' };
 const REASON_LABEL: Record<string, string> = {
   consume: '任务消耗', recharge: '管理员充值', deduct: '管理员扣除',
   grant_default: '默认发放', merge: '访客并入', usage_unrecorded: '用量未记录',
 };
-const TASK_LABEL: Record<string, string> = { draft: '生成草稿', output: '导出演示', revise: '逐页修改' };
 
 // 左侧标题导航（三级菜单：系统设置 › 积分 › 这四块）——滚动定位式：点标题平滑滚到该块，滚动时自动高亮
 const SECTIONS = [
@@ -193,16 +193,24 @@ export default function CreditsTab() {
     },
   ];
 
+  /** 来源池显示名：overview 里有就显示名字，没有（已删来源）回落 id 前缀 */
+  const providerName = (providerId: string | null | undefined): string =>
+    (providerId && overview?.providers.find(p => p.provider_id === providerId)?.name) || providerId?.slice(0, 8) || '—';
+
   const txnColumns = [
     { title: '时间', dataIndex: 'created_at', key: 'created_at', width: 170, render: (v: string) => timeOrDash(v) },
     {
       title: '对象', key: 'who', render: (_: unknown, t: CreditTransaction) =>
         t.scope === 'provider'
-          ? `模型来源 ${t.provider_id?.slice(0, 8) || '—'}`
+          ? `模型来源 ${providerName(t.provider_id)}`   // 来源名而非 id 前缀：管理员同样要能看懂"扣的哪个池"
           : `${(t.subject_id && overview?.accounts.find(a => a.subject_id === t.subject_id)?.display_name) || t.subject_id?.slice(0, 8) || '—'}`,
     },
     { title: '事由', dataIndex: 'reason', key: 'reason', width: 110, render: (r: string) => REASON_LABEL[r] || r },
-    { title: '类型', dataIndex: 'task_type', key: 'task_type', width: 90, render: (v: string | null) => (v ? (TASK_LABEL[v] || v) : '—') },
+    { title: '类型', key: 'task_type', width: 150, render: (_: unknown, t: CreditTransaction) => taskTypeLabel(t) },
+    {
+      title: '任务', key: 'job', width: 220, ellipsis: true,
+      render: (_: unknown, t: CreditTransaction) => (t.job_id ? jobCell(t) : '—'),
+    },
     { title: '变动', dataIndex: 'amount_credits', key: 'amount_credits', width: 120, render: (v: number) => balanceCell(v) },
     { title: '变动后', dataIndex: 'balance_after_credits', key: 'balance_after_credits', width: 120, render: (v: number | null) => (v === null ? '—' : fmtCredits(v)) },
   ];
@@ -288,7 +296,7 @@ export default function CreditsTab() {
           </div>
           {txns.length === 0 && !loading ? <Empty description="暂无积分记录" /> : (
             <Table rowKey="id" loading={loading} size="middle" columns={txnColumns}
-              dataSource={txns} pagination={{ pageSize: 20 }} scroll={{ x: 860 }} />
+              dataSource={txns} pagination={{ pageSize: 20 }} scroll={{ x: 1100 }} />
           )}
         </div>
       </div>
