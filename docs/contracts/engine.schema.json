@@ -331,7 +331,7 @@
     },
     "TokenUsage": {
       "type": "object",
-      "description": "引擎任务上报的 LLM token 消耗（分项 + 派生总数）。口径见 ADR-016：只统计该任务的引擎主会话，同一任务 --resume 断点续跑产生的多个 result 事件按分项累加而非覆盖；后端辅助 agent（拟题、草稿改写/编辑）的消耗不计入。数据源为 claude CLI stream-json 的 result 事件 usage（整段会话累计值，非末轮快照）。分项逐项可空：第三方 Anthropic 兼容网关可能不回报 cache_* 字段。四项全缺时引擎应整体不填本对象（而非填 0），语义是「未记录」。",
+      "description": "引擎任务上报的 LLM token 消耗（分项 + 派生总数）。口径见 ADR-016：只统计该任务的引擎主会话，同一任务 --resume 断点续跑产生的多个 result 事件按分项累加而非覆盖；后端辅助 agent（拟题、草稿改写/编辑）的消耗不计入。数据源为 claude CLI stream-json 的 result 事件 usage（整段会话累计值，非末轮快照）；任务被取消/超时（先杀进程再落终态，result 不会到来）时取引擎 pump 逐事件累计的用量（截至终止前最后一次完成的模型调用，ADR-016 决策四修订）。分项逐项可空：第三方 Anthropic 兼容网关可能不回报 cache_* 字段。四项全缺时引擎应整体不填本对象（而非填 0），语义是「未记录」。",
       "required": [
         "total_tokens"
       ],

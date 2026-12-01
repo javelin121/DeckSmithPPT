@@ -60,6 +60,97 @@ def usage_from_result(event: dict) -> dict | None:
     return _build({key: _as_int(raw.get(key)) for key in USAGE_PARTS})
 
 
+def usage_from_assistant(event: dict) -> dict | None:
+    """从 claude stream-json 的 assistant 事件里取出这一次模型调用的 token_usage。
+
+    ⚠ 不要拿它累加当会话总量：assistant 事件里的 `message.usage` 与 CLI 的 result.usage 口径不同
+    （2026-12-01 实测按它累加是 result 的 2.5 倍、且 output_tokens 恒为 0）。
+    要与 result.usage 同口径请用 `StreamUsageAccumulator`。这里只保留取值能力。
+    """
+    message = event.get("message") if isinstance(event, dict) else None
+    if not isinstance(message, dict):
+        return None
+    return usage_from_result(message)
+
+
+def _override_nonzero(current: dict | None, incoming: dict | None) -> dict | None:
+    """CLI 的 H_6：输入侧三项 incoming 非零则覆盖、否则保留 current 的（message_delta 若没带输入侧，
+    就用 message_start 的）；`output_tokens` 则按 nullish 覆盖（CLI 对它用的是 `??`，0 也覆盖——
+    message_delta 的 output 是本段累计值，message_start 的只是初始值）。两边都没有的分项保持 None。"""
+    if incoming is None:
+        return dict(current) if current is not None else None
+    if current is None:
+        return dict(incoming)
+    merged: dict[str, int | None] = {}
+    for key in USAGE_PARTS:
+        cur, new = current.get(key), incoming.get(key)
+        if key == "output_tokens":
+            merged[key] = new if new is not None else cur
+        else:
+            merged[key] = new if (new is not None and new > 0) else cur
+    return _build(merged)
+
+
+class StreamUsageAccumulator:
+    """按 claude CLI 自己的 totalUsage 算法逐事件累计，与 result.usage **同口径**（ADR-016 决策四修订）。
+
+    CLI（2.1.x 运行时）对每个模型调用只认三件事：`message_start` 取 message.usage（输入侧 + 初始 output），
+    `message_delta` 用它的 usage 覆盖（输入侧三项非零才覆盖；output_tokens 按 nullish，因为它才是本段
+    的累计值），`message_stop` 时把这段分项相加进 total。这里逐字复刻，所以被杀（取消/超时，result 永远不来）时拿它兜底计费，
+    数量级与完成态的 result.usage 一致——按 assistant 事件累加会虚高 2.5 倍，不能用。
+
+    只计主会话：带 parent_tool_use_id 的是子代理调用，CLI 的主 result.usage 不含它们（实测口径一致）。
+    """
+
+    def __init__(self) -> None:
+        self.total: dict | None = None
+        self._current: dict | None = None
+
+    def feed(self, event: dict) -> dict | None:
+        """喂一个 stream-json 事件；返回累计总量（None = 还没有任何一次模型调用完成）。"""
+        if event.get("parent_tool_use_id"):
+            return self.total
+        ev = event.get("event") or {}
+        kind = ev.get("type")
+        if kind == "message_start":
+            self._current = usage_from_result(ev.get("message") or {})
+        elif kind == "message_delta":
+            self._current = _override_nonzero(self._current, usage_from_result({"usage": ev.get("usage")}))
+        elif kind == "message_stop":
+            self.total = add_usage(self.total, self._current)
+            self._current = None
+        return self.total
+
+
+class PartialUsageTracker:
+    """把一次 pump 里累计到的用量落到 job.json 的 `usage_partial`（跨续跑段累加）。
+
+    base 取 pump 启动时 job.json 里已有的 usage_partial（guizang --resume 续跑各段读同一份文件，天然累加）。
+    每完成一次模型调用写一次；写失败只是少一个中途数字，不能打断日志流。
+    """
+
+    def __init__(self, read_job, write_job, job_id) -> None:
+        self._read_job, self._write_job, self._job_id = read_job, write_job, job_id
+        try:
+            prev = read_job(job_id)
+        except OSError:  # 基线读不到就当 0 起算；构造在 pump 的 try 里，不能让它把整条日志流带走
+            prev = {}
+        prev = prev if isinstance(prev, dict) else {}
+        self._base = prev.get("usage_partial")
+        self._acc = StreamUsageAccumulator()
+
+    def feed(self, event: dict) -> dict | None:
+        total = self._acc.feed(event)
+        if total is None:
+            return None
+        merged = add_usage(self._base, total)
+        try:
+            self._write_job(self._job_id, usage_partial=merged)
+        except OSError:
+            pass
+        return merged
+
+
 def add_usage(total: dict | None, incoming: dict | None) -> dict | None:
     """按分项累加一次上报（同一任务 --resume 续跑会产生多个 result）。
 

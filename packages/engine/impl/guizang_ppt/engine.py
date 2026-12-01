@@ -47,7 +47,7 @@ from engine.core.models import Job, JobId, EngineJobStatus, EngineType
 from engine.core.proc import feed_stdin, terminate_tree
 from engine.core.protocol import OutputEngine
 from engine.core.skill_version import read_skill_version
-from engine.core.usage import add_usage, usage_from_result
+from engine.core.usage import PartialUsageTracker, add_usage, usage_from_result
 
 from .guard import check_and_heal
 
@@ -549,6 +549,8 @@ class GuizangPptEngine(OutputEngine):
         """
         try:
             assert proc.stdout is not None
+            # usage_partial 的落点与续跑累加基线（ADR-016 决策四修订）
+            partial = PartialUsageTracker(self._read_job, self._write_job, job_id)
             for raw in proc.stdout:
                 line = raw.strip()
                 if not line:
@@ -564,6 +566,9 @@ class GuizangPptEngine(OutputEngine):
                     self._write_job(job_id, claude_session_id=sid)
                 t = d.get("type")
                 if t == "stream_event":
+                    # 逐事件累计（ADR-016 决策四修订）：按 CLI 自己的算法（message_start/delta/stop）
+                    # 累计进 usage_partial——取消/超时是先杀进程、result 永远不来，届时靠它计费。
+                    partial.feed(d)
                     delta = (d.get("event") or {}).get("delta") or {}
                     if delta.get("type") == "text_delta" and delta.get("text"):
                         log_file.write(delta["text"])

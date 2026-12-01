@@ -59,6 +59,27 @@ run.log 是给人在界面上读的人类可读蒸馏，把它当数据源会把
 `engine.core.models.Job` 增**可选**字段 `token_usage`，不新增必选钩子：
 老引擎与 stub 不填即视为未记录，保持"引擎可不改也能跑"。
 
+决策四修订（2026-12-01，龚成拍板「根治」）：`result` 事件只在 claude 会话**正常结束**时发出，
+而用户取消（ADR-019 的 cancel 钩子）与超时（`_hit_deadline`）都是**先杀进程再落终态**——进程一死
+就永远没有 `result`，跑到 99% 再取消即免费，ADR-036 决策五「超时照扣」从未成立。故 pump 在遍历
+事件流时**按 CLI 自己的 totalUsage 算法逐事件累计**（`engine.core.usage.StreamUsageAccumulator`，
+逐字复刻 CLI 2.1.x 运行时）：每次模型调用 `message_start` 取 `message.usage`（输入侧 + 初始 output）→
+`message_delta` 用它的 usage 覆盖（输入侧三项非零才覆盖；output_tokens 按 nullish 覆盖，它才是本段累计值）→ `message_stop` 时分项相加进总量；
+只计主会话（带 `parent_tool_use_id` 的子代理调用不混入，与主 `result.usage` 同口径）。
+累计值落 job.json 的 `usage_partial`（形态与 `token_usage` 相同、同一套 `add_usage` 规则、续跑各段累加）。
+`result` 到达时仍以 `result.usage` 写 `token_usage`（完成态口径不变）。
+后端收割顺序：**正常终态（completed/failed）先 `token_usage`、无则 `usage_partial`；
+被杀终态（cancelled/timeout）先 `usage_partial`、无则 `token_usage`**。
+
+实测记录（dev，2026-12-01）：第一版按 `assistant` 事件的 `message.usage` 累加，与 `result.usage` 对账
+**虚高 2.5 倍**（15.0M vs 5.97M，cache_read 14.55M vs 5.77M，且 output_tokens 恒为 0）——已否决；
+改为上述 CLI 算法后复测，结果见实施记录。边界如实标注：`usage_partial` 不含被杀那一刻尚未走到
+`message_stop` 的那次模型调用，是「截至终止时已完成的模型调用累计」，故只用于被杀场景兜底、
+不替代完成态数字。另两个有界小窗口如实记录：①取消/超时时后端在进程确认死亡后立刻读 job.json，pump 线程
+可能还没处理完管道里最后一个 `message_stop`（少计一次调用）；②guizang 续跑时新旧 pump 可能短暂重叠，
+旧 pump 尾巴上的一次写入会被新 pump 的较小基线覆盖（丢一次调用）。两者都只少不多、窗口极窄，接受。
+`usage_partial` 不进契约 `TokenUsage`（形状相同、语义是「过程中」），只在 job.json 里存在。
+
 **五、SQLite `jobs` 表用单列 JSON 文本存（`token_usage_json`），不拆五列。**
 分项可空、且未来可能加维度（如按模型分档），单列不逼着每次加字段都改表结构；
 本轮无跨任务排序/聚合需求，不需要为可索引性付列的代价。迁移走 `app/core/db.py`
@@ -113,3 +134,17 @@ run.log 是给人在界面上读的人类可读蒸馏，把它当数据源会把
   终态回填、收割容错）；check-alignment 全绿、前端 tsc/build 通过、
   dev 后端重启后浏览器复验存量任务显示「未记录」。
 - 待办：一次草稿 + 一次生成的真跑端到端验证（消耗付费额度，须用户批准）。
+
+## 实施记录（2026-12-01，决策四修订落地）
+
+- 引擎侧：`engine/core/usage.py` 新增 `StreamUsageAccumulator`（CLI 算法复刻）与 `PartialUsageTracker`
+  （跨续跑段累加并落 job.json）；三个输出引擎的 `_pump_run_stream` 在 `stream_event` 分支喂事件。
+  `result` 分支原样不动。
+- 后端侧：收割函数挪到 `app/core/job_json.py`（scheduler 与 jobs.service 共用，避免循环导入），
+  `engine_reported_usage(job_id, prefer_partial)`；`_finalize` 对 timeout、`cancel` 对 running
+  取消传 `prefer_partial=True`。
+- 对账（dev 真任务，guizang 3 页，两轮）：
+  - 第一轮按 `assistant` 事件累加：**不一致**——15,012,920 vs 5,966,008（cache_read 14.55M vs 5.77M，output 恒 0），否决；
+  - 第二轮按 CLI 算法（message_start/delta/stop）：**四项分项精确一致**——input 106,431 / cache_read 3,286,144 /
+    output 27,412 / total 3,419,987，逐事件累计与 result.usage 差值全为 0；`jobs.credits_charged` 同步落 3,419,987。
+    任务跑到中途时 usage_partial 已实时可见（36,732 → 2,690,262），证明不是事后补算。

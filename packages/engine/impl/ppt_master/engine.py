@@ -42,7 +42,7 @@ from engine.core.models import Job, JobId, EngineJobStatus, EngineType
 from engine.core.proc import feed_stdin, terminate_tree
 from engine.core.protocol import PptEngine
 from engine.core.skill_version import read_skill_version
-from engine.core.usage import add_usage, usage_from_result
+from engine.core.usage import PartialUsageTracker, add_usage, usage_from_result
 
 # 仓库根：packages/engine/impl/ppt_master/engine.py
 # parents[0]=ppt_master [1]=impl [2]=engine [3]=packages [4]=仓库根
@@ -840,6 +840,8 @@ class PptMasterEngine(PptEngine):
         try:
             assert proc.stdout is not None
             seen_text: list[str] = []  # 累积流式/assistant 文本，用于识破网关谎报 success 的断流
+            # usage_partial 的落点与续跑累加基线（ADR-016 决策四修订）
+            partial = PartialUsageTracker(self._read_job, self._write_job, job_id)
             for raw in proc.stdout:
                 line = raw.strip()
                 if not line:
@@ -852,6 +854,9 @@ class PptMasterEngine(PptEngine):
                     continue
                 t = d.get("type")
                 if t == "stream_event":
+                    # 逐事件累计（ADR-016 决策四修订）：按 CLI 自己的算法（message_start/delta/stop）
+                    # 累计进 usage_partial——取消/超时是先杀进程、result 永远不来，届时靠它计费。
+                    partial.feed(d)
                     delta = (d.get("event") or {}).get("delta") or {}
                     if delta.get("type") == "text_delta" and delta.get("text"):
                         seen_text.append(delta["text"])
