@@ -117,8 +117,14 @@ export default function SettingsTab() {
       render: (v: number | null) => (v === null ? '—' : fmtCredits(v)) },
   ];
 
+  // 个人信息这一路含「我的积分消耗」表（列宽合计 900），沿用 680 限宽会逼出横向滚动；
+  // 照系统设置·积分一路的同一处理：放开随浏览器宽度（scroll.x 作最小宽度，窄屏仍可滚）。
+  const wrapStyle = pane === 'profile'
+    ? { width: '100%' }
+    : { maxWidth: 680, margin: '0 auto' };
+
   return (
-    <div style={{ maxWidth: 680, margin: '0 auto' }}>
+    <div style={wrapStyle}>
       {holder}
 
       <div className="subtabs">

@@ -96,3 +96,21 @@ def test_身份行不补provider_id_按来源筛的求和语义不变():
     src = _read(BE / "service/credits.py")
     identity_block = src[src.index('scope="identity", reason="consume"'):src.index('scope="provider", reason="consume"')]
     assert "provider_id=provider_id" not in identity_block
+
+
+def test_个人信息的积分流水表不被限宽逼出横向滚动():
+    """2026-12-02：这张表列宽合计 900，曾用 680 限宽居中把整路压窄 → 用户必须左右滑才看得到「任务」列。
+
+    钉住按子标签分宽：个人信息一路随容器铺满（scroll.x 保留作窄屏兜底），
+    默认配置那路是短表单、维持限宽居中——别把两路一起改掉或改回去。
+    """
+    src = _read(FE / "components/tabs/SettingsTab.tsx")
+    assert "pane === 'profile'" in src
+    assert "{ width: '100%' }" in src
+    assert "<div style={wrapStyle}>" in src
+    # 旧的单一定宽必须消失
+    assert "<div style={{ maxWidth: 680" not in src
+    # 默认配置仍限宽（不是整体放开）
+    assert "maxWidth: 680" in src
+    # 窄屏兜底保留：横向最小宽度仍在
+    assert "scroll={{ x: 920 }}" in src
