@@ -44,7 +44,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from engine.core.config import get_jobs_root
+from engine.core.config import get_jobs_root, page_count_hint
 from engine.core.failure_message import no_result_reason
 from engine.core.models import Job, JobId, EngineJobStatus, EngineType
 from engine.core.proc import feed_stdin, terminate_tree
@@ -379,7 +379,7 @@ class PptMasterV6Engine(PptEngine):
         self,
         content: str | None,
         title: str,
-        pages: int,
+        pages: int | None,
         sources: list[dict] | None,
         engine_params: dict | None,
     ) -> tuple[str, str]:
@@ -421,20 +421,20 @@ class PptMasterV6Engine(PptEngine):
         effective_title = effective_title or "Untitled"
 
         if md:
-            draft = f"# {effective_title}\n\n{md}\n\n---\n目标页数：{pages}"
+            draft = f"# {effective_title}\n\n{md}\n\n---\n目标页数：{page_count_hint(pages)}"
         else:
             draft = (
                 f"# {effective_title}\n\n"
                 f"> 风格：{(engine_params or {}).get('style', 'swiss-minimal')} ｜ "
-                f"内容风格：{(engine_params or {}).get('content_style', 'marketing_promo')} ｜ 目标页数：{pages}\n\n"
-                "（未提供可用素材，请在草稿基础上编辑补充内容）\n\n---\n目标页数：{pages}"
+                f"内容风格：{(engine_params or {}).get('content_style', 'marketing_promo')} ｜ 目标页数：{page_count_hint(pages)}\n\n"
+                "（未提供可用素材，请在草稿基础上编辑补充内容）\n\n---\n目标页数：{page_count_hint(pages)}"
             )
         return draft, effective_title
 
     @staticmethod
     def _build_prompt(
         title: str,
-        pages: int,
+        pages: int | None,
         content: str,
         engine_params: dict | None = None,
     ) -> str:
@@ -518,7 +518,7 @@ class PptMasterV6Engine(PptEngine):
         return f"""请根据以下内容生成 PPT（走 ppt-master v6 生成路线）：
 
 标题：{title}
-页数：{pages}
+页数：{page_count_hint(pages)}
 
 【生成参数·列出的严格按此执行，未列出的由你自行判断，不要自行改选路由】
 {chr(10).join(lines)}
@@ -584,23 +584,24 @@ class PptMasterV6Engine(PptEngine):
 
         # 构建草稿（sources 优先走 source_to_md，title 缺失时自动提取）
         draft, effective_title = self._build_draft(
-            content, title or "", pages or 10, sources, engine_params,
+            content, title or "", pages, sources, engine_params,
         )
         (job_dir / "draft.md").write_text(draft, encoding="utf-8")
 
-        effective_pages = pages or 10
+        # 页数原样流转：没选就是 None，交给技能按内容自行决定（规则 10「未选不下发」）。
+        effective_pages = pages
         style = (engine_params or {}).get("style", "swiss-minimal")
         
         if engine_type == "draft":
             # 草稿引擎任务：同步完成
             self._write_job(
-                job_id, status="completed", title=effective_title, pages=int(effective_pages),
+                job_id, status="completed", title=effective_title, pages=effective_pages,
                 style=style, engine_params=engine_params or {}, created_at=_now(), updated_at=_now(),
                 pid=None, result_path=None, error=None,
             )
         else:
             # 输出引擎任务：启动 claude 子进程生成 PPT。全量参数已在 _build_prompt 内注入。
-            prompt = self._build_prompt(effective_title, int(effective_pages), draft, engine_params)
+            prompt = self._build_prompt(effective_title, effective_pages, draft, engine_params)
             # ADR-012 决策 1：cwd 已改为任务目录，claude 不再位于技能仓库内，
             # 「cwd 落在 lib/ppt-master-v6 → 自动读到该目录 AGENTS.md」这条发现链路断开，
             # 故把运行锚点显式写进 prompt（与 guizang 引擎同构）：技能绝对路径 + 只写 job_dir。
@@ -639,7 +640,7 @@ class PptMasterV6Engine(PptEngine):
             )
             pump.start()
             self._write_job(
-                job_id, status="running", title=effective_title, pages=int(effective_pages),
+                job_id, status="running", title=effective_title, pages=effective_pages,
                 style=style, engine_params=engine_params or {}, created_at=_now(), updated_at=_now(),
                 pid=proc.pid, started_at=time.time(), result_path=None, error=None,
             )

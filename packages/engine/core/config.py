@@ -84,3 +84,14 @@ def get_claude_home_file() -> Path:
     if env_value:
         return Path(env_value).expanduser().resolve() / ".claude.json"
     return Path.home() / ".claude.json"
+
+
+def page_count_hint(pages: int | None) -> str:
+    """页数提示语的唯一出处（两个 ppt_master 引擎共用，避免各写一套导致口径漂移）。
+
+    规则 10「未选不下发」：用户没选页数时**绝不写死一个数字替用户做主**，
+    而是明确告诉技能"由你按内容量自行决定"。用户选了才用具体数字。
+    """
+    if pages is None:
+        return "未指定，由你按内容量自行决定"
+    return str(pages)

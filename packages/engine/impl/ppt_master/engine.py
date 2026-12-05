@@ -36,7 +36,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from engine.core.config import get_jobs_root
+from engine.core.config import get_jobs_root, page_count_hint
 from engine.core.failure_message import no_result_reason
 from engine.core.models import Job, JobId, EngineJobStatus, EngineType
 from engine.core.proc import feed_stdin, terminate_tree
@@ -420,7 +420,7 @@ class PptMasterEngine(PptEngine):
         self,
         content: str | None,
         title: str,
-        pages: int,
+        pages: int | None,
         sources: list[dict] | None,
         engine_params: dict | None,
     ) -> tuple[str, str]:
@@ -450,7 +450,7 @@ class PptMasterEngine(PptEngine):
         effective_title = effective_title or "Untitled"
 
         if md:
-            draft = f"# {effective_title}\n\n{md}\n\n---\n目标页数：{pages}"
+            draft = f"# {effective_title}\n\n{md}\n\n---\n目标页数：{page_count_hint(pages)}"
         else:
             # 无素材兜底：只列用户真选了的项，没选的不写（同 _build_prompt 的"未选不下发"，
             # 不拿硬编码默认值冒充用户的选择）
@@ -461,15 +461,15 @@ class PptMasterEngine(PptEngine):
             hint_line = f"> {' ｜ '.join(hints)} ｜ " if hints else "> "
             draft = (
                 f"# {effective_title}\n\n"
-                f"{hint_line}目标页数：{pages}\n\n"
-                "（未提供可用素材，请在草稿基础上编辑补充内容）\n\n---\n目标页数：{pages}"
+                f"{hint_line}目标页数：{page_count_hint(pages)}\n\n"
+                "（未提供可用素材，请在草稿基础上编辑补充内容）\n\n---\n目标页数：{page_count_hint(pages)}"
             )
         return draft, effective_title
 
     @staticmethod
     def _build_prompt(
         title: str,
-        pages: int,
+        pages: int | None,
         content: str,
         engine_params: dict | None = None,
     ) -> str:
@@ -517,7 +517,7 @@ class PptMasterEngine(PptEngine):
         return f"""请根据以下内容生成 PPT：
 
 标题：{title}
-页数：{pages}
+页数：{page_count_hint(pages)}
 
 【生成参数·用户选了的严格按此执行，未列出的由你自行判断】
 {param_block}
@@ -578,7 +578,9 @@ class PptMasterEngine(PptEngine):
         job_dir = self._job_dir(job_id)
         job_dir.mkdir(parents=True, exist_ok=True)
 
-        effective_pages = pages or 10
+        # 页数原样流转：用户没选就是 None，交给技能按内容自行决定（规则 10「未选不下发」）。
+        # 不再 `or 10` 替用户做主——那正是"没选也百分百出 10 页"的根因。
+        effective_pages = pages
         style = (engine_params or {}).get("style", "swiss-minimal")
 
         if engine_type == "draft":
@@ -586,7 +588,7 @@ class PptMasterEngine(PptEngine):
             # source_to_md 提取（对多文件/大文件是秒级同步阻塞）挪进后台线程，
             # 前端提交后直接看到「生成中」而不是转圈等 POST 返回。
             self._write_job(
-                job_id, status="running", engine_type="draft", title=title or "", pages=int(effective_pages),
+                job_id, status="running", engine_type="draft", title=title or "", pages=effective_pages,
                 style=style, engine_params=engine_params or {}, created_at=_now(), updated_at=_now(),
                 pid=None, result_path=None, error=None,
             )
@@ -606,7 +608,7 @@ class PptMasterEngine(PptEngine):
         # 运行前置条件走 prepare_runtime 钩子（与 guizang 同形状）：硬缺失直接抛出，
         # 让任务在拉起子进程之前就失败——宁可红一条记录，也不要 spawn 一个会
         # "静默做成无流程 PPT" 的子进程；可降级告警写进 run.log 留痕。
-        prompt = self._build_prompt(effective_title, int(effective_pages), draft, engine_params)
+        prompt = self._build_prompt(effective_title, effective_pages, draft, engine_params)
         # ADR-012 决策 1：cwd 改为任务目录后，claude 不再位于技能仓库内，
         # 原先「cwd 落在 lib/ppt-master → 自动读到该目录 AGENTS.md」这条技能发现
         # 链路就此断开。故把运行锚点显式写进 prompt（与 guizang 引擎同构）：
@@ -644,7 +646,7 @@ class PptMasterEngine(PptEngine):
         )
         pump.start()
         self._write_job(
-            job_id, status="running", title=effective_title, pages=int(effective_pages),
+            job_id, status="running", title=effective_title, pages=effective_pages,
             style=style, engine_params=engine_params or {}, created_at=_now(), updated_at=_now(),
             pid=proc.pid, started_at=time.time(), result_path=None, error=None,
         )
@@ -658,7 +660,7 @@ class PptMasterEngine(PptEngine):
         """
         try:
             draft, effective_title = self._build_draft(
-                content, title or "", pages or 10, sources, engine_params,
+                content, title or "", pages, sources, engine_params,
             )
             (self._job_dir(job_id) / "draft.md").write_text(draft, encoding="utf-8")
             self._write_job(

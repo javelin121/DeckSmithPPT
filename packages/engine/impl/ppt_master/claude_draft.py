@@ -67,7 +67,8 @@ class ClaudeDraftEngine(PptMasterEngine):
         job_dir = self._job_dir(job_id)
         job_dir.mkdir(parents=True, exist_ok=True)
 
-        effective_pages = pages or 10
+        # 页数原样流转：没选就是 None，交给技能按内容自行决定（规则 10「未选不下发」）。
+        effective_pages = pages
         # 异步提交：立即落 running 返回 job_id。素材提取（source_to_md，秒级同步阻塞）
         # 与 Claude 生成都挪进后台线程，前端提交后直接看到「生成中」而非转圈等 POST。
         self._write_job(
@@ -76,7 +77,7 @@ class ClaudeDraftEngine(PptMasterEngine):
             kind="claude_draft",
             engine_type="draft",
             title=title or "",
-            pages=int(effective_pages),
+            pages=effective_pages,
             engine_params=engine_params or {},
             created_at=_now(),
             updated_at=_now(),
@@ -99,7 +100,7 @@ class ClaudeDraftEngine(PptMasterEngine):
         try:
             material, material_title = self._extract_material(content, title or "", sources)
             effective_title = title or material_title or "Untitled"
-            prompt = self._build_claude_draft_prompt(material, effective_title, pages or 10)
+            prompt = self._build_claude_draft_prompt(material, effective_title, pages)
             (self._job_dir(job_id) / "prompt.md").write_text(prompt, encoding="utf-8")
             # 素材里提取到的标题回填（submit 时还没提取，先占位）
             self._write_job(job_id, title=effective_title, updated_at=_now())
@@ -139,7 +140,7 @@ class ClaudeDraftEngine(PptMasterEngine):
 
         return md, material_title
 
-    def _build_claude_draft_prompt(self, material: str, title: str, pages: int) -> str:
+    def _build_claude_draft_prompt(self, material: str, title: str, pages: int | None) -> str:
         # 截断策略：保留开头和结尾，中间按比例截断
         max_chars = 15000
         if len(material) > max_chars:
@@ -178,7 +179,7 @@ class ClaudeDraftEngine(PptMasterEngine):
 
 ## 内容要求
 
-1. **结构清晰**：一个 H1 总标题，H2 划分章节（建议 {pages} 个章节），每节用要点列表表达
+1. **结构清晰**：一个 H1 总标题，H2 划分章节（{f"建议 {pages} 个章节" if pages else "章节数量由你按内容量自行决定"}），每节用要点列表表达
 2. **内容精炼**：每个要点一句话，去除冗余信息、目录、页码、页眉锚点等噪音
 3. **保留关键信息**：保留关键数据、结论、事实和案例
 4. **逻辑连贯**：章节之间有逻辑递进关系，适合演示文稿的叙事节奏
