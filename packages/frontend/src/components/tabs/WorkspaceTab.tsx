@@ -138,17 +138,24 @@ export default function WorkspaceTab({ initialProjectId = null }: Props) {
     refreshPresentations();
   }, [currentProjectId, refreshDrafts, refreshPresentations]);
 
-  // 任务从"未结束"→ 全部结束时刷新草稿/演示文件（新实体落库）。
-  // 口径必须是 isPending（queued + running）：只数 running 会在"还剩排队任务"时
-  // 就判定全部结束、提前刷一次。
-  const activeCountRef = useRef(-1);
+  // 任务从"未结束"变成终态（新草稿/演示文件落库）就刷新。
+  // 口径必须是 isPending（queued + running）。
+  // 关键：判据是"**有任务离开了未结束集合**"，不是"全局全部空闲"。
+  // 旧写法 `active>0 变 active===0` 会被一条长跑的生成任务（ppt_master 平均数十分钟）
+  // 把全局计数长期钉在 ≥1，期间完成的草稿永远等不到刷新——现象就是草稿生成完"原地消失"：
+  // 它从"未完成"列表里被正确移除，但已落库的草稿版本没人补上来。
+  const prevPendingRef = useRef<Set<string>>(new Set());
   useEffect(() => {
-    const active = jobs.filter((j) => isPending(j.status)).length;
-    if (activeCountRef.current > 0 && active === 0) {
+    const pending = new Set(jobs.filter((j) => isPending(j.status)).map((j) => j.job_id));
+    let finished = false;
+    prevPendingRef.current.forEach((id) => {
+      if (!pending.has(id)) finished = true;
+    });
+    if (finished) {
       refreshDrafts();
       refreshPresentations();
     }
-    activeCountRef.current = active;
+    prevPendingRef.current = pending;
   }, [jobs, refreshDrafts, refreshPresentations]);
 
   // ── 跨子菜单动作 ──
