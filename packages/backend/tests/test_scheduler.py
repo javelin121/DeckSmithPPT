@@ -594,3 +594,55 @@ def test_调度器异常不带走循环(db, monkeypatch):
     finally:
         sched.stop()
     assert sched._thread is None
+
+
+# ───────────────── 提交后立刻叫醒调度循环（消掉"排队中"空等） ─────────────────
+
+def test_提交新任务会叫醒已登记的调度循环(db, monkeypatch):
+    """submit 落库后必须打到 wake_scheduler → 进程内调度器的 wake()。
+
+    钉住"排队中"凭空多等一个心跳这个回归：少了这次叫醒，新任务要等满
+    scheduler_interval 才被认领，用户每次提交都先看到几秒"排队中"。
+    """
+    import app.service.scheduler as sched_mod
+
+    wakes: list[int] = []
+
+    class _Rec:
+        def wake(self):
+            wakes.append(1)
+
+    monkeypatch.setattr(sched_mod, "_active", _Rec())
+    eng = FakeEngine()
+    svc = JobService(JobRepo(), engine_factory=lambda name: eng)
+    svc.submit(db, DeckRequest(engine="fake", engine_type="draft", content="# 草稿"))
+    assert wakes == [1], "submit 落库后必须叫醒调度循环一次"
+
+
+def test_wake置位心跳等待的事件(db):
+    """wake() 置的正是 run() 心跳等待所依赖的事件，否则叫了也白叫。"""
+    sched = _sched(FakeEngine(), db=db)
+    assert not sched._wake.is_set()
+    sched.wake()
+    assert sched._wake.is_set()
+
+
+def test_调度循环被wake提前认领_不等心跳(db):
+    """心跳钉成 1 小时：新任务落库后不叫醒就该一直"排队中"；wake() 后秒级被认领。
+
+    这是对"提交即认领"的端到端行为证明——证明那段"排队中"空等确实被消掉了，
+    而不是只测了函数被调用。
+    """
+    sched = _sched(FakeEngine(), db=db)
+    sched.interval = 3600.0          # 极大心跳，排除"正好到点"的巧合
+    sched.start()
+    try:
+        import time as _t
+        _t.sleep(0.3)                 # 让首拍（空队列）跑完并停在 _wake.wait
+        _mk(db, "draft1", task_type="draft")
+        assert JobRepo().get(db, "draft1")["status"] == "queued", "未叫醒前不该被认领"
+        sched.wake()                  # 模拟提交后的"立刻叫醒"
+        _t.sleep(0.6)
+        assert JobRepo().get(db, "draft1")["status"] == "running", "wake 后应不等心跳立即认领"
+    finally:
+        sched.stop()

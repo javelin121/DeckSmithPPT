@@ -124,6 +124,19 @@ def sanitize_filename(name: str | None) -> str:
     return name[:120]
 
 
+def _wake_scheduler_now() -> None:
+    """任务落库后叫醒调度循环，让它立刻认领，不必空等下一个心跳（消掉"排队中"空等）。
+
+    延迟导入：scheduler 模块顶部已 import 本模块，模块级互相 import 会成环。
+    叫醒失败绝不影响已落库的任务——最坏只是退化成等下一个心跳，行为同改动前。
+    """
+    try:
+        from .scheduler import wake_scheduler
+        wake_scheduler()
+    except Exception:  # noqa: BLE001 - 通知是锦上添花，不能因此把提交带崩
+        logger.debug("叫醒调度循环失败（任务仍会在下一个心跳被认领）", exc_info=True)
+
+
 class JobService:
     def __init__(self, repo: JobRepo, engine_factory):
         self.repo = repo
@@ -393,6 +406,8 @@ class JobService:
         )
 
         out = JobOut(**row)
+        # 落库即排队，立刻叫醒调度循环认领，消掉"排队中"空等一个心跳。
+        _wake_scheduler_now()
         return self._with_queue_detail(db, out)
 
     # ── 发起逐页修改：校验源版本与引擎能力，落一个 revise 任务（走快通道）──
@@ -486,6 +501,8 @@ class JobService:
             created_at=now,
             updated_at=now,
         )
+        # 落库即排队，立刻叫醒调度循环认领，消掉"排队中"空等一个心跳。
+        _wake_scheduler_now()
         return self._with_queue_detail(db, JobOut(**row))
 
     def _with_queue_detail(self, db: Session, job: JobOut) -> JobOut:
@@ -758,6 +775,8 @@ class JobService:
             raise HTTPException(status_code=400, detail=str(exc))
 
         out = JobOut(**new_row)
+        # 重试同样是落库即排队，立刻叫醒调度循环认领。
+        _wake_scheduler_now()
         return self._with_queue_detail(db, out)
 
     # ── cancel：撤销未到终态的任务（ADR-019 决策 4/5）──

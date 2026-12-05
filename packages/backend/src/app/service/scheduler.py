@@ -84,6 +84,20 @@ def _params_for_engine(row: dict) -> dict:
 FAST_LANE_MAX_PER_SWEEP = 8
 
 
+#: 进程内调度器单例：start() 登记、stop() 注销。
+#: 提交路径（JobService.submit / submit_revision / retry）落库后调 wake_scheduler()，
+#: 让调度循环立刻再跑一拍认领新任务，而不必空等下一个心跳——这就是"排队中"凭空
+#: 多等几秒的根因（任务已落库，却要等 interval 才有人来捞）。
+_active: "Scheduler | None" = None
+
+
+def wake_scheduler() -> None:
+    """请调度循环尽快认领新任务。没有调度器在跑（单测直接调 service）就静默跳过。"""
+    sched = _active
+    if sched is not None:
+        sched.wake()
+
+
 class Scheduler:
     """认领 + 轮询 + 收尸 + 终态收割。一条线程，一个进程内单例。"""
 
@@ -116,6 +130,9 @@ class Scheduler:
         #: 多副本或同机多进程时也能判定该不该按陈旧处理。
         self.claimant = f"{socket.gethostname()}:{os.getpid()}"
         self._stop = threading.Event()
+        # 心跳之间的"提前叫醒"信号：提交新任务时置位，让循环不必空等一个节拍才认领，
+        # 从而消掉凭空多出来的"排队中"（详见模块底部 wake_scheduler）。
+        self._wake = threading.Event()
         self._thread: threading.Thread | None = None
 
     # ── 生效值：每拍重读，所以设置页改完不用重启容器（ADR-020 决策 2）──
@@ -155,6 +172,9 @@ class Scheduler:
         self._thread = threading.Thread(
             target=self.run, daemon=True, name="decksmith-scheduler")
         self._thread.start()
+        # 登记进程内单例，提交路径靠 wake_scheduler() 立刻叫醒本循环。
+        global _active
+        _active = self
         logger.info(
             "调度器已启动：并发上限 %d、节拍 %.1fs、超时预算 %ds（+%ds 宽限）、claimant=%s",
             self.max_concurrent, self.interval, self.timeout_seconds,
@@ -166,10 +186,18 @@ class Scheduler:
         这样 `docker stop` 不会留下一批 fork 到一半的孤儿子进程。
         """
         self._stop.set()
+        self._wake.set()  # 叫醒正卡在心跳等待里的循环，让它尽快看到 _stop 退出
         if self._thread is not None:
             self._thread.join(timeout=timeout)
             self._thread = None
+        global _active
+        if _active is self:
+            _active = None
         logger.info("调度器已停止（不再认领新任务）")
+
+    def wake(self) -> None:
+        """非阻塞地叫醒调度循环，让它尽快跑一拍认领新任务（提交新任务后调用）。"""
+        self._wake.set()
 
     def run(self) -> None:
         while not self._stop.is_set():
@@ -177,7 +205,11 @@ class Scheduler:
                 self.sweep()
             except Exception:  # noqa: BLE001 - 单拍异常绝不能带走整个循环
                 logger.exception("调度器单拍异常，已跳过本轮")
-            self._stop.wait(self.interval)
+            # 等下一次心跳。用 _wake 而非 _stop 等待：提交新任务时 wake() 会提前置位，
+            # 让循环立刻再跑一拍认领，不必空等一个 interval（消掉"排队中"空等）。
+            # 退出仍由循环顶部的 _stop 判定；stop() 会同时置 _wake 以打断这里的等待。
+            self._wake.wait(self.interval)
+            self._wake.clear()
 
     # ── 一拍 ──
     def sweep(self) -> dict:
