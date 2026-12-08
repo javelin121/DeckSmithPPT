@@ -273,45 +273,83 @@ export function saveSettingsFile(
 // ── 上传 ──
 const UPLOAD_MAX_RETRIES = 2; // dev 代理偶发 500/断连时自动重试
 
-export async function uploadFile(file: File): Promise<UploadResponse> {
-  const formData = new FormData();
-  formData.append('file', file);
+/** 上传进度（字节）。total 是整份请求体大小，含表单包装，略大于文件本体。
+ *  attempt 从 1 起：大于 1 说明这一次是整份文件重传（重试不续传）。 */
+export interface UploadProgress {
+  loaded: number;
+  total: number;
+  attempt: number;
+}
 
+type UploadAttempt =
+  | { kind: 'ok'; payload: UploadResponse }
+  | { kind: 'retryable'; status: number; detail: string | null }
+  | { kind: 'business'; status: number; detail: string | null };
+
+/** 单次上传，不含重试。
+ *  这里用 XMLHttpRequest 而不是 fetch：fetch 拿不到上传方向的进度，
+ *  大文件只能干显示"正在上传"，用户无法判断是在传还是卡住了。 */
+function uploadOnce(
+  file: File,
+  onProgress: ((p: UploadProgress) => void) | undefined,
+  attempt: number
+): Promise<UploadAttempt> {
+  return new Promise((resolve, reject) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${API_BASE}/api/upload`);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgress?.({ loaded: e.loaded, total: e.total, attempt });
+    };
+    xhr.onload = () => {
+      // 先取文本再 parse：dev 代理偶发返回 HTML 错误页时，给用户可读错误而非解析异常
+      let payload: Record<string, unknown> | null = null;
+      try {
+        payload = xhr.responseText ? JSON.parse(xhr.responseText) : null;
+      } catch {
+        payload = null;
+      }
+      if (xhr.status >= 200 && xhr.status < 300 && payload) {
+        resolve({ kind: 'ok', payload: payload as unknown as UploadResponse });
+        return;
+      }
+      const detail = (payload as { detail?: string } | null)?.detail ?? null;
+      // 可重试的状态：5xx / 非 JSON 响应（dev 代理抽风）；4xx 是业务错误不重试
+      resolve(xhr.status >= 500 || !payload
+        ? { kind: 'retryable', status: xhr.status, detail }
+        : { kind: 'business', status: xhr.status, detail });
+    };
+    // 网络层失败（连接被掐断、代理重启）：拿不到状态码，按可重试处理
+    xhr.onerror = () => reject(new ApiError(0, '网络异常，正在重试…'));
+    xhr.send(formData);
+  });
+}
+
+export async function uploadFile(
+  file: File,
+  onProgress?: (p: UploadProgress) => void
+): Promise<UploadResponse> {
   let lastError: ApiError | null = null;
   for (let attempt = 0; attempt <= UPLOAD_MAX_RETRIES; attempt++) {
     if (attempt > 0) {
       await new Promise((r) => setTimeout(r, 400 * attempt)); // 退避
     }
     try {
-      const response = await fetch(`${API_BASE}/api/upload`, {
-        method: 'POST',
-        body: formData,
-      });
-      // 先取 text 再 parse：dev 代理偶发返回 HTML 500 页时，给用户可读错误而非 JSON 解析异常
-      const text = await response.text();
-      let payload: Record<string, unknown> | null = null;
-      try {
-        payload = text ? JSON.parse(text) : null;
-      } catch {
-        payload = null;
-      }
-      if (response.ok && payload) {
-        return payload as unknown as UploadResponse;
-      }
-      // 可重试的状态：5xx / 非 JSON 响应（dev 代理抽风）；4xx 是业务错误不重试
-      const retryable = response.status >= 500 || !payload;
+      const result = await uploadOnce(file, onProgress, attempt + 1);
+      if (result.kind === 'ok') return result.payload;
       lastError = new ApiError(
-        response.status,
-        (payload as { detail?: string } | null)?.detail ||
-          (retryable ? `上传失败（${response.status}），正在重试…` : `上传失败（${response.status}）`)
+        result.status,
+        result.detail || (result.kind === 'retryable'
+          ? `上传失败（${result.status}），正在重试…`
+          : `上传失败（${result.status}）`)
       );
-      if (!retryable) throw lastError;
+      if (result.kind === 'business') throw lastError; // 业务错误不重试
     } catch (e) {
       if (e instanceof ApiError) {
-        if (e.status < 500) throw e; // 业务错误不重试
+        if (e.status !== 0 && e.status < 500) throw e; // 业务错误不重试
         lastError = e;
       } else {
-        // 网络错误（代理进程重启等）：可重试
         lastError = new ApiError(0, '网络异常，正在重试…');
       }
     }

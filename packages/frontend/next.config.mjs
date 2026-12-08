@@ -16,10 +16,12 @@ const nextConfig = {
   experimental: {
     // 启用服务器组件
     serverActions: {
-      bodySizeLimit: '50mb',
+      bodySizeLimit: '100mb',
     },
-    // rewrite 代理的请求体上限（默认 10MB，大 docx/pdf 上传会被掐断 ECONNRESET）
-    middlewareClientMaxBodySize: 50 * 1024 * 1024,
+    // rewrite 代理的请求体上限（默认 10MB，大 docx/pdf 上传会被掐断 ECONNRESET）。
+    // ⚠️ 必须 ≥ 后端 MAX_UPLOAD_BYTES + multipart 包装余量：这一层比后端小，
+    //    上限内的文件会在传到一半时被连接掐断，前端只会看到反复重试、界面一直"正在上传"。
+    middlewareClientMaxBodySize: 110 * 1024 * 1024,
   },
 
   // 重写规则 (API 代理到后端；主机与端口分别读 BACKEND_HOST / BACKEND_PORT)

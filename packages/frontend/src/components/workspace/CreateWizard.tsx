@@ -6,9 +6,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Alert, Button, Card, Form, Input, Segmented, Select, Steps, Tag, Upload, message } from 'antd';
+import { Alert, Button, Card, Form, Input, Progress, Segmented, Select, Steps, Tag, Upload, message } from 'antd';
 import { ArrowRight, FileText, Sparkles, UploadCloud, X } from 'lucide-react';
-import { submitDeck, suggestTitle, suggestTitleStream, uploadFile, ApiError, type DeckRequest, type EngineInfo, type UploadResponse } from '@/lib/api';
+import { submitDeck, suggestTitle, suggestTitleStream, uploadFile, ApiError, type DeckRequest, type EngineInfo, type UploadProgress, type UploadResponse } from '@/lib/api';
 
 const { TextArea } = Input;
 
@@ -49,23 +49,42 @@ export default function CreateWizard({ draftEngines, currentProjectId, onSubmitt
 
   const [uploadCount, setUploadCount] = useState(0);
   const uploading = uploadCount > 0;
+  // 在传文件的进度，按文件名各记一份（多选/拖多个时各自刷新，界面上合并成一条总进度）
+  const [progressMap, setProgressMap] = useState<Record<string, UploadProgress>>({});
+
+  const progList = Object.values(progressMap);
+  const loadedBytes = progList.reduce((s, p) => s + p.loaded, 0);
+  const totalBytes = progList.reduce((s, p) => s + p.total, 0);
+  const maxAttempt = progList.reduce((m, p) => Math.max(m, p.attempt), 1);
+  // 字节全部发完后还要等后端收下并落位，这一段没有进度可报，封顶 99% 免得看着像卡死
+  const sentDone = totalBytes > 0 && loadedBytes >= totalBytes;
+  const uploadPercent = totalBytes > 0
+    ? Math.min(sentDone ? 99 : 100, Math.round((loadedBytes / totalBytes) * 100))
+    : 0;
+  const fmtMB = (bytes: number) => (bytes / 1024 / 1024).toFixed(1);
 
   const handleUpload = async (file: File) => {
     // 前置体积检查：超过上限直接人话报错，不走无谓的重试
-    const MAX_MB = 50;
+    const MAX_MB = 100;
     if (file.size > MAX_MB * 1024 * 1024) {
-      messageApi.error(`「${file.name}」超过 ${MAX_MB}MB 上限，请压缩后再上传`);
+      messageApi.error(`「${file.name}」超过 ${MAX_MB}MB 上限，请减小文件体积后重新上传`);
       return false;
     }
     setUploadCount((n) => n + 1);
     try {
-      const result = await uploadFile(file);
+      const result = await uploadFile(file, (p) =>
+        setProgressMap((prev) => ({ ...prev, [file.name]: p })));
       setUploadedFiles((prev) => [...prev, result]);
       messageApi.success(`已上传：${result.filename}`);
     } catch (e) {
       messageApi.error(e instanceof Error ? e.message : `上传失败：${file.name}`);
     } finally {
       setUploadCount((n) => Math.max(0, n - 1));
+      setProgressMap((prev) => {
+        const next = { ...prev };
+        delete next[file.name];
+        return next;
+      });
     }
     return false; // 关键：阻止 antd 内部上传（否则会 POST 到 action/当前页 → 404/500）
   };
@@ -196,10 +215,22 @@ export default function CreateWizard({ draftEngines, currentProjectId, onSubmitt
                       <UploadCloud size={36} color="#8b5cf6" />
                     </p>
                     <p className="ant-upload-text" style={{ fontSize: 14 }}>
-                      {uploading ? '正在上传…' : '点击或拖拽文件到此处'}
+                      {uploading
+                        ? (maxAttempt > 1
+                            ? `网络中断，正在第 ${maxAttempt} 次重新上传`
+                            : (sentDone ? '文件已发送，正在等待确认' : '正在上传'))
+                        : '点击或拖拽文件到此处'}
                     </p>
+                    {uploading && totalBytes > 0 && (
+                      <div style={{ maxWidth: 420, margin: '8px auto 0' }}>
+                        <Progress percent={uploadPercent} status="active" />
+                        <p className="ant-upload-hint" style={{ fontSize: 12, margin: 0 }}>
+                          已传 {fmtMB(loadedBytes)}MB / 共 {fmtMB(totalBytes)}MB
+                        </p>
+                      </div>
+                    )}
                     <p className="ant-upload-hint" style={{ fontSize: 12 }}>
-                      支持多选、可多次追加，格式为 TXT / MD / DOCX / PDF
+                      支持多选、可多次追加，格式为 TXT / MD / DOCX / PDF，单个文件不超过 100MB
                     </p>
                   </Upload.Dragger>
                   {uploadedFiles.length > 0 && (

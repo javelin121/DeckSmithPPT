@@ -111,7 +111,7 @@ def api_list_engines(type: str | None = None):
 
 # ===== 文件上传 =====
 
-MAX_UPLOAD_BYTES = 50 * 1024 * 1024  # 50MB
+MAX_UPLOAD_BYTES = 100 * 1024 * 1024  # 100MB
 
 
 @router.post("/api/upload", response_model=UploadResponse)
