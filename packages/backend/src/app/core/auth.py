@@ -132,6 +132,15 @@ class Identity:
 ACCESS_STAMP_INTERVAL = 60.0
 _access_stamp_seen: dict[str, float] = {}
 
+# 前端只要页面开着就每 15 秒轮询一次任务列表（usePollingJobs，空闲档），
+# 不豁免的话「最后访问」就变成「页面开着没关」，人不在也一直"刚刚"。
+# 只豁免轮询用的列表接口；建任务、翻详情等真实操作仍照常刷新。
+ACCESS_STAMP_EXEMPT: set[tuple[str, str]] = {("GET", "/api/jobs")}
+
+
+def _is_stamp_exempt(method: str, path: str) -> bool:
+    return (method, path) in ACCESS_STAMP_EXEMPT
+
 
 def _stamp_last_access(db: Session, user: User) -> None:
     now = time.monotonic()
@@ -149,7 +158,7 @@ def _stamp_last_access(db: Session, user: User) -> None:
 
 def get_identity(request: Request, db: Session = Depends(get_db)) -> Identity:
     user = resolve_session(db, request.cookies.get(SESSION_COOKIE))
-    if user is not None:
+    if user is not None and not _is_stamp_exempt(request.method, request.url.path):
         _stamp_last_access(db, user)
     return Identity(user=user, visitor_id=request.cookies.get(VISITOR_COOKIE))
 

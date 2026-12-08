@@ -104,7 +104,8 @@ export default function UsersTab() {
       render: (s: string) => <Tag color={s === 'enabled' ? 'green' : 'red'}>{s === 'enabled' ? '启用' : '禁用'}</Tag>,
     },
     {
-      // 口径：这是"最后访问"——该用户会话内每次请求都刷新（后端 60 秒落库节流，显示精度分钟级）。
+      // 口径：这是"最后访问"——该用户的真实操作请求会刷新（后端 60 秒落库节流，显示精度分钟级）。
+      // 页面开着没关不算：任务列表的定时轮询不刷新此值，人不在也不会一直显示"刚刚"。
       // 上一版用"最后登录"是错的：登录只在进系统时发生一次，handong 当天跑着任务、
       // 列却停在昨天，就是这么来的。文案与契约 User.last_access_at 的说明一致。
       title: '上次使用时间', dataIndex: 'last_access_at', key: 'last_access_at', width: 110,

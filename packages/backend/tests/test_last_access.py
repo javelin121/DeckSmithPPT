@@ -106,3 +106,12 @@ def test_多人互不串且各自节流(db):
     db.refresh(u2)
     assert u1.last_access_at and u2.last_access_at, "两人各写各的"
     assert u2.last_access_at >= u1.last_access_at
+
+
+def test_任务列表轮询不刷新访问时间(db):
+    u = _add_user(db, "a7")
+    assert auth_mod._is_stamp_exempt("GET", "/api/jobs"), "轮询用的列表接口必须豁免"
+    assert not auth_mod._is_stamp_exempt("POST", "/api/jobs"), "建任务是真操作，不得豁免"
+    assert not auth_mod._is_stamp_exempt("GET", "/api/jobs/j1"), "看单个任务是主动操作，不得豁免"
+    assert not auth_mod._is_stamp_exempt("GET", "/api/auth/me"), "进系统是主动操作，不得豁免"
+    assert not auth_mod._is_stamp_exempt("GET", "/api/projects"), "翻项目列表是真操作，不得豁免"
