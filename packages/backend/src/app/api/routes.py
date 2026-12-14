@@ -370,6 +370,14 @@ def api_job_preview(job_id: str, path: str, db: Session = Depends(get_db),
                 "Referrer-Policy": "no-referrer",
             },
         )
+    if media_type == "image/svg+xml":
+        # 逐页预览用 <img src=…svg>，SVG-as-image 会屏蔽页内外链位图 → 配图空白。
+        # 这里把 ../images 相对引用的位图内联成 data URI，让 <img> 也能渲染配图（详见 service）。
+        return Response(
+            service.inline_svg_assets(db, job_id, target),
+            media_type="image/svg+xml",
+            headers={"X-Content-Type-Options": "nosniff"},
+        )
     return FileResponse(target, media_type=media_type)
 
 

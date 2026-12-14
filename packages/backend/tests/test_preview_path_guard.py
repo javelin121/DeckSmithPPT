@@ -163,3 +163,51 @@ def test_页墙url在软链根下仍正确换算(tmp_path, db):
         f"页墙在软链产物根下静默变空：{res.pages}"
     )
     assert res.pages[0].url == "/api/jobs/job1/preview/svg_output/01_cover.svg"
+
+
+# ── SVG 配图内联（ADR-038/B：让 <img> 加载的 SVG 也能显示 ../images 位图）──
+
+import base64  # noqa: E402
+
+
+def _make_svg_with_images(tmp_path: Path) -> tuple[Path, Path]:
+    """产物根 = 软链 → 真实目录，含 svg_output/01.svg（引用 ./images/cover.jpg 与越界/缺失/外链）。"""
+    real = tmp_path / "volume" / "deck_b"
+    (real / "svg_output").mkdir(parents=True)
+    (real / "images").mkdir(parents=True)
+    (real / "images" / "cover.jpg").write_bytes(b"\xff\xd8\xff\xe0FAKEJPG\xff\xd9")  # 最小占位 jpeg 字节
+    svg = (
+        "<svg xmlns='http://www.w3.org/2000/svg'>"
+        "<image href='../images/cover.jpg'/>"
+        "<image href='../images/missing.jpg'/>"
+        "<image href='../../secret.png'/>"
+        "<image href='https://cdn/x.jpg'/>"
+        "<image href='data:image/png;base64,AAA'/></svg>"
+    )
+    (real / "svg_output" / "01_cover.svg").write_text(svg, encoding="utf-8")
+    # 根外的"秘密图"——越界引用绝不该被内联
+    secret = tmp_path / "secret.png"
+    secret.write_bytes(b"PNGSECRET")
+    link = tmp_path / "linkroot"
+    link.symlink_to(real, target_is_directory=True)
+    return link, real
+
+
+def test_svg内联_合法图片转dataURI越界缺失外链不动(tmp_path, db):
+    link, _real = _make_svg_with_images(tmp_path)
+    _seed(db)
+    svc = _service(tmp_path, link)
+    target, _media = svc.resolve_preview_file(db, "job1", "svg_output/01_cover.svg")
+
+    out = svc.inline_svg_assets(db, "job1", target)
+
+    b64 = base64.b64encode((Path(_real) / "images" / "cover.jpg").read_bytes()).decode("ascii")
+    assert f"data:image/jpeg;base64,{b64}" in out, "合法 ../images/cover.jpg 应被内联为 data URI"
+    # 越界：../../secret.png 的引用应原样保留、内容绝不被读出内联
+    assert "../../secret.png" in out
+    assert base64.b64encode(b"PNGSECRET").decode() not in out
+    # 缺失图：保留原 href，不报错、不臆造
+    assert "../images/missing.jpg" in out
+    # 外链 / 已是 data: 原样不动
+    assert "https://cdn/x.jpg" in out
+    assert "data:image/png;base64,AAA" in out

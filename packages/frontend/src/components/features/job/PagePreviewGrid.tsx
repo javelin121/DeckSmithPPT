@@ -3,7 +3,8 @@
  *
  * 诚实性约定（constraints 契约）：
  * - 只渲染 data.pages[]（已确定落盘的完成页），顶部文案「已生成 N 页」，无 /M、无进度条分母；
- * - 运行中只在末尾追加恰好一格转圈：generating → 「正在生成第 N+1 页」，导出阶段 → 「正在导出成品」；
+ * - 运行中只在末尾追加恰好一格转圈：首页前（0 页）→「第一页准备中」（不报页码，免谎报
+ *   「正在生成第 1 页」），已有页 →「正在生成第 N+1 页」，导出阶段 →「正在导出成品」；
  * - completed/failed/timeout 无末尾格。
  * 放大用 antd Image.PreviewGroup（自带左右翻页/缩放），零新依赖；
  * 深浅主题走 CSS 变量 token，不硬编码浅色。
@@ -126,6 +127,8 @@ function PageCard({ page }: { page: PageItem }) {
     // 单文件 HTML 引擎：整段 deck 由引导脚本定位到本页（见 SlideIframeCell）
     return <SlideIframeCell page={page} />;
   }
+  // SVG 页：用 <img> 渲染。注意 SVG-as-<img> 会屏蔽页内外链位图，配图能否显示取决于
+  // 后端 /preview 服务 SVG 时是否把 <image href> 内联成 data URI（见 service inline_svg_assets）。
   return (
     <Tooltip title={`第 ${page.index} 页`}>
       <div style={{ ...cellBase, border: '1px solid var(--border)' }}>
@@ -145,6 +148,13 @@ function PageCard({ page }: { page: PageItem }) {
 /** 末尾追加的「生成中/导出中」格（仅 running，恒定恰好一格；不代表某张具体页已存在） */
 function InProgressCell({ data }: { data: JobPages }) {
   const exporting = !!data.stage && data.stage !== 'generating';
+  // 首页还没落盘时不能按「已生成页数+1」报页码——那会在引擎仍在规划/备图时谎报
+  // 「正在生成第 1 页」。这一段改报一句不带页码的真话，具体在做什么由上方 stage_label 显示。
+  const label = exporting
+    ? '正在生成文件'
+    : data.pages_generated === 0
+      ? '第一页准备中'
+      : `正在生成第 ${data.pages_generated + 1} 页`;
   return (
     <div
       style={{
@@ -158,9 +168,7 @@ function InProgressCell({ data }: { data: JobPages }) {
       }}
     >
       <Spin size="small" />
-      <Text style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-        {exporting ? '正在生成文件' : `正在生成第 ${data.pages_generated + 1} 页`}
-      </Text>
+      <Text style={{ fontSize: 12, color: 'var(--text-muted)' }}>{label}</Text>
     </div>
   );
 }

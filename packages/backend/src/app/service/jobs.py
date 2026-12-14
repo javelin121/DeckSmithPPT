@@ -10,6 +10,7 @@
 # Python 3.11/3.12 下会解析到该方法对象。此行使注解惰性求值，跨版本行为一致。
 from __future__ import annotations
 
+import base64
 import json
 import logging
 import re
@@ -687,6 +688,54 @@ class JobService:
             return src[:pos] + "\n" + cls._PREVIEW_BOOTSTRAP + src[pos:]
         # 找不到锚点：追加在末尾（此时 slide 定位可能失效，但不会破坏文档结构）
         return src + "\n" + cls._PREVIEW_BOOTSTRAP
+
+    # SVG 内联预览：把页内相对引用的位图（../images/xxx.jpg）转成 base64 data URI。
+    # 原因——前端逐页预览用 <img src=…svg>，浏览器对 "SVG 作为图片" 会禁止加载任何
+    # 外部资源，导致 AI 配图在预览里全空白（成品 pptx 不受影响）。内联成 data URI 后
+    # 属内联资源，<img> 可正常渲染。只内联"在本任务预览根目录内、真实存在、且在白名单类型"
+    # 的图片；越界 / 缺失 / 已是 data:/http(s): 的 href 原样保留（不臆造、不越权读盘）。
+    _INLINE_IMAGE_RE = re.compile(
+        r"(\bhref\s*=\s*)([\"'])([^\"']+?\.(?:png|jpe?g|webp|gif))\2", re.IGNORECASE
+    )
+
+    def inline_svg_assets(self, db: Session, job_id: str, target: Path) -> str:
+        """把 target(SVG) 内相对引用的位图就地内联为 data URI，返回处理后的 SVG 文本。"""
+        try:
+            src = target.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            raise HTTPException(status_code=404, detail="预览文件不存在")
+        if "href" not in src:
+            return src
+
+        row = self.repo.get(db, job_id)
+        engine = self._get_engine_safe(row.get("engine")) if row else None
+        root = None
+        if engine is not None and implements_hook(engine, "get_preview_root"):
+            try:
+                root = engine.get_preview_root(job_id)
+            except Exception:
+                root = None
+        root_resolved = root.resolve() if root is not None else None
+        base_dir = target.parent
+
+        def _repl(m: "re.Match[str]") -> str:
+            prefix, quote, ref = m.group(1), m.group(2), m.group(3)
+            if ref.startswith(("data:", "http://", "https://", "//")):
+                return m.group(0)
+            try:
+                cand = (base_dir / ref).resolve()
+            except (OSError, ValueError):
+                return m.group(0)
+            # 越界守卫：能确定根目录时，只允许根内的资源被内联
+            if root_resolved is not None and not cand.is_relative_to(root_resolved):
+                return m.group(0)
+            mime = self._PREVIEW_MEDIA_TYPES.get(cand.suffix.lower())
+            if mime is None or not cand.is_file():
+                return m.group(0)
+            b64 = base64.b64encode(cand.read_bytes()).decode("ascii")
+            return f"{prefix}{quote}data:{mime};base64,{b64}{quote}"
+
+        return self._INLINE_IMAGE_RE.sub(_repl, src)
 
     def resolve_preview_file(self, db: Session, job_id: str, rel_path: str) -> tuple[Path, str]:
         """把 /preview/{path} 解析到引擎声明的产物根目录内并校验安全。
