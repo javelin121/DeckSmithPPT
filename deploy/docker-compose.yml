@@ -45,7 +45,7 @@ services:
       dockerfile: packages/backend/Dockerfile
       args:
         BASE_IMAGE: ${BASE_IMAGE:-node:20-slim}
-        CLAUDE_VERSION: ${CLAUDE_VERSION:-2.1.197}
+        CLAUDE_VERSION: ${CLAUDE_VERSION:-2.1.341}
     image: decksmith/app:${IMAGE_TAG:?set IMAGE_TAG in deploy/.env}
     # 必须等属主修好再启动，否则 entrypoint 的 mkdir 会失败
     depends_on:

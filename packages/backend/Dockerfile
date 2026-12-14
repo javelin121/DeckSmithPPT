@@ -36,10 +36,11 @@ ARG NPM_REGISTRY=
 
 # claude CLI 必须钉版本。不钉则 `npm install -g @anthropic-ai/claude-code` 取的是
 # **构建当时** registry 的最新版，与开发机上装的 CLI 无关——实测三处各异：
-# npm 注册表 2.1.272 / 我们镜像 2.1.197 / 开发机 CLI 2.1.105。
-# 默认值取"已在 Debian 12 虚拟机上端到端出片验证过"的那个版本；
-# 升版须显式 --build-arg CLAUDE_VERSION=... 并重新验证，不接受静默替换。
-ARG CLAUDE_VERSION=2.1.197
+# npm 注册表 2.1.272 / 旧镜像 2.1.197 / 开发机 CLI 2.1.105。
+# 默认值现抬到 2.1.341（龚成 2026-12-11 定：直接抬默认值，升级方随后重新端到端出片验证）。
+# ⚠ 2.1.341 尚未在本项目端到端出片验证过；上一个端到端验证锚仍是 2.1.197，验证通过前
+# 不得把它当作已验证版本描述。升版纪律不变：须显式 --build-arg 并重新验证，不接受静默替换。
+ARG CLAUDE_VERSION=2.1.341
 
 # 版本随镜像留痕：现场用 `docker inspect decksmith/app:<版本>` 即可核对实际 CLI 版本
 LABEL decksmith.claude-version="${CLAUDE_VERSION}" \

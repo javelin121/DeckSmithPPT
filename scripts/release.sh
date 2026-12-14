@@ -114,8 +114,8 @@ if [ "$NATIVE_ARCH" != "$DOCKER_ARCH" ]; then
 fi
 PLATFORMS="${PLATFORMS:-linux/${NATIVE_ARCH}}"
 BASE_IMAGE="${BASE_IMAGE:-node:20-slim}"
-# 与 packages/backend/Dockerfile 的 ARG 默认值保持一致；升版需重新端到端验证
-CLAUDE_VERSION="${CLAUDE_VERSION:-2.1.197}"
+# 与 packages/backend/Dockerfile 的 ARG 默认值保持一致；⚠ 2.1.341 待重新端到端出片验证（上一验证锚 2.1.197）
+CLAUDE_VERSION="${CLAUDE_VERSION:-2.1.341}"
 OUT="$ROOT/dist"
 IMAGE_PREFIX="${IMAGE_PREFIX:-decksmith}"
 
