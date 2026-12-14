@@ -68,7 +68,7 @@ class AgentSettingsService:
                 "id": spec.id,
                 "label": spec.label,
                 # 版本探不到就回 null，界面显示"未知"；拿构建期参数冒充"当前生效版本"是谎报
-                "cli_version": self._detect_cli_version(),
+                "cli_version": (self._detect_cli_version() if spec.has_cli_version else None),
                 "active_provider_id": active.provider_id if active else None,
                 "fields": [
                     {
@@ -206,7 +206,13 @@ class AgentSettingsService:
 
         if doc is not None:
             env = doc.get("env") if isinstance(doc.get("env"), dict) else {}
-            foreign = sorted(k for k in env if k not in set(managed))
+            # foreign = 谁都不托管的手工键。配图配音与文本档案共用同一份文件，
+            # 故按所有档案托管键的并集判，否则会把对方正常托管的键误标成外部键。
+            # （managed 仍保持单档案，供原始视图护栏用——本档案只许改自己声明的键。）
+            managed_all = set(spec.env_keys)
+            for aid in agent_ids():
+                managed_all |= set(agent_spec(aid).env_keys)
+            foreign = sorted(k for k in env if k not in managed_all)
             secret_keys = {f.env_var for f in spec.fields if f.is_secret}
             masked_doc, masked_keys = agent_files.mask_document(doc, secret_keys)
             raw_out = json.dumps(masked_doc, ensure_ascii=False, indent=2)
@@ -277,8 +283,13 @@ class AgentSettingsService:
         spec = self._spec_or_400(row.agent_id)
         values = decode_values(row.values)
 
+        # 配图配音等载体没有可发的最小模型请求（每点一次真烧额度），走独立自检分支
+        if spec.probe_mode == "media_endpoint":
+            return self._probe_media(spec, values)
+
         checks: list[dict] = []
-        base_url = str(values.get("base_url") or "").strip().rstrip("/") or "https://api.anthropic.com"
+        base_url_key = spec.base_url_key or "base_url"
+        base_url = str(values.get(base_url_key) or "").strip().rstrip("/") or "https://api.anthropic.com"
         key_pair = next((f for f in spec.fields if f.is_secret
                          and str(values.get(f.key) or "").strip()), None)
 
@@ -343,6 +354,63 @@ class AgentSettingsService:
             "consumed_quota": sent and http_status is not None,
             # 只证明了网关活着，没证明能出片；ADR-032 的验收硬标准仍然是"真跑出一个成片"
             "note": "本次仅检查了服务地址与密钥是否可用，不代表能够正常生成。",
+        }
+
+    def _probe_media(self, spec: AgentSpec, values: dict) -> dict:
+        """配图配音载体的连通自检：只看地址写法、密钥是否填、主机是否可达，
+        不发模型请求（每发一次真烧额度），也不谎报成"已验证能出片"。"""
+        import socket
+        from urllib.parse import urlparse
+
+        checks: list[dict] = []
+        url_fields = [f for f in spec.fields if f.type == "string" and "url" in f.key]
+        all_https = True
+        for f in url_fields:
+            v = str(values.get(f.key) or "").strip()
+            ok_shape = bool(v) and v.startswith("https://")
+            all_https = all_https and ok_shape
+            checks.append({
+                "key": f"endpoint_{f.key}",
+                "label": f"{f.label}写法",
+                "pass": ok_shape,
+                "detail": (f"已填写：{v}" if ok_shape
+                           else ("未填写" if not v else "地址须以 https:// 开头")),
+            })
+        key_field = next((f for f in spec.fields if f.is_secret
+                          and str(values.get(f.key) or "").strip()), None)
+        checks.append({
+            "key": "credential_present",
+            "label": "密钥是否已填写",
+            "pass": key_field is not None,
+            "detail": (f"已填写「{key_field.label}」" if key_field else "密钥未填写，生成配图/配音会失败"),
+        })
+        reachable = False
+        probe_field = next((f for f in url_fields if f.key == (spec.base_url_key or "")),
+                           url_fields[0] if url_fields else None)
+        host = urlparse(str(values.get(probe_field.key) or "")).hostname if probe_field else None
+        if host:
+            try:
+                with socket.create_connection((host, 443), timeout=8):
+                    reachable = True
+                    reach_detail = f"主机 {host} 可达（443 端口握手成功）"
+            except OSError as exc:
+                reach_detail = f"主机 {host} 连不上：{type(exc).__name__}"
+        else:
+            reach_detail = "没有可用的服务地址，无法检查连通性"
+        checks.append({
+            "key": "host_reachable",
+            "label": "服务主机是否可达",
+            "pass": reachable,
+            "detail": reach_detail,
+        })
+        return {
+            "ok": all_https and key_field is not None and reachable,
+            "checks": checks,
+            "http_status": None,
+            "elapsed_ms": None,
+            "consumed_quota": False,
+            "note": "本次仅检查地址写法、密钥与主机可达性，未发起生成调用、不消耗额度；"
+                    "能否真出图出声以实际生成为准。",
         }
 
     @staticmethod
@@ -525,7 +593,13 @@ class AgentSettingsService:
                 warnings.append(
                     f"{key} 目前仍由部署时的配置提供。"
                     f"若在此配置中填写同名项，将以这里的值为准。")
-            for key in sorted(k for k in env_now if k not in set(spec.env_keys)):
+            # 非托管判定要跨所有档案一起看：配图配音与文本档案共用同一份 settings.json，
+            # 若只按本档案声明的键判，会把"别的档案正常托管的键"误报成幽灵配置。
+            # 真正该报的，只有谁都不托管的手工键。
+            managed_all = set(spec.env_keys)
+            for aid in agent_ids():
+                managed_all |= set(agent_spec(aid).env_keys)
+            for key in sorted(k for k in env_now if k not in managed_all):
                 warnings.append(f"配置文件中存在一项不由本系统管理的设置：{key}。"
                                 f"它仍会生效，请确认这是有意保留的。")
             written_files.append({

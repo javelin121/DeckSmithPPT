@@ -334,4 +334,8 @@ def test_接口视图完全由注册表生成(db, svc):
     for agent in view["agents"]:
         # 每个声明的字段都带环境变量落点，否则就是"界面能填但没人读"的幽灵参数
         assert all(f["env_var"] for f in agent["fields"])
-        assert agent["cli_version"] == "2.1.197"
+        # 只有真有 CLI 的 agent 才显示版本；配图配音载体没有 CLI，应为 None
+        if agent["id"] == "claude_code":
+            assert agent["cli_version"] == "2.1.197"
+        else:
+            assert agent["cli_version"] is None

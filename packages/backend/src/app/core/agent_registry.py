@@ -18,7 +18,7 @@
 from __future__ import annotations
 
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
@@ -93,6 +93,15 @@ class AgentSpec:
     base_url_key: str | None = None
     #: 互斥字段组：同组内最多填一个（两种鉴权头不等价，混填表现为 401 或行为怪异）
     exclusive_groups: tuple[tuple[str, ...], ...] = ()
+    #: 连通探针方式：`anthropic_messages` = 按 Claude 协议发一次最小请求；
+    #: `media_endpoint` = 只做地址写法/密钥已填/主机可达性自检，不发模型请求（配图配音每点一次会真烧额度，不该拿探针当按钮）
+    probe_mode: str = "anthropic_messages"
+    #: 该 agent 是否对应一个可 `--version` 的 CLI。配图配音只是密钥载体、没有自己的 CLI，
+    #: 若照常显示"AI 工具版本"会把 Claude 的版本号错安到它头上。
+    has_cli_version: bool = True
+    #: 激活时恒定注入的 env 键（不来自管理员输入）。配图配音档案用它把后端选择器
+    #: IMAGE_BACKEND=qwen 固定写进配置文件——接了千问就该用千问后端，不该让人再填一遍、填错还失败。
+    const_env: dict = field(default_factory=dict)
 
     def field(self, key: str) -> AgentFieldSpec | None:
         for f in self.fields:
@@ -108,8 +117,9 @@ class AgentSpec:
 
     @property
     def env_keys(self) -> tuple[str, ...]:
-        """本 agent 托管的全部环境变量名（渲染与漂移检测的唯一来源）。"""
-        return tuple(f.env_var for f in self.fields)
+        """本 agent 托管的全部环境变量名（渲染、漂移检测、跨档案非托管判定的唯一来源）。
+        含 const_env，否则别的档案激活时会把本档案恒定注入的键误报成"非托管"。"""
+        return tuple(f.env_var for f in self.fields) + tuple(self.const_env)
 
     def is_gateway(self, values: dict) -> bool:
         if not self.base_url_key:
@@ -227,7 +237,61 @@ CLAUDE_CODE = AgentSpec(
     ),
 )
 
-AGENTS: tuple[AgentSpec, ...] = (CLAUDE_CODE,)
+# 配图配音：独立的模型来源档案。字段仍写进同一份 Claude settings.json 的 env 块（引擎作为
+# Claude 子进程读取），但启用、额度、连通自检各自独立，不再与文本端点绑在同一套配置里。
+# 上游 ppt-master 后端当前只支持 qwen-image-2.0-pro 与 qwen3-tts-flash 一代，故不提供模型名
+# 输入项（填更新的模型名会被引擎白名单拒绝）。两个服务地址填法不对称，见各自说明。
+_QWEN_MEDIA_FIELDS: tuple[AgentFieldSpec, ...] = (
+    AgentFieldSpec(
+        key="qwen_media_api_key",
+        env_var="QWEN_API_KEY",
+        label="配图与配音密钥",
+        type="secret",
+        auth_header="Authorization: Bearer",
+        description="千问AI平台（阿里云百炼 / DashScope 体系）的 API 密钥，用于生成配图与配音。",
+    ),
+    AgentFieldSpec(
+        key="qwen_image_base_url",
+        env_var="QWEN_BASE_URL",
+        label="配图服务地址",
+        type="string",
+        description="生成配图所用的服务地址。使用千问AI平台时填写 https://cn-beijing.maas.qianwenaiapi.com/api/v1"
+                    "（须以 /api/v1 结尾）。未填写将使用系统内置地址，可能与密钥所属站点不一致而导致配图失败。",
+    ),
+    AgentFieldSpec(
+        key="qwen_tts_base_url",
+        env_var="QWEN_TTS_BASE_URL",
+        label="配音服务地址",
+        type="string",
+        description="生成配音所用的服务地址。使用千问AI平台时填写 https://cn-beijing.maas.qianwenaiapi.com"
+                    "（不要带 /api/v1 后缀，系统会自动补全；与配图地址填法不同）。"
+                    "未填写将使用系统内置地址，可能与密钥所属站点不一致而导致配音失败。",
+    ),
+)
+
+QWEN_MEDIA = AgentSpec(
+    id="qwen_media",
+    label="配图配音服务",
+    fields=_QWEN_MEDIA_FIELDS,
+    base_url_key="qwen_image_base_url",
+    probe_mode="media_endpoint",
+    has_cli_version=False,
+    # QWEN_MODEL 选 3.0-pro 依赖 v6 submodule 的补丁白名单(ADR-039)；
+    # 若把上游退回未打补丁的 tag，引擎会拒绝该模型名、配图失败——升级上游后须重贴补丁。
+    const_env={"IMAGE_BACKEND": "qwen", "QWEN_MODEL": "qwen-image-3.0-pro"},
+    files=(
+        AgentFileSpec(
+            name="settings.json",
+            resolve_path=lambda: get_claude_config_dir() / "settings.json",
+            editable=True,
+            holds_env=True,
+            note="配图配音的密钥与地址写入 Claude 配置文件的 env 块，供生成时读取；"
+                 "本系统只管理下列几项，文件其余内容仅显示不修改。",
+        ),
+    ),
+)
+
+AGENTS: tuple[AgentSpec, ...] = (CLAUDE_CODE, QWEN_MEDIA)
 
 _BY_ID: dict[str, AgentSpec] = {a.id: a for a in AGENTS}
 

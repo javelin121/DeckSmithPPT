@@ -65,6 +65,12 @@ def render_env(doc: dict | None, values: dict, spec: AgentSpec) -> tuple[dict, l
             env.pop(field.env_var)
             removed.append(field.env_var)
 
+    # 恒定注入项（如后端选择器 IMAGE_BACKEND=qwen）：不来自管理员输入，始终写入、不参与"留空即删"
+    for const_key, const_val in (spec.const_env or {}).items():
+        if env.get(const_key) != const_val:
+            env[const_key] = const_val
+        written.append(const_key)
+
     if env:
         out["env"] = env
     elif "env" in out and doc is not None:

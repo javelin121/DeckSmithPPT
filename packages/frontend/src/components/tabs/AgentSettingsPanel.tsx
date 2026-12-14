@@ -35,6 +35,7 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 import { KeyRound, MessageSquare, Plug, Plus, Save, ToggleRight, Trash2 } from 'lucide-react';
 import AgentChatPanel from '@/components/tabs/AgentChatPanel';
+import { ellipsisCell } from '@/lib/tableCells';
 import {
   ApiError,
   activateProvider,  createProvider,
@@ -89,8 +90,10 @@ export default function AgentSettingsPanel() {
   const [editValues, setEditValues] = useState<DraftValues>({});
   const [savingProfile, setSavingProfile] = useState(false);
 
-  // 探针结果
-  const [probe, setProbe] = useState<ProviderProbeResult | null>(null);
+  // 探针结果：按 agent_id 分别存，否则多个档案区块会共用同一份、点一个全显示
+  const [probes, setProbes] = useState<Record<string, ProviderProbeResult>>({});
+  /** 当前"新建配置"针对哪个 agent：不记的话多档案下会一律建到第一个 agent 名下 */
+  const [createAgentId, setCreateAgentId] = useState<string | null>(null);
   /** 对话面板开关：打开即一段新对话，关掉由面板自己清空（不留记录，ADR-034 决策 5） */
   const [chatOpen, setChatOpen] = useState(false);
   /** 探测中的配置 id：只让被点的那一行转圈，不能让整表一起转（2026-11-04 龚成指出） */
@@ -149,17 +152,19 @@ export default function AgentSettingsPanel() {
     setEditing(null);
     setEditName('');
     setEditValues({});
-    setProbe(null);
+    setCreateAgentId(null);
+    setProbes({});
   };
 
-  const openCreate = () => {
-    const agent = agents[0];
+  const openCreate = (agentId: string) => {
+    const agent = agentById[agentId] ?? agents[0];
     if (!agent) return;
     setEditing(null);
+    setCreateAgentId(agent.id);
     setEditName('');
     setEditValues(initialValues(agent));
     setEditOpen(true);
-    setProbe(null);
+    setProbes({});
   };
 
   const openEdit = (profile: AgentProviderProfile) => {
@@ -169,11 +174,11 @@ export default function AgentSettingsPanel() {
     setEditName(profile.name);
     setEditValues(initialValues(agent, profile));
     setEditOpen(true);
-    setProbe(null);
+    setProbes({});
   };
 
   const submitProfile = async () => {
-    const agentId = editing?.agent_id ?? agents[0]?.id;
+    const agentId = editing?.agent_id ?? createAgentId ?? agents[0]?.id;
     const agent = agentById[agentId];
     if (!agent || !editName.trim()) {
       messageApi.error('请填写配置名称，便于切换时识别');
@@ -232,10 +237,10 @@ export default function AgentSettingsPanel() {
 
   const doProbe = async (profile: AgentProviderProfile) => {
     setProbingId(profile.id);
-    setProbe(null);
+    setProbes((prev) => { const n = { ...prev }; delete n[profile.agent_id]; return n; });
     try {
       const res = await probeProvider(profile.id);
-      setProbe(res);
+      setProbes((prev) => ({ ...prev, [profile.agent_id]: res }));
       messageApi[res.ok ? 'success' : 'warning'](
         res.ok ? '检查通过：服务地址、密钥、模型名称均有效' : '检查未通过，下方列出每一项的具体原因');
     } catch (e) {
@@ -298,7 +303,7 @@ export default function AgentSettingsPanel() {
         const urlField = agent?.fields.find((f) => f.key === 'base_url');
         const url = urlField ? String(row.values?.[urlField.key] ?? '') : '';
         return url
-          ? <Text style={{ fontSize: 12 }}>{url}</Text>
+          ? ellipsisCell(<Text style={{ fontSize: 12 }}>{url}</Text>, url)
           : <Text type="secondary" style={{ fontSize: 12 }}>未填写时使用官方地址</Text>;
       },
     },
@@ -311,14 +316,14 @@ export default function AgentSettingsPanel() {
         const modelField = agent?.fields.find((f) => f.key === 'model');
         const value = modelField ? String(row.values?.[modelField.key] ?? '') : '';
         return value
-          ? <Text style={{ fontSize: 12 }}>{value}</Text>
+          ? ellipsisCell(<Text style={{ fontSize: 12 }}>{value}</Text>, value)
           : <Text type="secondary" style={{ fontSize: 12 }}>未填写</Text>;
       },
     },
     {
       title: '密钥',
       key: 'secrets',
-      width: 150,
+      width: 180,
       render: (_, row) => {
         const states = Object.entries(row.secret_states ?? {}).filter(([, s]) => s.configured);
         if (!states.length) return <Tag>未填写</Tag>;
@@ -403,6 +408,7 @@ export default function AgentSettingsPanel() {
       <Space direction="vertical" size={16} style={{ width: '100%' }}>
         {agents.map((agent) => {
           const rows = profiles.filter((p) => p.agent_id === agent.id);
+          const ap = probes[agent.id];
           return (
             <Card
               key={agent.id}
@@ -427,7 +433,7 @@ export default function AgentSettingsPanel() {
                 locale={{ emptyText: '还没有任何配置。点击「新建配置」，填写服务地址、密钥与模型名称，保存后点击「启用」。' }}
               />
               <Space style={{ marginTop: 12 }}>
-                <Button type="primary" icon={<Plus size={14} />} onClick={openCreate}>新建配置</Button>
+                <Button type="primary" icon={<Plus size={14} />} onClick={() => openCreate(agent.id)}>新建配置</Button>
                 <Button icon={<KeyRound size={14} />} onClick={() => { void reload(); }}>刷新</Button>
                 {/* 对话入口挂在卡片上，不挂在某一行配置上：它使唤的是服务器当前生效的这套
                     AI 工具，与界面里存了几套配置无关（ADR-034）。没配好时当场报错，不假装能聊。 */}
@@ -458,16 +464,16 @@ export default function AgentSettingsPanel() {
                   </ul>}
                 />
               )}
-              {probe && (
+              {ap && (
                 <Alert
                   style={{ marginTop: 12 }}
-                  type={probe.ok ? 'success' : 'error'}
+                  type={ap.ok ? 'success' : 'error'}
                   showIcon
-                  message={probe.consumed_quota
-                    ? `本次检查已向 AI 服务发起真实请求，可能产生一次费用。${probe.note ?? ''}`
+                  message={ap.consumed_quota
+                    ? `本次检查已向 AI 服务发起真实请求，可能产生一次费用。${ap.note ?? ''}`
                     : '本次检查未发起调用，不消耗积分'}
                   description={<Space direction="vertical" size={2}>
-                    {(probe.checks ?? []).map((c) => (
+                    {(ap.checks ?? []).map((c) => (
                       <Text key={c.key} type={c.pass ? 'secondary' : 'danger'} style={{ fontSize: 12 }}>
                         {c.pass ? '✓' : '✗'} {c.label}：{c.detail || '（暂无更多信息，可联系技术支持）'}
                       </Text>
@@ -574,7 +580,7 @@ export default function AgentSettingsPanel() {
                      placeholder="例如：公司专用通道、备用方案一" style={{ width: 360, marginTop: 4 }} />
             </div>
             <Divider style={{ margin: '4px 0' }} />
-            {(agentById[editing?.agent_id ?? agents[0].id]?.fields ?? []).map((field) => (
+            {(agentById[editing?.agent_id ?? createAgentId ?? agents[0].id]?.fields ?? []).map((field) => (
               <div key={field.key}>
                 <Space size={6}>
                   <Text strong style={{ fontSize: 13 }}>{field.label}</Text>

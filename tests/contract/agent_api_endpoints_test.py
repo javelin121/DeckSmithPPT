@@ -193,10 +193,15 @@ def test_非管理员打不开agent设置(client, no_cli_probe):
 def test_注册表接口形状符合契约(admin):
     body = admin.get("/api/admin/agents").json()
     _assert_shape("get", "/api/admin/agents", body)
-    assert [a["id"] for a in body["agents"]] == ["claude_code"]
-    agent = body["agents"][0]
+    assert [a["id"] for a in body["agents"]] == ["claude_code", "qwen_media"]
+    agent = next(a for a in body["agents"] if a["id"] == "claude_code")
     assert agent["cli_version"] == "2.1.197-test"
     assert agent["files"][1]["editable"] is False, ".claude.json 必须只读"
+    # 配图配音是独立档案：没有自己的 CLI，不该冒充 Claude 版本号；字段就是那三条
+    media = next(a for a in body["agents"] if a["id"] == "qwen_media")
+    assert media["cli_version"] is None
+    assert [f["key"] for f in media["fields"]] == [
+        "qwen_media_api_key", "qwen_image_base_url", "qwen_tts_base_url"]
 
 
 def test_档案全流程走接口且响应里搜不到凭据(admin):
