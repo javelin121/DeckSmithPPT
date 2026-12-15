@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" lang="zh-CN" data-pptx-page-role="content" font-family="Microsoft YaHei, Arial">
+  <defs>
+    <linearGradient id="scrimPaper" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F4EFE6" stop-opacity="1"/>
+      <stop offset="45%" stop-color="#F4EFE6" stop-opacity="0.97"/>
+      <stop offset="58%" stop-color="#F4EFE6" stop-opacity="0.88"/>
+      <stop offset="68%" stop-color="#F4EFE6" stop-opacity="0.42"/>
+      <stop offset="78%" stop-color="#F4EFE6" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#F4EFE6" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect id="page-background" x="0" y="0" width="1280" height="720" fill="#F4EFE6" data-pptx-role="background"/>
+
+  <g id="photo-hero" data-pptx-bounds="0 0 1280 188">
+    <image href="../images/editorial_desk.jpg" x="0" y="0" width="1280" height="188" preserveAspectRatio="xMidYMid slice"/>
+    <rect x="0" y="0" width="1280" height="188" fill="url(#scrimPaper)"/>
+    <rect x="48" y="42" width="26" height="3" fill="#C64A2E"/>
+    <text x="48" y="64" fill="#6E6458" font-size="12" font-weight="bold" letter-spacing="2.2">PRODUCT CAPABILITY OVERVIEW</text>
+    <text x="48" y="114" fill="#1C1A17" font-family="SimSun, Times New Roman" font-size="46" font-weight="bold">DeckSmithPPT 产品能力总览</text>
+    <text x="48" y="150" fill="#2B2723" font-size="19">喂给它一份资料或一个主题，它产出<tspan fill="#B03D24" font-weight="bold">能在 PowerPoint 里逐框编辑</tspan>的真演示。</text>
+  </g>
+
+  <g id="section-problem" data-pptx-bounds="48 204 278 380">
+    <text x="48" y="228" fill="#C64A2E" font-family="SimSun, Times New Roman" font-size="20" font-weight="bold">01</text>
+    <text x="84" y="228" fill="#1C1A17" font-family="SimSun, Times New Roman" font-size="22" font-weight="bold">它解决什么</text>
+    <rect x="48" y="241" width="278" height="1" fill="#CFC5B4"/>
+    <text x="48" y="268" fill="#2B2723" font-size="14"><tspan x="48" dy="0">大多数人做 PPT，时间没花在"讲什么"，</tspan><tspan x="48" dy="21">而花在"排版、对齐、配色、找图标"。</tspan><tspan x="48" dy="21">DeckSmithPPT 把这段机械劳动</tspan><tspan x="48" dy="21">交给引擎：你只管给料，它负责把</tspan><tspan x="48" dy="21">内容长成能上台演示的样子。</tspan></text>
+    <rect x="48" y="368" width="278" height="1.5" fill="#1C1A17"/>
+    <text x="48" y="390" fill="#6E6458" font-size="12"><tspan font-size="13" font-weight="bold" fill="#1C1A17">起稿</tspan>   <tspan font-weight="bold">传统做法：</tspan>对着空白页发呆</text>
+    <text x="48" y="409" fill="#2B2723" font-size="12"><tspan fill="#B03D24" font-weight="bold">用 DeckSmithPPT：</tspan>丢一份文档 / 一个主题</text>
+    <rect x="48" y="421" width="278" height="1" fill="#CFC5B4"/>
+    <text x="48" y="442" fill="#6E6458" font-size="12"><tspan font-size="13" font-weight="bold" fill="#1C1A17">排版</tspan>   <tspan font-weight="bold">传统做法：</tspan>手动对齐、调字号</text>
+    <text x="48" y="461" fill="#2B2723" font-size="12"><tspan fill="#B03D24" font-weight="bold">用 DeckSmithPPT：</tspan>引擎按风格自动成版</text>
+    <rect x="48" y="473" width="278" height="1" fill="#CFC5B4"/>
+    <text x="48" y="494" fill="#6E6458" font-size="12"><tspan font-size="13" font-weight="bold" fill="#1C1A17">出片</tspan>   <tspan font-weight="bold">传统做法：</tspan>只能导出图片页</text>
+    <text x="48" y="513" fill="#2B2723" font-size="12"><tspan fill="#B03D24" font-weight="bold">用 DeckSmithPPT：</tspan>导出可逐框编辑的 .pptx</text>
+    <rect x="48" y="525" width="278" height="1" fill="#CFC5B4"/>
+    <text x="48" y="546" fill="#6E6458" font-size="12"><tspan font-size="13" font-weight="bold" fill="#1C1A17">改稿</tspan>   <tspan font-weight="bold">传统做法：</tspan>推翻重来</text>
+    <text x="48" y="565" fill="#2B2723" font-size="12"><tspan fill="#B03D24" font-weight="bold">用 DeckSmithPPT：</tspan>逐页改、对话改稿</text>
+    <rect x="48" y="577" width="278" height="1.5" fill="#1C1A17"/>
+  </g>
+
+  <g id="section-capabilities" data-pptx-bounds="350 204 590 452">
+    <text x="350" y="228" fill="#C64A2E" font-family="SimSun, Times New Roman" font-size="20" font-weight="bold">02</text>
+    <text x="386" y="228" fill="#1C1A17" font-family="SimSun, Times New Roman" font-size="22" font-weight="bold">核心能力</text>
+    <rect x="350" y="241" width="278" height="1" fill="#CFC5B4"/>
+    <text x="350" y="268" fill="#1C1A17" font-size="15" font-weight="bold">2.1  真 PPTX，逐框可编辑</text>
+    <text x="350" y="292" fill="#2B2723" font-size="14"><tspan x="350" dy="0">产出不是"截图拼成的伪 PPT"，而是</tspan><tspan x="350" dy="21">文本框、形状、图表都在的<tspan fill="#1C1A17" font-weight="bold">原生 .pptx</tspan>，</tspan><tspan x="350" dy="21">打开 PowerPoint 就能改字、挪框、</tspan><tspan x="350" dy="21">换色。这是同类工具最难做到的一点。</tspan></text>
+    <text x="350" y="386" fill="#1C1A17" font-size="15" font-weight="bold"><tspan x="350" dy="0">2.2  18 套视觉风格</tspan><tspan x="350" dy="22">× 8 种画幅 × 5 种叙事</tspan></text>
+    <text x="350" y="432" fill="#6E6458" font-size="13">同一份大纲，可一键切换成不同长相：</text>
+    <text x="350" y="454" fill="#1C1A17" font-size="12" font-weight="bold">企业 / 产品：</text>
+    <text x="350" y="475" fill="#2B2723" font-size="14"><tspan x="350" dy="0">瑞士极简、柔和圆角、玻璃拟态、</tspan><tspan x="350" dy="21">深色科技、蓝图</tspan></text>
+    <text x="350" y="517" fill="#1C1A17" font-size="12" font-weight="bold">编辑 / 出版：</text>
+    <text x="350" y="538" fill="#2B2723" font-size="14"><tspan x="350" dy="0">编辑出版、摄影编辑、数据新闻、</tspan><tspan x="350" dy="21">粗野主义</tspan></text>
+    <text x="350" y="580" fill="#1C1A17" font-size="12" font-weight="bold">表现 / 印刷：</text>
+    <text x="350" y="601" fill="#2B2723" font-size="14"><tspan x="350" dy="0">孟菲斯、小刊、复古海报、剪纸、</tspan><tspan x="350" dy="21">手绘笔记、墨迹笔记、黑板、水墨、</tspan><tspan x="350" dy="21">像素风</tspan></text>
+    <text x="652" y="268" fill="#1C1A17" font-size="15" font-weight="bold">2.3  两种产物形态</text>
+    <text x="652" y="292" fill="#C64A2E" font-size="13" font-weight="bold">1</text>
+    <text x="670" y="292" fill="#2B2723" font-size="14"><tspan x="670" dy="0"><tspan fill="#1C1A17" font-weight="bold">原生 .pptx</tspan> —— 交给 PowerPoint /</tspan><tspan x="670" dy="21">Keynote 继续编辑、放映。</tspan></text>
+    <text x="652" y="338" fill="#C64A2E" font-size="13" font-weight="bold">2</text>
+    <text x="670" y="338" fill="#2B2723" font-size="14"><tspan x="670" dy="0"><tspan fill="#1C1A17" font-weight="bold">单文件网页 PPT</tspan> —— 一个 HTML，</tspan><tspan x="670" dy="21">双击即离线放映，自带翻页与</tspan><tspan x="670" dy="21">演讲者模式。</tspan></text>
+    <text x="652" y="414" fill="#1C1A17" font-size="15" font-weight="bold">2.4  改得动、退得回</text>
+    <rect x="652" y="429" width="4" height="4" fill="#C64A2E"/>
+    <text x="668" y="438" fill="#2B2723" font-size="14">逐页重排，不影响其它页；</text>
+    <rect x="652" y="450" width="4" height="4" fill="#C64A2E"/>
+    <text x="668" y="459" fill="#2B2723" font-size="14"><tspan x="668" dy="0">用一句话对话改稿</tspan><tspan x="668" dy="21">（"这页数据换成季度对比"）；</tspan></text>
+    <rect x="652" y="497" width="4" height="4" fill="#C64A2E"/>
+    <text x="668" y="506" fill="#2B2723" font-size="14"><tspan x="668" dy="0">每次生成留版本血缘，</tspan><tspan x="668" dy="21">可回退到任意一版。</tspan></text>
+  </g>
+
+  <g id="section-workflow" data-pptx-bounds="954 204 278 242">
+    <text x="954" y="228" fill="#C64A2E" font-family="SimSun, Times New Roman" font-size="20" font-weight="bold">03</text>
+    <text x="990" y="228" fill="#1C1A17" font-family="SimSun, Times New Roman" font-size="22" font-weight="bold">它怎么工作</text>
+    <rect x="954" y="241" width="278" height="1" fill="#CFC5B4"/>
+    <rect x="961.5" y="263" width="1" height="169" fill="#CFC5B4"/>
+    <circle cx="962" cy="263" r="4" fill="#1C1A17"/>
+    <circle cx="962" cy="313" r="4" fill="#1C1A17"/>
+    <circle cx="962" cy="363" r="4" fill="#1C1A17"/>
+    <circle cx="962" cy="432" r="4.5" fill="#C64A2E"/>
+    <path d="M957.5 294 L962 299 L966.5 294" fill="none" stroke="#6E6458" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M957.5 345 L962 350 L966.5 345" fill="none" stroke="#6E6458" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M957.5 413 L962 418 L966.5 413" fill="none" stroke="#6E6458" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="982" y="268" fill="#1C1A17" font-size="14" font-weight="bold">资料 / 主题</text>
+    <text x="982" y="291" fill="#6E6458" font-size="12.5">① 解析为结构化大纲（Markdown 草稿）</text>
+    <text x="982" y="318" fill="#1C1A17" font-size="14" font-weight="bold">草稿大纲</text>
+    <text x="982" y="341" fill="#6E6458" font-size="12.5">② 选定风格 / 画幅 / 叙事模式</text>
+    <text x="982" y="368" fill="#1C1A17" font-size="14" font-weight="bold">排版成页</text>
+    <text x="982" y="391" fill="#6E6458" font-size="12.5"><tspan x="982" dy="0">③ 逐页生成矢量版面，</tspan><tspan x="982" dy="16">导出 .pptx / 网页 PPT</tspan></text>
+    <text x="982" y="437" fill="#1C1A17" font-size="14" font-weight="bold">可编辑演示</text>
+  </g>
+
+  <g id="section-trust" data-pptx-bounds="954 454 278 196">
+    <text x="954" y="477" fill="#C64A2E" font-family="SimSun, Times New Roman" font-size="20" font-weight="bold">04</text>
+    <text x="990" y="477" fill="#1C1A17" font-family="SimSun, Times New Roman" font-size="22" font-weight="bold">为什么可信</text>
+    <rect x="954" y="490" width="278" height="1" fill="#CFC5B4"/>
+    <rect x="954" y="503" width="4" height="4" fill="#C64A2E"/>
+    <text x="970" y="512" fill="#2B2723" font-size="14"><tspan x="970" dy="0"><tspan fill="#1C1A17" font-weight="bold">产出即所见：</tspan>网页预览与导出的 .pptx</tspan><tspan x="970" dy="20">是同一份版面，不存在"预览好看、</tspan><tspan x="970" dy="20">导出走样"。</tspan></text>
+    <rect x="954" y="567" width="4" height="4" fill="#C64A2E"/>
+    <text x="970" y="576" fill="#2B2723" font-size="14"><tspan x="970" dy="0"><tspan fill="#1C1A17" font-weight="bold">过程透明：</tspan>每一步有日志，哪页</tspan><tspan x="970" dy="20">怎么来的，查得到。</tspan></text>
+    <rect x="954" y="611" width="4" height="4" fill="#C64A2E"/>
+    <text x="970" y="620" fill="#2B2723" font-size="14"><tspan x="970" dy="0"><tspan fill="#1C1A17" font-weight="bold">数据可控：</tspan>本地部署，资料与产物</tspan><tspan x="970" dy="20">都留在你自己的机器上。</tspan></text>
+  </g>
+
+  <g id="page-footer" data-pptx-bounds="48 666 1184 34">
+    <rect x="48" y="667" width="1184" height="1" fill="#CFC5B4"/>
+    <text x="48" y="692" fill="#6E6458" font-size="11.5">本页为 DeckSmithPPT 官方首页的演示样本，由产品自述生成。</text>
+    <text x="1232" y="692" fill="#6E6458" font-size="11" font-weight="bold" text-anchor="end">01 / 01</text>
+  </g>
+</svg>

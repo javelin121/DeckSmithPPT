@@ -1,0 +1,299 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="zh-CN" data-pptx-page-role="content">
+  <rect id="page-bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#F3ECDC"/>
+
+  <g id="masthead" data-pptx-bounds="30 10 1216 106">
+    <rect x="36" y="23" width="7" height="7" fill="#E0442E"/>
+    <text x="50" y="31" font-family="Consolas" font-size="11" letter-spacing="1.3" fill="#1B1815">DECKSMITHPPT · PRODUCT SPEC SHEET</text>
+    <text x="1244" y="31" text-anchor="end" font-family="Consolas" font-size="11" letter-spacing="1.3" fill="#2B5DA8">ONE-PAGE OVERVIEW / NO.01</text>
+    <line x1="36" y1="38" x2="1244" y2="38" stroke="#1B1815" stroke-width="1.2"/>
+    <text x="36.5" y="95.5" font-family="Arial Black" font-size="56" fill="#2B5DA8" opacity="0.75">DeckSmithPPT</text>
+    <text x="43.5" y="91.5" font-family="Arial Black" font-size="56" fill="#E0442E" opacity="0.9">DeckSmithPPT</text>
+    <text x="40" y="94" font-family="Arial Black" font-size="56" fill="#1B1815">DeckSmithPPT</text>
+    <rect x="511" y="74" width="9" height="9" fill="#E0442E"/>
+    <text x="531" y="93" font-family="Microsoft YaHei" font-size="34" font-weight="bold" fill="#1B1815">产品能力总览</text>
+    <g id="hook-panel" transform="rotate(-1.1 1014 71)">
+      <rect x="792" y="38" width="452" height="66" fill="#E6DBC4" stroke="#1B1815" stroke-width="1.4"/>
+      <g id="hook-tape" transform="rotate(-8 812 36)">
+        <rect x="806" y="30" width="58" height="14" fill="#2B5DA8" opacity="0.85"/>
+      </g>
+      <rect x="806" y="52" width="56" height="22" fill="#E0442E"/>
+      <text x="834" y="68" text-anchor="middle" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#F3ECDC">一句话</text>
+      <text x="874" y="64" font-family="Microsoft YaHei" font-size="18" font-weight="bold" fill="#1B1815">喂给它一份资料或一个主题，它产出能在<tspan x="874" dy="24">PowerPoint 里<tspan fill="#E0442E">逐框编辑</tspan>的真演示。</tspan></text>
+    </g>
+    <line x1="36" y1="112" x2="1244" y2="112" stroke="#1B1815" stroke-width="1.5"/>
+  </g>
+
+  <g id="sec-01-problem" data-pptx-bounds="30 116 414 142">
+    <text x="36" y="146" font-family="Arial Black" font-size="28" fill="#E0442E">01</text>
+    <text x="81" y="146" font-family="Microsoft YaHei" font-size="18" font-weight="bold" fill="#1B1815">它解决什么</text>
+    <text x="189" y="145" font-family="Consolas" font-size="10" letter-spacing="1.4" fill="#2B5DA8">WHAT IT SOLVES</text>
+    <line x1="36" y1="154" x2="438" y2="154" stroke="#1B1815" stroke-width="1.6"/>
+    <text x="36" y="180" font-family="Microsoft YaHei" font-size="15" fill="#1B1815">大多数人做 PPT，时间没花在“讲什么”，<tspan x="36" dy="22">而花在“排版、对齐、配色、找图标”。</tspan><tspan x="36" dy="22">DeckSmithPPT 把这段机械劳动交给引擎：</tspan><tspan x="36" dy="22">你只管给料，它负责把内容长成能上台演示的样子。</tspan></text>
+  </g>
+
+  <g id="comparison-grid" data-pptx-replace-with="table" data-pptx-bounds="36 268 402 150" data-pptx-fallback-sha256="7d0d6bf21bd725a59c5ec2443c015e832e5d0b4e91ba8cddecf3cebcfb6f4ba6">
+    <metadata type="application/json">
+      {
+        "schema": "ppt-master.semantic-table.v2",
+        "x": 36, "y": 268, "width": 402, "height": 150,
+        "name": "comparison-grid",
+        "header_rows": 1,
+        "column_widths": [64, 140, 198],
+        "row_heights": [30, 30, 30, 30, 30],
+        "columns": [
+          {"text": "环节", "align": "l", "bold": true},
+          {"text": "传统做法", "align": "l", "bold": true},
+          {"text": "用 DeckSmithPPT", "align": "l", "bold": true}
+        ],
+        "rows": [
+          [{"text": "起稿", "bold": true}, "对着空白页发呆", "丢一份文档 / 一个主题"],
+          [{"text": "排版", "bold": true}, "手动对齐、调字号", "引擎按风格自动成版"],
+          [{"text": "出片", "bold": true}, "只能导出图片页", "导出可逐框编辑的 .pptx"],
+          [{"text": "改稿", "bold": true}, "推翻重来", "逐页改、对话改稿"]
+        ],
+        "style": {
+          "font_family": "Microsoft YaHei",
+          "font_size": 14,
+          "header_font_size": 14,
+          "band_row": false,
+          "header_fill": "#1B1815",
+          "header_text": "#F3ECDC",
+          "body_text": "#1B1815",
+          "valign": "middle",
+          "lang": "zh-CN",
+          "padding": {"left": 12, "right": 8, "top": 2, "bottom": 2}
+        },
+        "defaults": {
+          "cell": {
+            "borders": {"bottom": {"style": "solid", "color": "#1B1815", "width": 1}}
+          }
+        }
+      }
+    </metadata>
+    <rect x="36" y="268" width="402" height="30" fill="#1B1815"/>
+    <g id="comparison-grid-head" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#F3ECDC">
+      <text x="48" y="288">环节</text>
+      <text x="112" y="288">传统做法</text>
+      <text x="252" y="288">用 DeckSmithPPT</text>
+    </g>
+    <g id="comparison-grid-rules" stroke="#1B1815" stroke-width="1">
+      <line x1="36" y1="298" x2="438" y2="298"/>
+      <line x1="36" y1="328" x2="438" y2="328"/>
+      <line x1="36" y1="358" x2="438" y2="358"/>
+      <line x1="36" y1="388" x2="438" y2="388"/>
+      <line x1="36" y1="418" x2="438" y2="418"/>
+    </g>
+    <g id="comparison-grid-body" font-family="Microsoft YaHei" font-size="14" fill="#1B1815">
+      <text x="48" y="318" font-weight="bold">起稿</text>
+      <text x="112" y="318">对着空白页发呆</text>
+      <text x="252" y="318">丢一份文档 / 一个主题</text>
+      <text x="48" y="348" font-weight="bold">排版</text>
+      <text x="112" y="348">手动对齐、调字号</text>
+      <text x="252" y="348">引擎按风格自动成版</text>
+      <text x="48" y="378" font-weight="bold">出片</text>
+      <text x="112" y="378">只能导出图片页</text>
+      <text x="252" y="378">导出可逐框编辑的 .pptx</text>
+      <text x="48" y="408" font-weight="bold">改稿</text>
+      <text x="112" y="408">推翻重来</text>
+      <text x="252" y="408">逐页改、对话改稿</text>
+    </g>
+  </g>
+
+  <g id="a-feature" data-pptx-bounds="30 426 414 140">
+    <text x="36" y="445" font-family="Consolas" font-size="9" letter-spacing="1.6" fill="#2B5DA8">FIG. 01 / OUTPUT</text>
+    <g id="a-feature-halftone" fill="#E0442E">
+      <circle cx="278" cy="502" r="0.9"/>
+      <circle cx="278" cy="518" r="1.1"/>
+      <circle cx="278" cy="534" r="1.1"/>
+      <circle cx="278" cy="550" r="1.2"/>
+      <circle cx="294" cy="470" r="1"/>
+      <circle cx="294" cy="486" r="1.2"/>
+      <circle cx="294" cy="502" r="1.4"/>
+      <circle cx="294" cy="518" r="1.5"/>
+      <circle cx="294" cy="534" r="1.6"/>
+      <circle cx="294" cy="550" r="1.6"/>
+      <circle cx="310" cy="454" r="1.1"/>
+      <circle cx="310" cy="470" r="1.3"/>
+      <circle cx="310" cy="486" r="1.6"/>
+      <circle cx="310" cy="502" r="1.8"/>
+      <circle cx="310" cy="518" r="2"/>
+      <circle cx="310" cy="534" r="2.1"/>
+      <circle cx="310" cy="550" r="2.1"/>
+      <circle cx="326" cy="438" r="1.1"/>
+      <circle cx="326" cy="454" r="1.4"/>
+      <circle cx="326" cy="470" r="1.7"/>
+      <circle cx="326" cy="486" r="2"/>
+      <circle cx="326" cy="502" r="2.3"/>
+      <circle cx="326" cy="518" r="2.5"/>
+      <circle cx="326" cy="534" r="2.6"/>
+      <circle cx="326" cy="550" r="2.7"/>
+      <circle cx="342" cy="438" r="1.3"/>
+      <circle cx="342" cy="454" r="1.7"/>
+      <circle cx="342" cy="470" r="2.1"/>
+      <circle cx="342" cy="486" r="2.4"/>
+      <circle cx="342" cy="502" r="2.7"/>
+      <circle cx="342" cy="518" r="3"/>
+      <circle cx="342" cy="534" r="3.1"/>
+      <circle cx="342" cy="550" r="3.2"/>
+      <circle cx="358" cy="438" r="1.6"/>
+      <circle cx="358" cy="454" r="2"/>
+      <circle cx="358" cy="470" r="2.4"/>
+      <circle cx="358" cy="486" r="2.8"/>
+      <circle cx="358" cy="502" r="3.2"/>
+      <circle cx="358" cy="518" r="3.5"/>
+      <circle cx="358" cy="534" r="3.7"/>
+      <circle cx="358" cy="550" r="3.8"/>
+      <circle cx="374" cy="438" r="1.8"/>
+      <circle cx="374" cy="454" r="2.3"/>
+      <circle cx="374" cy="470" r="2.7"/>
+      <circle cx="374" cy="486" r="3.2"/>
+      <circle cx="374" cy="502" r="3.6"/>
+      <circle cx="374" cy="518" r="4"/>
+      <circle cx="374" cy="534" r="4.3"/>
+      <circle cx="374" cy="550" r="4.4"/>
+      <circle cx="390" cy="438" r="2"/>
+      <circle cx="390" cy="454" r="2.5"/>
+      <circle cx="390" cy="470" r="3"/>
+      <circle cx="390" cy="486" r="3.5"/>
+      <circle cx="390" cy="502" r="4"/>
+      <circle cx="390" cy="518" r="4.5"/>
+      <circle cx="390" cy="534" r="4.8"/>
+      <circle cx="390" cy="550" r="5"/>
+      <circle cx="406" cy="438" r="2.1"/>
+      <circle cx="406" cy="454" r="2.6"/>
+      <circle cx="406" cy="470" r="3.1"/>
+      <circle cx="406" cy="486" r="3.7"/>
+      <circle cx="406" cy="502" r="4.3"/>
+      <circle cx="406" cy="518" r="4.8"/>
+      <circle cx="406" cy="534" r="5.3"/>
+      <circle cx="406" cy="550" r="5.6"/>
+      <circle cx="422" cy="438" r="2.1"/>
+      <circle cx="422" cy="454" r="2.7"/>
+      <circle cx="422" cy="470" r="3.2"/>
+      <circle cx="422" cy="486" r="3.8"/>
+      <circle cx="422" cy="502" r="4.4"/>
+      <circle cx="422" cy="518" r="5"/>
+      <circle cx="422" cy="534" r="5.6"/>
+      <circle cx="422" cy="550" r="6.2"/>
+    </g>
+    <g id="feature-stamp" transform="rotate(-4 171 494)">
+      <rect x="60" y="467" width="232" height="64" fill="#2B5DA8" opacity="0.85"/>
+      <rect x="55" y="462" width="232" height="64" fill="#E0442E"/>
+      <text x="171" y="505" text-anchor="middle" font-family="Microsoft YaHei" font-size="30" font-weight="bold" fill="#F3ECDC">逐框可编辑</text>
+      <text x="171" y="521" text-anchor="middle" font-family="Consolas" font-size="9" letter-spacing="1.8" fill="#F3ECDC">NATIVE .PPTX · EDITABLE</text>
+      <g id="feature-tape" transform="rotate(-9 84 459)">
+        <rect x="78" y="452" width="58" height="15" fill="#F3ECDC" opacity="0.82"/>
+      </g>
+    </g>
+  </g>
+
+  <g id="sec-02-core" data-pptx-bounds="450 116 410 394">
+    <text x="460" y="146" font-family="Arial Black" font-size="28" fill="#E0442E">02</text>
+    <text x="505" y="146" font-family="Microsoft YaHei" font-size="18" font-weight="bold" fill="#1B1815">核心能力</text>
+    <text x="593" y="145" font-family="Consolas" font-size="10" letter-spacing="1.4" fill="#2B5DA8">CORE CAPABILITIES</text>
+    <line x1="460" y1="154" x2="858" y2="154" stroke="#1B1815" stroke-width="1.6"/>
+    <text x="460" y="180" font-family="Microsoft YaHei" font-size="16" font-weight="bold" fill="#1B1815"><tspan fill="#E0442E">2.1</tspan> 真 PPTX，逐框可编辑</text>
+    <text x="460" y="204" font-family="Microsoft YaHei" font-size="15" fill="#1B1815">产出不是“截图拼成的伪 PPT”，而是文本框、形状、<tspan x="460" dy="22">图表都在的<tspan font-weight="bold">原生 .pptx</tspan>，打开 PowerPoint 就能</tspan><tspan x="460" dy="22">改字、挪框、换色。这是同类工具最难做到的一点。</tspan></text>
+    <text x="460" y="302" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#E0442E">2.2</text>
+    <text x="492" y="302" font-family="Arial Black" font-size="40" fill="#E0442E">18</text>
+    <text x="550" y="302" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#1B1815">套视觉风格</text>
+    <text x="634" y="302" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#E0442E">×</text>
+    <text x="650" y="302" font-family="Arial Black" font-size="40" fill="#2B5DA8">8</text>
+    <text x="682" y="302" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#1B1815">种画幅</text>
+    <text x="736" y="302" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#E0442E">×</text>
+    <text x="752" y="302" font-family="Arial Black" font-size="40" fill="#1B1815">5</text>
+    <text x="784" y="302" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#1B1815">种叙事</text>
+    <text x="460" y="330" font-family="Microsoft YaHei" font-size="15" fill="#1B1815">同一份大纲，可一键切换成不同长相：</text>
+    <rect x="460" y="347" width="6" height="6" fill="#E0442E"/>
+    <text x="472" y="356" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#2B5DA8">企业 / 产品</text>
+    <text x="472" y="377" font-family="Microsoft YaHei" font-size="15" fill="#1B1815">瑞士极简、柔和圆角、玻璃拟态、深色科技、蓝图</text>
+    <rect x="460" y="393" width="6" height="6" fill="#E0442E"/>
+    <text x="472" y="402" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#2B5DA8">编辑 / 出版</text>
+    <text x="472" y="423" font-family="Microsoft YaHei" font-size="15" fill="#1B1815">编辑出版、摄影编辑、数据新闻、粗野主义</text>
+    <rect x="460" y="439" width="6" height="6" fill="#E0442E"/>
+    <text x="472" y="448" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#2B5DA8">表现 / 印刷</text>
+    <text x="472" y="469" font-family="Microsoft YaHei" font-size="15" fill="#1B1815">孟菲斯、小刊、复古海报、剪纸、手绘笔记、<tspan x="472" dy="21">墨迹笔记、黑板、水墨、像素风</tspan></text>
+  </g>
+
+  <g id="sec-02-forms" data-pptx-bounds="866 116 390 178">
+    <text x="874" y="146" font-family="Microsoft YaHei" font-size="16" font-weight="bold" fill="#1B1815"><tspan fill="#E0442E">2.3</tspan> 两种产物形态</text>
+    <g id="form-card-1">
+      <rect x="874" y="160" width="370" height="58" fill="#E6DBC4"/>
+      <rect x="886" y="180" width="18" height="18" fill="#E0442E"/>
+      <text x="895" y="193.5" text-anchor="middle" font-family="Consolas" font-size="12" font-weight="bold" fill="#F3ECDC">1</text>
+      <text x="912" y="184" font-family="Microsoft YaHei" font-size="15" font-weight="bold" fill="#1B1815">原生 .pptx</text>
+      <text x="912" y="206" font-family="Microsoft YaHei" font-size="12" fill="#1B1815">交给 PowerPoint / Keynote 继续编辑、放映。</text>
+    </g>
+    <g id="form-card-2">
+      <rect x="874" y="226" width="370" height="58" fill="#E6DBC4"/>
+      <rect x="886" y="246" width="18" height="18" fill="#2B5DA8"/>
+      <text x="895" y="259.5" text-anchor="middle" font-family="Consolas" font-size="12" font-weight="bold" fill="#F3ECDC">2</text>
+      <text x="912" y="250" font-family="Microsoft YaHei" font-size="15" font-weight="bold" fill="#1B1815">单文件网页 PPT</text>
+      <text x="912" y="272" font-family="Microsoft YaHei" font-size="12" fill="#1B1815">一个 HTML，双击即离线放映，自带翻页与演讲者模式。</text>
+    </g>
+  </g>
+
+  <g id="sec-02-revise" data-pptx-bounds="866 297 390 102">
+    <text x="874" y="316" font-family="Microsoft YaHei" font-size="16" font-weight="bold" fill="#1B1815"><tspan fill="#E0442E">2.4</tspan> 改得动、退得回</text>
+    <rect x="874" y="332" width="5" height="5" fill="#E0442E"/>
+    <text x="885" y="340" font-family="Microsoft YaHei" font-size="15" fill="#1B1815">逐页重排，不影响其它页；</text>
+    <rect x="874" y="354" width="5" height="5" fill="#E0442E"/>
+    <text x="885" y="362" font-family="Microsoft YaHei" font-size="15" fill="#1B1815">用一句话对话改稿（“这页数据换成季度对比”）；</text>
+    <rect x="874" y="376" width="5" height="5" fill="#E0442E"/>
+    <text x="885" y="384" font-family="Microsoft YaHei" font-size="15" fill="#1B1815">每次生成留版本血缘，可回退到任意一版。</text>
+  </g>
+
+  <g id="sec-04-trust" data-pptx-bounds="866 401 390 165">
+    <text x="874" y="432" font-family="Arial Black" font-size="28" fill="#E0442E">04</text>
+    <text x="918.6" y="432" font-family="Microsoft YaHei" font-size="18" font-weight="bold" fill="#1B1815">为什么可信</text>
+    <text x="1026" y="431" font-family="Consolas" font-size="10" letter-spacing="1.4" fill="#2B5DA8">WHY TRUST IT</text>
+    <line x1="874" y1="440" x2="1244" y2="440" stroke="#1B1815" stroke-width="1.6"/>
+    <rect x="875" y="451" width="5" height="5" fill="#E0442E"/>
+    <text x="888" y="459" font-family="Microsoft YaHei" font-size="15" fill="#1B1815"><tspan font-weight="bold">产出即所见：</tspan>网页预览与导出的 .pptx<tspan x="888" dy="20">是同一份版面，不存在“预览好看、导出走样”。</tspan></text>
+    <rect x="875" y="491" width="5" height="5" fill="#E0442E"/>
+    <text x="888" y="499" font-family="Microsoft YaHei" font-size="15" fill="#1B1815"><tspan font-weight="bold">过程透明：</tspan>每一步有日志，哪页怎么来的，<tspan x="888" dy="20">查得到。</tspan></text>
+    <rect x="875" y="531" width="5" height="5" fill="#E0442E"/>
+    <text x="888" y="539" font-family="Microsoft YaHei" font-size="15" fill="#1B1815"><tspan font-weight="bold">数据可控：</tspan>本地部署，资料与产物都留在<tspan x="888" dy="20">你自己的机器上。</tspan></text>
+  </g>
+
+  <g id="sec-03-flow" data-pptx-bounds="30 568 1216 122">
+    <line x1="36" y1="575" x2="1244" y2="575" stroke="#1B1815" stroke-width="1.5"/>
+    <text x="36" y="600" font-family="Arial Black" font-size="28" fill="#E0442E">03</text>
+    <text x="80.6" y="600" font-family="Microsoft YaHei" font-size="18" font-weight="bold" fill="#1B1815">它怎么工作</text>
+    <text x="189" y="599" font-family="Consolas" font-size="10" letter-spacing="1.4" fill="#2B5DA8">HOW IT WORKS</text>
+    <g id="flow-node-1" transform="rotate(-0.8 346 634)">
+      <rect x="290" y="614" width="112" height="40" fill="#E6DBC4" stroke="#1B1815" stroke-width="1.4"/>
+      <text x="346" y="640" text-anchor="middle" font-family="Microsoft YaHei" font-size="16" font-weight="bold" fill="#1B1815">资料 / 主题</text>
+    </g>
+    <g id="flow-node-2" transform="rotate(0.7 626 634)">
+      <rect x="570" y="614" width="112" height="40" fill="#E6DBC4" stroke="#1B1815" stroke-width="1.4"/>
+      <text x="626" y="640" text-anchor="middle" font-family="Microsoft YaHei" font-size="16" font-weight="bold" fill="#1B1815">草稿大纲</text>
+    </g>
+    <g id="flow-node-3" transform="rotate(-0.6 907 634)">
+      <rect x="851" y="614" width="112" height="40" fill="#E6DBC4" stroke="#1B1815" stroke-width="1.4"/>
+      <text x="907" y="640" text-anchor="middle" font-family="Microsoft YaHei" font-size="16" font-weight="bold" fill="#1B1815">排版成页</text>
+    </g>
+    <g id="flow-node-4" transform="rotate(1 1188 634)">
+      <rect x="1132" y="614" width="112" height="40" fill="#E0442E" stroke="#1B1815" stroke-width="1.4"/>
+      <text x="1188" y="640" text-anchor="middle" font-family="Microsoft YaHei" font-size="16" font-weight="bold" fill="#F3ECDC">可编辑演示</text>
+    </g>
+    <g id="flow-arrow-1" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="rightArrow" data-pptx-frame="462 623 48 22" fill="#E0442E" stroke="#1B1815" stroke-width="1.2">
+      <path d="M 462 628.5 L 499 628.5 L 499 623 L 510 634 L 499 645 L 499 639.5 L 462 639.5 Z"/>
+    </g>
+    <g id="flow-arrow-2" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="rightArrow" data-pptx-frame="743 623 48 22" fill="#E0442E" stroke="#1B1815" stroke-width="1.2">
+      <path d="M 743 628.5 L 780 628.5 L 780 623 L 791 634 L 780 645 L 780 639.5 L 743 639.5 Z"/>
+    </g>
+    <g id="flow-arrow-3" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="rightArrow" data-pptx-frame="1024 623 48 22" fill="#E0442E" stroke="#1B1815" stroke-width="1.2">
+      <path d="M 1024 628.5 L 1061 628.5 L 1061 623 L 1072 634 L 1061 645 L 1061 639.5 L 1024 639.5 Z"/>
+    </g>
+    <text x="486" y="662" text-anchor="middle" font-family="Microsoft YaHei" font-size="12" fill="#1B1815"><tspan fill="#E0442E">①</tspan> 解析为结构化大纲<tspan x="486" dy="15">（Markdown 草稿）</tspan></text>
+    <text x="767" y="662" text-anchor="middle" font-family="Microsoft YaHei" font-size="12" fill="#1B1815"><tspan fill="#E0442E">②</tspan> 选定风格 / 画幅 /<tspan x="767" dy="15">叙事模式</tspan></text>
+    <text x="1048" y="662" text-anchor="middle" font-family="Microsoft YaHei" font-size="12" fill="#1B1815"><tspan fill="#E0442E">③</tspan> 逐页生成矢量版面，<tspan x="1048" dy="15">导出 .pptx / 网页 PPT</tspan></text>
+  </g>
+
+  <g id="footer" data-pptx-role="footer" data-pptx-bounds="30 692 1216 26">
+    <line x1="36" y1="696" x2="1244" y2="696" stroke="#1B1815" stroke-width="1.1"/>
+    <text x="36" y="711" font-family="Microsoft YaHei" font-size="12" fill="#1B1815">本页为 DeckSmithPPT 官方首页的演示样本，由产品自述生成。</text>
+    <text x="1244" y="710" text-anchor="end" font-family="Consolas" font-size="10" letter-spacing="1.2" fill="#2B5DA8">DECKSMITHPPT · PRODUCT SPEC · 01 / 01</text>
+  </g>
+</svg>

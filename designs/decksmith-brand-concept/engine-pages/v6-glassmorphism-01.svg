@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="zh-CN" data-pptx-page-role="cover" font-family="Segoe UI, Microsoft YaHei">
+<!-- P01 modules: core, native-shape, effects -->
+<defs>
+<linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#070B1E"/><stop offset="0.55" stop-color="#0B1236"/><stop offset="1" stop-color="#0A0F2A"/></linearGradient>
+<radialGradient id="glowCyan" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#38BDF8" stop-opacity="0.42"/><stop offset="0.45" stop-color="#38BDF8" stop-opacity="0.16"/><stop offset="1" stop-color="#38BDF8" stop-opacity="0"/></radialGradient>
+<radialGradient id="glowViolet" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#8B5CF6" stop-opacity="0.34"/><stop offset="0.5" stop-color="#8B5CF6" stop-opacity="0.13"/><stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/></radialGradient>
+<radialGradient id="glowTeal" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#22D3EE" stop-opacity="0.22"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/></radialGradient>
+<linearGradient id="beamGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.06"/><stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.02"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<linearGradient id="glassPanel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.16"/><stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.09"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.05"/></linearGradient>
+<linearGradient id="glassCard" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.11"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.04"/></linearGradient>
+<linearGradient id="glassCol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38BDF8" stop-opacity="0.15"/><stop offset="1" stop-color="#38BDF8" stop-opacity="0.05"/></linearGradient>
+<linearGradient id="ruleFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#38BDF8" stop-opacity="0.9"/><stop offset="0.55" stop-color="#8B5CF6" stop-opacity="0.55"/><stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/></linearGradient>
+<linearGradient id="titleGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.55" stop-color="#E0F2FE"/><stop offset="1" stop-color="#A5B4FC"/></linearGradient>
+<linearGradient id="statGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BAE6FD"/><stop offset="1" stop-color="#818CF8"/></linearGradient>
+<marker id="flowArrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><polygon points="0,0 10,5 0,10" fill="#8FDCFF"/></marker>
+</defs>
+<rect id="page-bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="url(#bgGrad)"/>
+<g id="bg-glow" data-pptx-role="decoration" data-pptx-bounds="0 0 1280 720">
+<circle cx="1060" cy="-40" r="430" fill="url(#glowCyan)"/>
+<circle cx="40" cy="560" r="400" fill="url(#glowViolet)"/>
+<circle cx="880" cy="760" r="300" fill="url(#glowTeal)"/>
+<polygon points="820,-40 1040,-40 520,760 300,760" fill="url(#beamGrad)"/>
+<circle cx="1056" cy="66" r="118" fill="none" stroke="#8FDCFF" stroke-opacity="0.16" stroke-width="1.5"/>
+<circle cx="1056" cy="66" r="152" fill="none" stroke="#8B5CF6" stroke-opacity="0.10" stroke-width="1.5"/>
+</g>
+<g id="hero" data-pptx-bounds="36 18 1208 101">
+<text x="36" y="34" font-size="12" letter-spacing="2.5" fill="#8FDCFF">PRODUCT CAPABILITY OVERVIEW</text>
+<text x="36" y="82" font-size="40" font-weight="bold" fill="url(#titleGrad)">DeckSmithPPT · 产品能力总览</text>
+<text x="36" y="111" font-size="16" fill="#E4EBF8">一句话：喂给它一份资料或一个主题，它产出<tspan fill="#FFFFFF" font-weight="bold">能在 PowerPoint 里逐框编辑</tspan>的真演示。</text>
+<g id="tile-styles">
+<rect x="872" y="22" width="112" height="92" rx="14" fill="url(#glassPanel)" stroke="#FFFFFF" stroke-opacity="0.30" stroke-width="1"/>
+<text x="928" y="66" text-anchor="middle" font-size="30" font-weight="bold" fill="url(#statGrad)">18<tspan font-size="12" font-weight="normal" fill="#E4EBF8"> 套</tspan></text>
+<text x="928" y="92" text-anchor="middle" font-size="12" fill="#E4EBF8">视觉风格</text>
+</g>
+<text x="992" y="62" text-anchor="middle" font-size="14" fill="#C9D6EF">×</text>
+<g id="tile-formats">
+<rect x="1000" y="22" width="112" height="92" rx="14" fill="url(#glassPanel)" stroke="#FFFFFF" stroke-opacity="0.30" stroke-width="1"/>
+<text x="1056" y="66" text-anchor="middle" font-size="30" font-weight="bold" fill="url(#statGrad)">8<tspan font-size="12" font-weight="normal" fill="#E4EBF8"> 种</tspan></text>
+<text x="1056" y="92" text-anchor="middle" font-size="12" fill="#E4EBF8">画幅</text>
+</g>
+<text x="1120" y="62" text-anchor="middle" font-size="14" fill="#C9D6EF">×</text>
+<g id="tile-narrative">
+<rect x="1128" y="22" width="112" height="92" rx="14" fill="url(#glassPanel)" stroke="#FFFFFF" stroke-opacity="0.30" stroke-width="1"/>
+<text x="1184" y="66" text-anchor="middle" font-size="30" font-weight="bold" fill="url(#statGrad)">5<tspan font-size="12" font-weight="normal" fill="#E4EBF8"> 种</tspan></text>
+<text x="1184" y="92" text-anchor="middle" font-size="12" fill="#E4EBF8">叙事</text>
+</g>
+</g>
+<g id="s01-solve" data-pptx-bounds="35 123 394 358">
+<rect x="36" y="124" width="392" height="356" rx="20" fill="url(#glassPanel)" stroke="#FFFFFF" stroke-opacity="0.26" stroke-width="1"/>
+<text x="56" y="154" font-size="22" font-weight="bold" fill="url(#statGrad)">01</text>
+<text x="92" y="154" font-size="18" font-weight="bold" fill="#F8FAFC">它解决什么</text>
+<rect x="56" y="164" width="352" height="2" rx="1" fill="url(#ruleFade)"/>
+<text x="56" y="190" font-size="13.5" fill="#E4EBF8"><tspan x="56" dy="0">大多数人做 PPT，时间没花在"讲什么"，</tspan><tspan x="56" dy="20">而花在"排版、对齐、配色、找图标"。</tspan><tspan x="56" dy="24">DeckSmithPPT 把这段机械劳动交给引擎：</tspan><tspan x="56" dy="20">你只管给料，它负责把内容长成</tspan><tspan x="56" dy="20">能上台演示的样子。</tspan></text>
+<g id="table-solve">
+<rect x="224" y="280" width="184" height="178" rx="10" fill="url(#glassCol)" stroke="#8FDCFF" stroke-opacity="0.30" stroke-width="1"/>
+<text x="56" y="296" font-size="12.5" font-weight="bold" fill="#C9D4E6">环节</text>
+<text x="104" y="296" font-size="12.5" font-weight="bold" fill="#C9D4E6">传统做法</text>
+<text x="236" y="296" font-size="12.5" font-weight="bold" fill="#8FDCFF">用 DeckSmithPPT</text>
+<line x1="56" y1="306" x2="408" y2="306" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1"/>
+<line x1="56" y1="342" x2="408" y2="342" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="1"/>
+<line x1="56" y1="378" x2="408" y2="378" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="1"/>
+<line x1="56" y1="414" x2="408" y2="414" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="1"/>
+<text x="56" y="327" font-size="12.5" font-weight="bold" fill="#E2E8F0">起稿</text>
+<text x="104" y="327" font-size="12.5" fill="#CFDCF2">对着空白页发呆</text>
+<text x="236" y="327" font-size="12.5" fill="#F1F5F9">丢一份文档 / 一个主题</text>
+<text x="56" y="363" font-size="12.5" font-weight="bold" fill="#E2E8F0">排版</text>
+<text x="104" y="363" font-size="12.5" fill="#CFDCF2">手动对齐、调字号</text>
+<text x="236" y="363" font-size="12.5" fill="#F1F5F9">引擎按风格自动成版</text>
+<text x="56" y="399" font-size="12.5" font-weight="bold" fill="#E2E8F0">出片</text>
+<text x="104" y="399" font-size="12.5" fill="#CFDCF2">只能导出图片页</text>
+<text x="236" y="399" font-size="12.5" fill="#F1F5F9">导出可逐框编辑的 .pptx</text>
+<text x="56" y="435" font-size="12.5" font-weight="bold" fill="#E2E8F0">改稿</text>
+<text x="104" y="435" font-size="12.5" fill="#CFDCF2">推翻重来</text>
+<text x="236" y="435" font-size="12.5" fill="#F1F5F9">逐页改、对话改稿</text>
+</g>
+</g>
+<g id="s02-capabilities" data-pptx-bounds="443 123 802 358">
+<rect x="444" y="124" width="800" height="356" rx="20" fill="url(#glassPanel)" stroke="#FFFFFF" stroke-opacity="0.26" stroke-width="1"/>
+<text x="464" y="154" font-size="22" font-weight="bold" fill="url(#statGrad)">02</text>
+<text x="500" y="154" font-size="18" font-weight="bold" fill="#F8FAFC">核心能力</text>
+<rect x="464" y="164" width="760" height="2" rx="1" fill="url(#ruleFade)"/>
+<g id="card-styles">
+<rect x="464" y="176" width="760" height="128" rx="14" fill="url(#glassCard)" stroke="#FFFFFF" stroke-opacity="0.20" stroke-width="1"/>
+<use data-icon="tabler-outline/palette" x="478" y="190" width="20" height="20" fill="#8FDCFF" stroke-width="2"/>
+<text x="506" y="204" font-size="15" font-weight="bold" fill="#F8FAFC"><tspan fill="#8FDCFF">2.2</tspan> 18 套视觉风格 × 8 种画幅 × 5 种叙事</text>
+<text x="1210" y="204" text-anchor="end" font-size="12.5" fill="#CFDCF2">同一份大纲，可一键切换成不同长相：</text>
+<line x1="716" y1="219" x2="716" y2="289" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="962" y1="219" x2="962" y2="289" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1"/>
+<text x="478" y="227" font-size="12.5" font-weight="bold" fill="#8FDCFF">企业 / 产品</text>
+<text x="724" y="227" font-size="12.5" font-weight="bold" fill="#8FDCFF">编辑 / 出版</text>
+<text x="970" y="227" font-size="12.5" font-weight="bold" fill="#8FDCFF">表现 / 印刷</text>
+<text x="478" y="245" font-size="12.5" fill="#E2E8F0"><tspan x="478" dy="0">瑞士极简、柔和圆角、玻璃拟态、</tspan><tspan x="478" dy="18">深色科技、蓝图</tspan></text>
+<text x="724" y="245" font-size="12.5" fill="#E2E8F0"><tspan x="724" dy="0">编辑出版、摄影编辑、</tspan><tspan x="724" dy="18">数据新闻、粗野主义</tspan></text>
+<text x="970" y="245" font-size="12.5" fill="#E2E8F0"><tspan x="970" dy="0">孟菲斯、小刊、复古海报、</tspan><tspan x="970" dy="18">剪纸、手绘笔记、墨迹笔记、黑板、</tspan><tspan x="970" dy="18">水墨、像素风</tspan></text>
+</g>
+<g id="card-editable">
+<rect x="464" y="316" width="244" height="144" rx="14" fill="url(#glassCard)" stroke="#FFFFFF" stroke-opacity="0.20" stroke-width="1"/>
+<use data-icon="tabler-outline/presentation" x="478" y="330" width="20" height="20" fill="#8FDCFF" stroke-width="2"/>
+<text x="506" y="344" font-size="15" font-weight="bold" fill="#F8FAFC"><tspan fill="#8FDCFF">2.1</tspan> 真 PPTX，逐框可编辑</text>
+<text x="478" y="370" font-size="12.5" fill="#E4EBF8"><tspan x="478" dy="0">产出不是"截图拼成的伪 PPT"，</tspan><tspan x="478" dy="17.5">而是文本框、形状、图表都在的</tspan><tspan x="478" dy="17.5"><tspan font-weight="bold" fill="#F8FAFC">原生 .pptx</tspan>，打开 PowerPoint</tspan><tspan x="478" dy="17.5">就能改字、挪框、换色。</tspan><tspan x="478" dy="17.5">这是同类工具最难做到的一点。</tspan></text>
+</g>
+<g id="card-outputs">
+<rect x="722" y="316" width="244" height="144" rx="14" fill="url(#glassCard)" stroke="#FFFFFF" stroke-opacity="0.20" stroke-width="1"/>
+<use data-icon="tabler-outline/device-laptop" x="736" y="330" width="20" height="20" fill="#8FDCFF" stroke-width="2"/>
+<text x="764" y="344" font-size="15" font-weight="bold" fill="#F8FAFC"><tspan fill="#8FDCFF">2.3</tspan> 两种产物形态</text>
+<text x="736" y="370" font-size="12.5" fill="#E4EBF8"><tspan x="736" dy="0">1. 原生 .pptx —— 交给 PowerPoint /</tspan><tspan x="736" dy="17.5">Keynote 继续编辑、放映。</tspan><tspan x="736" dy="20.5">2. 单文件网页 PPT —— 一个 HTML，</tspan><tspan x="736" dy="17.5">双击即离线放映，</tspan><tspan x="736" dy="17.5">自带翻页与演讲者模式。</tspan></text>
+</g>
+<g id="card-versions">
+<rect x="980" y="316" width="244" height="144" rx="14" fill="url(#glassCard)" stroke="#FFFFFF" stroke-opacity="0.20" stroke-width="1"/>
+<use data-icon="tabler-outline/history" x="994" y="330" width="20" height="20" fill="#8FDCFF" stroke-width="2"/>
+<text x="1022" y="344" font-size="15" font-weight="bold" fill="#F8FAFC"><tspan fill="#8FDCFF">2.4</tspan> 改得动、退得回</text>
+<text x="994" y="370" font-size="12.5" fill="#E4EBF8"><tspan x="994" dy="0">· 逐页重排，不影响其它页；</tspan><tspan x="994" dy="17.5">· 用一句话对话改稿</tspan><tspan x="994" dy="17.5">（"这页数据换成季度对比"）；</tspan><tspan x="994" dy="17.5">· 每次生成留版本血缘，</tspan><tspan x="994" dy="17.5">可回退到任意一版。</tspan></text>
+</g>
+</g>
+<g id="s03-flow" data-pptx-bounds="35 487 1210 104">
+<rect x="36" y="488" width="1208" height="102" rx="20" fill="url(#glassPanel)" stroke="#FFFFFF" stroke-opacity="0.26" stroke-width="1"/>
+<text x="56" y="543" font-size="22" font-weight="bold" fill="url(#statGrad)">03</text>
+<text x="92" y="543" font-size="18" font-weight="bold" fill="#F8FAFC">它怎么工作</text>
+<g id="flow-n1" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="chevron" data-pptx-frame="216 506 130 44" fill="#FFFFFF" stroke="#8FDCFF" fill-opacity="0.1" stroke-width="1" stroke-opacity="0.45">
+<path d="M 216 506 L 324 506 L 346 528 L 324 550 L 216 550 L 238 528 Z"/>
+</g>
+<g id="flow-n2" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="chevron" data-pptx-frame="520 506 114 44" fill="#FFFFFF" stroke="#8FDCFF" fill-opacity="0.1" stroke-width="1" stroke-opacity="0.45">
+<path d="M 520 506 L 612 506 L 634 528 L 612 550 L 520 550 L 542 528 Z"/>
+</g>
+<g id="flow-n3" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="chevron" data-pptx-frame="808 506 114 44" fill="#FFFFFF" stroke="#8FDCFF" fill-opacity="0.1" stroke-width="1" stroke-opacity="0.45">
+<path d="M 808 506 L 900 506 L 922 528 L 900 550 L 808 550 L 830 528 Z"/>
+</g>
+<g id="flow-n4" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="chevron" data-pptx-frame="1096 506 128 44" fill="#38BDF8" stroke="#BAE6FD" fill-opacity="0.22" stroke-width="1" stroke-opacity="0.8">
+<path d="M 1096 506 L 1202 506 L 1224 528 L 1202 550 L 1096 550 L 1118 528 Z"/>
+</g>
+<line x1="354" y1="528" x2="516" y2="528" stroke="#8FDCFF" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+<line x1="642" y1="528" x2="804" y2="528" stroke="#8FDCFF" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+<line x1="930" y1="528" x2="1092" y2="528" stroke="#8FDCFF" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+<text x="281" y="533" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#F8FAFC">资料 / 主题</text>
+<text x="577" y="533" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#F8FAFC">草稿大纲</text>
+<text x="865" y="533" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#F8FAFC">排版成页</text>
+<text x="1160" y="533" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#F8FAFC">可编辑演示</text>
+<text x="433" y="568" text-anchor="middle" font-size="11.5" fill="#CFDCF2"><tspan fill="#8FDCFF">①</tspan> 解析为结构化大纲（Markdown 草稿）</text>
+<text x="721" y="568" text-anchor="middle" font-size="11.5" fill="#CFDCF2"><tspan fill="#8FDCFF">②</tspan> 选定风格 / 画幅 / 叙事模式</text>
+<text x="1009" y="568" text-anchor="middle" font-size="11.5" fill="#CFDCF2"><tspan fill="#8FDCFF">③</tspan> 逐页生成矢量版面，导出 .pptx / 网页 PPT</text>
+</g>
+<g id="s04-trust" data-pptx-bounds="35 597 1210 84">
+<rect x="36" y="598" width="1208" height="82" rx="20" fill="url(#glassPanel)" stroke="#FFFFFF" stroke-opacity="0.26" stroke-width="1"/>
+<text x="56" y="644" font-size="22" font-weight="bold" fill="url(#statGrad)">04</text>
+<text x="92" y="644" font-size="18" font-weight="bold" fill="#F8FAFC">为什么可信</text>
+<use data-icon="tabler-outline/eye" x="216" y="612" width="22" height="22" fill="#8FDCFF" stroke-width="2"/>
+<text x="246" y="628" font-size="14.5" font-weight="bold" fill="#F8FAFC">产出即所见</text>
+<text x="246" y="648" font-size="12.5" fill="#E4EBF8"><tspan x="246" dy="0">网页预览与导出的 .pptx 是同一份版面，</tspan><tspan x="246" dy="16.5">不存在"预览好看、导出走样"。</tspan></text>
+<use data-icon="tabler-outline/list-search" x="564" y="612" width="22" height="22" fill="#8FDCFF" stroke-width="2"/>
+<text x="594" y="628" font-size="14.5" font-weight="bold" fill="#F8FAFC">过程透明</text>
+<text x="594" y="648" font-size="12.5" fill="#E4EBF8"><tspan x="594" dy="0">每一步有日志，</tspan><tspan x="594" dy="16.5">哪页怎么来的，查得到。</tspan></text>
+<use data-icon="tabler-outline/shield-lock" x="912" y="612" width="22" height="22" fill="#8FDCFF" stroke-width="2"/>
+<text x="942" y="628" font-size="14.5" font-weight="bold" fill="#F8FAFC">数据可控</text>
+<text x="942" y="648" font-size="12.5" fill="#E4EBF8"><tspan x="942" dy="0">本地部署，资料与产物</tspan><tspan x="942" dy="16.5">都留在你自己的机器上。</tspan></text>
+<line x1="548" y1="612" x2="548" y2="668" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="1"/>
+<line x1="896" y1="612" x2="896" y2="668" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="1"/>
+</g>
+<g id="footnote" data-pptx-bounds="36 686 800 20">
+<text x="36" y="698" font-size="10.5" fill="#C9D6EF">*本页为 DeckSmithPPT 官方首页的演示样本，由产品自述生成。</text>
+</g>
+</svg>

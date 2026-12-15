@@ -1,0 +1,143 @@
+[
+ {
+  "engine": "ppt_master_v6",
+  "style": "dark-tech",
+  "name": "深色科技",
+  "src": "engine-pages/v6-dark-tech-01.svg",
+  "status": "ok"
+ },
+ {
+  "engine": "guizang_ppt",
+  "style": "swiss",
+  "name": "瑞士国际主义（guizang）",
+  "src": "engine-pages/guizang-swiss-01.jpg",
+  "status": "ok"
+ },
+ {
+  "engine": "ppt_master_v6",
+  "style": "swiss-minimal",
+  "name": "瑞士极简",
+  "src": "engine-pages/v6-swiss-minimal-01.svg",
+  "status": "ok"
+ },
+ {
+  "engine": "guizang_ppt",
+  "style": "magazine",
+  "name": "电子杂志（guizang）",
+  "src": "engine-pages/guizang-magazine-01.jpg",
+  "status": "ok",
+  "html": "/tmp/dsgen/jobs/42d1b9492b60478994e876d896b6971f/result.html"
+ },
+ {
+  "engine": "ppt_master_v6",
+  "style": "soft-rounded",
+  "name": "柔和圆角",
+  "src": "engine-pages/v6-soft-rounded-01.svg",
+  "status": "ok"
+ },
+ {
+  "engine": "ppt_master_v6",
+  "style": "glassmorphism",
+  "name": "玻璃拟态",
+  "src": "engine-pages/v6-glassmorphism-01.svg",
+  "status": "ok"
+ },
+ {
+  "engine": "ppt_master_v6",
+  "style": "blueprint",
+  "name": "蓝图",
+  "src": "engine-pages/v6-blueprint-01.svg",
+  "status": "ok"
+ },
+ {
+  "engine": "ppt_master_v6",
+  "style": "editorial",
+  "name": "编辑出版",
+  "src": "engine-pages/v6-editorial-01.svg",
+  "status": "ok"
+ },
+ {
+  "engine": "ppt_master_v6",
+  "style": "photo-editorial",
+  "name": "摄影编辑",
+  "src": "engine-pages/v6-photo-editorial-01.svg",
+  "status": "ok"
+ },
+ {
+  "engine": "ppt_master_v6",
+  "style": "data-journalism",
+  "name": "数据新闻",
+  "src": "engine-pages/v6-data-journalism-01.svg",
+  "status": "ok"
+ },
+ {
+  "engine": "ppt_master_v6",
+  "style": "brutalist",
+  "name": "粗野主义",
+  "src": "engine-pages/v6-brutalist-01.svg",
+  "status": "ok"
+ },
+ {
+  "engine": "ppt_master_v6",
+  "style": "memphis",
+  "name": "孟菲斯",
+  "src": "engine-pages/v6-memphis-01.svg",
+  "status": "ok"
+ },
+ {
+  "engine": "ppt_master_v6",
+  "style": "zine",
+  "name": "小刊",
+  "src": "engine-pages/v6-zine-01.svg",
+  "status": "ok"
+ },
+ {
+  "engine": "ppt_master_v6",
+  "style": "vintage-poster",
+  "name": "复古海报",
+  "src": "engine-pages/v6-vintage-poster-01.svg",
+  "status": "ok"
+ },
+ {
+  "engine": "ppt_master_v6",
+  "style": "paper-cut",
+  "name": "剪纸",
+  "src": "engine-pages/v6-paper-cut-01.svg",
+  "status": "ok"
+ },
+ {
+  "engine": "ppt_master_v6",
+  "style": "sketch-notes",
+  "name": "手绘笔记",
+  "src": "engine-pages/v6-sketch-notes-01.svg",
+  "status": "ok"
+ },
+ {
+  "engine": "ppt_master_v6",
+  "style": "ink-notes",
+  "name": "墨迹笔记",
+  "src": "engine-pages/v6-ink-notes-01.svg",
+  "status": "ok"
+ },
+ {
+  "engine": "ppt_master_v6",
+  "style": "chalkboard",
+  "name": "黑板",
+  "src": "engine-pages/v6-chalkboard-01.svg",
+  "status": "ok"
+ },
+ {
+  "engine": "ppt_master_v6",
+  "style": "ink-wash",
+  "name": "水墨",
+  "src": "engine-pages/v6-ink-wash-01.svg",
+  "status": "ok"
+ },
+ {
+  "engine": "ppt_master_v6",
+  "style": "pixel-art",
+  "name": "像素风",
+  "src": "engine-pages/v6-pixel-art-01.svg",
+  "status": "ok"
+ }
+]

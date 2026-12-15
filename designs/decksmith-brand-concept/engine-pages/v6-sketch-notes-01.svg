@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="zh-CN" font-family="Trebuchet MS, Microsoft YaHei" font-size="14" fill="#2B2724" data-pptx-page-role="content">
+  <rect id="bg-paper" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FBF3E0"/>
+
+  <g id="header" data-pptx-bounds="25 20 730 100">
+    <path d="M 36 47 Q 360 41 682 47 Q 691 61 683 77 Q 356 82 35 77 Q 26 62 36 47 Z" fill="#FBE7A2"/>
+    <text x="34" y="58" font-family="Trebuchet MS, KaiTi" font-size="44">DeckSmithPPT · 产品能力总览</text>
+    <path d="M 718 30 Q 718 42 730 42 Q 718 42 718 54 Q 718 42 706 42 Q 718 42 718 30 Z" fill="#E25E38"/>
+    <path d="M 742 58.5 Q 742 64 747.5 64 Q 742 64 742 69.5 Q 742 64 736.5 64 Q 742 64 742 58.5 Z" fill="#2B2724"/>
+    <circle cx="696" cy="26" r="2.2" fill="#E25E38"/>
+    <circle cx="752" cy="48" r="1.8" fill="#6E6558"/>
+    <path d="M 527.5 76 Q 530.4 74.4 536 74.8 L 610 75.2 Q 615.4 75.4 616.4 80.2 L 616.8 102.4 Q 616.6 107.4 611 107.6 L 532.4 107.4 Q 526.2 107.2 525.6 102 L 525.4 80.6 Q 525.4 76.6 527.5 76 Z" fill="#E25E38" fill-opacity="0.09" stroke="#E25E38" stroke-width="1.8" stroke-linejoin="round"/>
+    <text x="34" y="96" font-size="19">喂给它一份资料或一个主题，它产出能在 PowerPoint 里<tspan font-weight="bold" fill="#E25E38">逐框编辑</tspan>的真演示。</text>
+    <rect x="522.7" y="72.2" width="5.6" height="5.6" fill="#FFFDF6" stroke="#E25E38" stroke-width="1.4"/>
+    <rect x="614.2" y="72.2" width="5.6" height="5.6" fill="#FFFDF6" stroke="#E25E38" stroke-width="1.4"/>
+    <rect x="522.7" y="105.2" width="5.6" height="5.6" fill="#FFFDF6" stroke="#E25E38" stroke-width="1.4"/>
+    <rect x="614.2" y="105.2" width="5.6" height="5.6" fill="#FFFDF6" stroke="#E25E38" stroke-width="1.4"/>
+    <path d="M 618 106 L 618 117.7 L 620.9 115.1 L 622.9 119.1 L 624.7 118.3 L 622.7 114.5 L 626.5 114.3 Z" fill="#2B2724" stroke="#2B2724" stroke-width="0.8" stroke-linejoin="round"/>
+  </g>
+
+  <g id="sec1-what" data-pptx-bounds="26 128 408 287">
+    <path d="M 60 145 C 60.5 137 53 129.6 43.5 130 C 34.5 130.4 27.4 137.4 28 147.2 C 28.6 156 36.4 162.6 45.8 162 C 54.5 161.4 59.8 154.2 60 145 Z" fill="#FBE7A2" stroke="#2B2724" stroke-width="2.1" stroke-linejoin="round"/>
+    <text x="44" y="152.3" text-anchor="middle" font-family="Trebuchet MS, KaiTi" font-size="18" font-weight="bold">1</text>
+    <path d="M 68 143 Q 126 139 189 142 Q 196 152 188 161 Q 124 164 67 161 Q 61 151 68 143 Z" fill="#FBE7A2"/>
+    <text x="70" y="154" font-family="Trebuchet MS, KaiTi" font-size="20">它解决什么</text>
+    <text x="28" y="186" font-size="14">大多数人做 PPT，时间没花在“讲什么”，<tspan x="28" dy="21">而花在“排版、对齐、配色、找图标”。</tspan><tspan x="28" dy="21">DeckSmithPPT 把这段机械劳动交给引擎：你只管给料，</tspan><tspan x="28" dy="21">它负责把内容长成能上台演示的样子。</tspan></text>
+    <path d="M 38 266 L 423 265.2 Q 431.6 266.2 431.6 276 L 431.8 402 Q 431.6 412.2 421 412.4 L 39 412.8 Q 28 412.4 28 402 L 28.2 276 Q 28 266.2 38 266 Z" fill="#FFFCF2" stroke="#2B2724" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M 31 267 Q 230 265.6 428.6 267.2 Q 430.6 281 428.8 294.6 Q 230 296 31.4 294.8 Q 29.2 281 31 267 Z" fill="#FBE7A2"/>
+    <path d="M 30 296 Q 230 294.8 430 296.6" fill="none" stroke="#2B2724" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M 30 325 Q 240 326.2 430 324.8" fill="none" stroke="#2B2724" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M 30 354 Q 220 355 430 353.8" fill="none" stroke="#2B2724" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M 30 383 Q 230 382.2 430 383.6" fill="none" stroke="#2B2724" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M 92 268 Q 91.2 330 92.4 411" fill="none" stroke="#2B2724" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M 224 268.5 Q 224.8 335 223.8 411" fill="none" stroke="#2B2724" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="40" y="286" font-size="13" font-weight="bold">环节</text>
+    <text x="102" y="286" font-size="13" fill="#6E6558">传统做法</text>
+    <text x="234" y="286" font-size="13" font-weight="bold" fill="#E25E38">用 DeckSmithPPT</text>
+    <text x="40" y="315" font-size="13" font-weight="bold">起稿</text>
+    <text x="102" y="315" font-size="13">对着空白页发呆</text>
+    <text x="234" y="315" font-size="13">丢一份文档 / 一个主题</text>
+    <text x="40" y="344" font-size="13" font-weight="bold">排版</text>
+    <text x="102" y="344" font-size="13">手动对齐、调字号</text>
+    <text x="234" y="344" font-size="13">引擎按风格自动成版</text>
+    <text x="40" y="373" font-size="13" font-weight="bold">出片</text>
+    <text x="102" y="373" font-size="13">只能导出图片页</text>
+    <text x="234" y="373" font-size="13">导出可逐框编辑的 .pptx</text>
+    <text x="40" y="402" font-size="13" font-weight="bold">改稿</text>
+    <text x="102" y="402" font-size="13">推翻重来</text>
+    <text x="234" y="402" font-size="13">逐页改、对话改稿</text>
+  </g>
+
+  <g id="sec2-core" data-pptx-bounds="452 128 428 462">
+    <path d="M 486 145 C 486.5 137 479 129.6 469.5 130 C 460.5 130.4 453.4 137.4 454 147.2 C 454.6 156 462.4 162.6 471.8 162 C 480.5 161.4 485.8 154.2 486 145 Z" fill="#CDE9D2" stroke="#2B2724" stroke-width="2.1" stroke-linejoin="round"/>
+    <text x="470" y="152.3" text-anchor="middle" font-family="Trebuchet MS, KaiTi" font-size="18" font-weight="bold">2</text>
+    <path d="M 494 143 Q 544 139 592 142 Q 599 152 591 161 Q 542 164 493 161 Q 487 151 494 143 Z" fill="#CDE9D2"/>
+    <text x="496" y="154" font-family="Trebuchet MS, KaiTi" font-size="20">核心能力</text>
+    <text x="454" y="188" font-family="Trebuchet MS, KaiTi" font-size="17" xml:space="preserve"><tspan fill="#E25E38" font-weight="bold">2.1 </tspan>真 PPTX，逐框可编辑</text>
+    <text x="454" y="212" font-size="14">产出不是“截图拼成的伪 PPT”，而是文本框、形状、<tspan x="454" dy="22">图表都在的<tspan font-weight="bold">原生 .pptx</tspan>，打开 PowerPoint 就能改字、</tspan><tspan x="454" dy="22">挪框、换色。这是同类工具最难做到的一点。</tspan></text>
+    <path d="M 544 263.5 Q 648 257.5 751 262.8" fill="none" stroke="#E25E38" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M 462 276 Q 620 271.5 791 275 Q 803 287 791 299.5 Q 622 303 460 299 Q 450 288 462 276 Z" fill="#FBE7A2"/>
+    <text x="454" y="290" font-family="Trebuchet MS, KaiTi" font-size="17" xml:space="preserve"><tspan fill="#E25E38" font-weight="bold">2.2 </tspan>18 套视觉风格 × 8 种画幅 × 5 种叙事</text>
+    <text x="454" y="313" font-size="14">同一份大纲，可<tspan font-weight="bold">一键切换</tspan>成不同长相：</text>
+    <text x="454" y="334" font-size="13"><tspan font-weight="bold">企业 / 产品：</tspan>瑞士极简、柔和圆角、玻璃拟态、深色科技、蓝图<tspan x="454" dy="19"><tspan font-weight="bold">编辑 / 出版：</tspan>编辑出版、摄影编辑、数据新闻、粗野主义</tspan><tspan x="454" dy="19"><tspan font-weight="bold">表现 / 印刷：</tspan>孟菲斯、小刊、复古海报、剪纸、</tspan><tspan x="454" dy="19">手绘笔记、墨迹笔记、黑板、水墨、像素风</tspan></text>
+    <text x="454" y="422" font-family="Trebuchet MS, KaiTi" font-size="17" xml:space="preserve"><tspan fill="#E25E38" font-weight="bold">2.3 </tspan>两种产物形态</text>
+    <text x="454" y="445" font-size="13" xml:space="preserve"><tspan fill="#E25E38" font-weight="bold">1. </tspan><tspan font-weight="bold">原生 .pptx</tspan> —— 交给 PowerPoint / Keynote 继续编辑、放映。</text>
+    <text x="454" y="464" font-size="13" xml:space="preserve"><tspan fill="#E25E38" font-weight="bold">2. </tspan><tspan font-weight="bold">单文件网页 PPT</tspan> —— 一个 HTML，双击即离线放映，<tspan x="454" dy="19">自带翻页与演讲者模式。</tspan></text>
+    <text x="454" y="518" font-family="Trebuchet MS, KaiTi" font-size="17" xml:space="preserve"><tspan fill="#E25E38" font-weight="bold">2.4 </tspan>改得动、退得回</text>
+    <ellipse cx="461" cy="537.4" rx="3.3" ry="2.9" fill="#E25E38"/>
+    <ellipse cx="461" cy="558.4" rx="3.3" ry="2.9" fill="#E25E38"/>
+    <ellipse cx="461" cy="579.4" rx="3.3" ry="2.9" fill="#E25E38"/>
+    <text x="472" y="542" font-size="14">逐页重排，不影响其它页；</text>
+    <text x="472" y="563" font-size="14">用一句话对话改稿（“这页数据换成季度对比”）；</text>
+    <text x="472" y="584" font-size="14">每次生成留版本血缘，可回退到任意一版。</text>
+  </g>
+
+  <g id="sec3-flow" data-pptx-bounds="898 128 356 448">
+    <path d="M 932 145 C 932.5 137 925 129.6 915.5 130 C 906.5 130.4 899.4 137.4 900 147.2 C 900.6 156 908.4 162.6 917.8 162 C 926.5 161.4 931.8 154.2 932 145 Z" fill="#C8E0F1" stroke="#2B2724" stroke-width="2.1" stroke-linejoin="round"/>
+    <text x="916" y="152.3" text-anchor="middle" font-family="Trebuchet MS, KaiTi" font-size="18" font-weight="bold">3</text>
+    <path d="M 940 143 Q 1000 139 1058 142 Q 1065 152 1057 161 Q 998 164 939 161 Q 933 151 940 143 Z" fill="#C8E0F1"/>
+    <text x="942" y="154" font-family="Trebuchet MS, KaiTi" font-size="20">它怎么工作</text>
+    <path d="M 913 176.6 L 1238.6 175.8 Q 1251.8 176.6 1251.4 188 L 1251.6 214 Q 1251.4 225.8 1239 225.4 L 913.4 226.2 Q 900.2 225.8 900.4 214 L 900.2 188 Q 900.2 176.4 913 176.6 Z" fill="#FBE7A2" stroke="#2B2724" stroke-width="2.2" stroke-linejoin="round"/>
+    <text x="1076" y="207" text-anchor="middle" font-family="Trebuchet MS, KaiTi" font-size="17">资料 / 主题</text>
+    <path d="M 925 232 C 917 242 933 249 925 259 C 918 267 931 272 925 281" fill="none" stroke="#E25E38" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M 918.5 273.5 L 925 281.5 L 931.5 273.5" fill="none" stroke="#E25E38" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="950" y="264" font-size="13" xml:space="preserve"><tspan fill="#E25E38">①</tspan> 解析为结构化大纲（Markdown 草稿）</text>
+    <path d="M 913 292.6 L 1238.6 291.8 Q 1251.8 292.6 1251.4 304 L 1251.6 330 Q 1251.4 341.8 1239 341.4 L 913.4 342.2 Q 900.2 341.8 900.4 330 L 900.2 304 Q 900.2 292.4 913 292.6 Z" fill="#CDE9D2" stroke="#2B2724" stroke-width="2.2" stroke-linejoin="round"/>
+    <text x="1076" y="323" text-anchor="middle" font-family="Trebuchet MS, KaiTi" font-size="17">草稿大纲</text>
+    <path d="M 925 348 C 917 358 933 365 925 375 C 918 383 931 388 925 397" fill="none" stroke="#E25E38" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M 918.5 389.5 L 925 397.5 L 931.5 389.5" fill="none" stroke="#E25E38" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="950" y="380" font-size="13" xml:space="preserve"><tspan fill="#E25E38">②</tspan> 选定风格 / 画幅 / 叙事模式</text>
+    <path d="M 913 408.6 L 1238.6 407.8 Q 1251.8 408.6 1251.4 420 L 1251.6 446 Q 1251.4 457.8 1239 457.4 L 913.4 458.2 Q 900.2 457.8 900.4 446 L 900.2 420 Q 900.2 408.4 913 408.6 Z" fill="#C8E0F1" stroke="#2B2724" stroke-width="2.2" stroke-linejoin="round"/>
+    <text x="1076" y="439" text-anchor="middle" font-family="Trebuchet MS, KaiTi" font-size="17">排版成页</text>
+    <path d="M 925 464 C 917 474 933 481 925 491 C 918 499 931 504 925 513" fill="none" stroke="#E25E38" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M 918.5 505.5 L 925 513.5 L 931.5 505.5" fill="none" stroke="#E25E38" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="950" y="496" font-size="13" xml:space="preserve"><tspan fill="#E25E38">③</tspan> 逐页生成矢量版面，导出 .pptx / 网页 PPT</text>
+    <path d="M 913 524.6 L 1238.6 523.8 Q 1251.8 524.6 1251.4 536 L 1251.6 562 Q 1251.4 573.8 1239 573.4 L 913.4 574.2 Q 900.2 573.8 900.4 562 L 900.2 536 Q 900.2 524.4 913 524.6 Z" fill="#F9D8C4" stroke="#E25E38" stroke-width="2.4" stroke-linejoin="round"/>
+    <text x="1076" y="555" text-anchor="middle" font-family="Trebuchet MS, KaiTi" font-size="17">可编辑演示</text>
+    <path d="M 1224 537 Q 1224 543 1230 543 Q 1224 543 1224 549 Q 1224 543 1218 543 Q 1224 543 1224 537 Z" fill="#E25E38"/>
+  </g>
+
+  <g id="sec4-trust" data-pptx-bounds="26 430 408 127">
+    <path d="M 60 447 C 60.5 439 53 431.6 43.5 432 C 34.5 432.4 27.4 439.4 28 449.2 C 28.6 458 36.4 464.6 45.8 464 C 54.5 463.4 59.8 456.2 60 447 Z" fill="#E1D4F2" stroke="#2B2724" stroke-width="2.1" stroke-linejoin="round"/>
+    <text x="44" y="454.3" text-anchor="middle" font-family="Trebuchet MS, KaiTi" font-size="18" font-weight="bold">4</text>
+    <path d="M 68 445 Q 126 441 189 444 Q 196 454 188 463 Q 124 466 67 463 Q 61 453 68 445 Z" fill="#E1D4F2"/>
+    <text x="70" y="456" font-family="Trebuchet MS, KaiTi" font-size="20">为什么可信</text>
+    <path d="M 31 480 l 4.6 5 l 8.6 -10.6" fill="none" stroke="#E25E38" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="46" y="486" font-size="13"><tspan font-weight="bold">产出即所见：</tspan>网页预览与导出的 .pptx 是同一份版面，<tspan x="46" dy="19">不存在“预览好看、导出走样”。</tspan></text>
+    <path d="M 31 522 l 4.6 5 l 8.6 -10.6" fill="none" stroke="#E25E38" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="46" y="528" font-size="13"><tspan font-weight="bold">过程透明：</tspan>每一步有日志，哪页怎么来的，查得到。</text>
+    <path d="M 31 545 l 4.6 5 l 8.6 -10.6" fill="none" stroke="#E25E38" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="46" y="551" font-size="13"><tspan font-weight="bold">数据可控：</tspan>本地部署，资料与产物都留在你自己的机器上。</text>
+  </g>
+
+  <g id="footer" data-pptx-bounds="27 686 1226 26">
+    <path d="M 29 690 Q 640 688.4 1251 690.2" fill="none" stroke="#6E6558" stroke-width="1.3" stroke-dasharray="4,4" stroke-linecap="round"/>
+    <text x="34" y="707" font-size="11" fill="#6E6558">本页为 DeckSmithPPT 官方首页的演示样本，由产品自述生成。</text>
+    <text x="1250" y="707" font-size="11" text-anchor="end" font-weight="bold" fill="#E25E38">01</text>
+  </g>
+</svg>

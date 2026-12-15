@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" lang="zh-CN" font-family="Arial, Microsoft YaHei" data-pptx-page-role="cover">
+<defs>
+<pattern id="halftone-sun" width="8" height="8" patternUnits="userSpaceOnUse" data-pptx-pattern="pct20" data-pptx-fg="#D65A31" data-pptx-bg="#E9A93F">
+<rect width="8" height="8" fill="#E9A93F"/>
+<circle cx="4" cy="4" r="2.4" fill="#D65A31"/>
+</pattern>
+</defs>
+<rect id="page-bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#F2E3C6"/>
+<g id="masthead" data-pptx-bounds="0 0 1280 160">
+<text x="48" y="33" font-size="11" fill="#175550" letter-spacing="2">PRODUCT CAPABILITY OVERVIEW · DECKSMITHPPT</text>
+<circle cx="1169" cy="83" r="72" fill="#D65A31" fill-opacity="0.85"/>
+<text x="52" y="92" font-family="Arial Black, Microsoft YaHei" font-size="56" fill="#D65A31" fill-opacity="0.85">DeckSmithPPT</text>
+<text x="48" y="88" font-family="Arial Black, Microsoft YaHei" font-size="56" fill="#20302D">DeckSmithPPT</text>
+<rect x="522" y="48" width="5" height="44" fill="#D65A31"/>
+<text x="540" y="86" font-size="32" font-weight="bold" fill="#175550">产品能力总览</text>
+<text x="48" y="126" font-size="16.5" fill="#20302D">一句话：喂给它一份资料或一个主题，它产出<tspan font-weight="bold" fill="#B23A1B">能在 PowerPoint 里逐框编辑</tspan>的真演示。</text>
+<circle cx="1164" cy="78" r="72" fill="url(#halftone-sun)"/>
+<g id="seal-register" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="star12" data-pptx-frame="1021 45 112 112" fill="#D65A31" stroke="none" fill-opacity="0.85">
+<path d="M 1021 101 L 1036.43 90.13 L 1028.5 73 L 1047.3 71.3 L 1049 52.5 L 1066.13 60.43 L 1077 45 L 1087.87 60.43 L 1105 52.5 L 1106.7 71.3 L 1125.5 73 L 1117.57 90.13 L 1133 101 L 1117.57 111.87 L 1125.5 129 L 1106.7 130.7 L 1105 149.5 L 1087.87 141.57 L 1077 157 L 1066.13 141.57 L 1049 149.5 L 1047.3 130.7 L 1028.5 129 L 1036.43 111.87 Z"/>
+</g>
+<g id="seal-badge" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="star12" data-pptx-frame="1016 40 112 112" fill="#175550" stroke="none">
+<path d="M 1016 96 L 1031.43 85.13 L 1023.5 68 L 1042.3 66.3 L 1044 47.5 L 1061.13 55.43 L 1072 40 L 1082.87 55.43 L 1100 47.5 L 1101.7 66.3 L 1120.5 68 L 1112.57 85.13 L 1128 96 L 1112.57 106.87 L 1120.5 124 L 1101.7 125.7 L 1100 144.5 L 1082.87 136.57 L 1072 152 L 1061.13 136.57 L 1044 144.5 L 1042.3 125.7 L 1023.5 124 L 1031.43 106.87 Z"/>
+</g>
+<text x="1072" y="90" font-size="12" font-weight="bold" fill="#F7EAD0" text-anchor="middle">逐框可编辑</text>
+<text x="1072" y="106" font-size="12" font-weight="bold" fill="#F7EAD0" text-anchor="middle">真演示</text>
+<rect x="0" y="152" width="1280" height="4" fill="#175550"/>
+</g>
+<g id="sec-01-problem" data-pptx-bounds="44 166 424 168">
+<text x="44" y="190" font-family="Arial Black, Microsoft YaHei" font-size="20" fill="#D65A31">01</text>
+<text x="84" y="190" font-size="18" font-weight="bold" fill="#20302D">它解决什么</text>
+<rect x="44" y="199" width="424" height="2.5" fill="#175550"/>
+<text x="44" y="226" font-size="14" fill="#20302D">大多数人做 PPT，时间没花在“讲什么”，<tspan x="44" dy="21">而花在“排版、对齐、配色、找图标”。</tspan><tspan x="44" dy="21">DeckSmithPPT <tspan font-weight="bold" fill="#B23A1B">把这段机械劳动交给引擎</tspan>：你只管给料，</tspan><tspan x="44" dy="21">它负责把内容长成能上台演示的样子。</tspan></text>
+</g>
+<g id="overview-compare-table" data-pptx-replace-with="table" data-pptx-bounds="44 340 424 150" data-pptx-fallback-sha256="1e85406e9b4265d487005e7746a9dc9d36a282306ab56c49ae0e75f164019178">
+<metadata type="application/json">{"schema":"ppt-master.semantic-table.v2","name":"overview-compare-table","x":44,"y":340,"width":424,"height":150,"header_rows":1,"column_widths":[76,168,180],"row_heights":[26,31,31,31,31],"defaults":{"cell":{"valign":"middle","padding":8,"borders":{"left":{"style":"none"},"right":{"style":"none"},"top":{"style":"none"},"bottom":{"style":"solid","color":"#175550","width":1}}}},"columns":[{"text":"环节","bold":true},{"text":"传统做法","bold":true},{"text":"用 DeckSmithPPT","bold":true}],"rows":[[{"text":"起稿","align":"ctr","bold":true,"fill":"#EAD9BC"},{"text":"对着空白页发呆","fill":"#EAD9BC"},{"text":"丢一份文档 / 一个主题","fill":"#EAD9BC"}],[{"text":"排版","align":"ctr","bold":true},{"text":"手动对齐、调字号"},{"text":"引擎按风格自动成版"}],[{"text":"出片","align":"ctr","bold":true,"fill":"#EAD9BC"},{"text":"只能导出图片页","fill":"#EAD9BC"},{"text":"导出可逐框编辑的 .pptx","fill":"#EAD9BC"}],[{"text":"改稿","align":"ctr","bold":true},{"text":"推翻重来"},{"text":"逐页改、对话改稿"}]],"style":{"font_family":"Microsoft YaHei","font_size":12.5,"header_font_size":12.5,"band_row":false,"header_fill":"#175550","header_text":"#F7EAD0","body_text":"#20302D"}}</metadata>
+<rect x="44" y="340" width="424" height="26" fill="#175550"/>
+<rect x="44" y="366" width="424" height="31" fill="#EAD9BC"/>
+<rect x="44" y="428" width="424" height="31" fill="#EAD9BC"/>
+<rect x="44" y="366" width="424" height="1" fill="#175550"/>
+<rect x="44" y="397" width="424" height="1" fill="#175550"/>
+<rect x="44" y="428" width="424" height="1" fill="#175550"/>
+<rect x="44" y="459" width="424" height="1" fill="#175550"/>
+<rect x="44" y="489" width="424" height="1" fill="#175550"/>
+<text x="82" y="356.1" font-size="12.5" font-weight="bold" fill="#F7EAD0" text-anchor="middle">环节</text>
+<text x="204" y="356.1" font-size="12.5" font-weight="bold" fill="#F7EAD0" text-anchor="middle">传统做法</text>
+<text x="378" y="356.1" font-size="12.5" font-weight="bold" fill="#F7EAD0" text-anchor="middle">用 DeckSmithPPT</text>
+<text x="82" y="384.6" font-size="12.5" font-weight="bold" fill="#20302D" text-anchor="middle">起稿</text>
+<text x="128" y="384.6" font-size="12.5" fill="#20302D">对着空白页发呆</text>
+<text x="296" y="384.6" font-size="12.5" fill="#20302D">丢一份文档 / 一个主题</text>
+<text x="82" y="415.6" font-size="12.5" font-weight="bold" fill="#20302D" text-anchor="middle">排版</text>
+<text x="128" y="415.6" font-size="12.5" fill="#20302D">手动对齐、调字号</text>
+<text x="296" y="415.6" font-size="12.5" fill="#20302D">引擎按风格自动成版</text>
+<text x="82" y="446.6" font-size="12.5" font-weight="bold" fill="#20302D" text-anchor="middle">出片</text>
+<text x="128" y="446.6" font-size="12.5" fill="#20302D">只能导出图片页</text>
+<text x="296" y="446.6" font-size="12.5" fill="#20302D">导出可逐框编辑的 .pptx</text>
+<text x="82" y="477.6" font-size="12.5" font-weight="bold" fill="#20302D" text-anchor="middle">改稿</text>
+<text x="128" y="477.6" font-size="12.5" fill="#20302D">推翻重来</text>
+<text x="296" y="477.6" font-size="12.5" fill="#20302D">逐页改、对话改稿</text>
+</g>
+<g id="sec-04-trust" data-pptx-bounds="44 496 424 160">
+<text x="44" y="524" font-family="Arial Black, Microsoft YaHei" font-size="20" fill="#D65A31">04</text>
+<text x="84" y="524" font-size="18" font-weight="bold" fill="#20302D">为什么可信</text>
+<rect x="44" y="534" width="424" height="2.5" fill="#175550"/>
+<rect x="45" y="551" width="7" height="7" fill="#D65A31"/>
+<text x="62" y="560" font-size="14" fill="#20302D"><tspan x="62" dy="0"><tspan font-weight="bold" fill="#175550">产出即所见：</tspan>网页预览与导出的 .pptx 是同一份版面，</tspan><tspan x="62" dy="21">不存在“预览好看、导出走样”。</tspan></text>
+<rect x="45" y="599" width="7" height="7" fill="#D65A31"/>
+<text x="62" y="608" font-size="14" fill="#20302D"><tspan font-weight="bold" fill="#175550">过程透明：</tspan>每一步有日志，哪页怎么来的，查得到。</text>
+<rect x="45" y="620" width="7" height="7" fill="#D65A31"/>
+<text x="62" y="629" font-size="14" fill="#20302D"><tspan font-weight="bold" fill="#175550">数据可控：</tspan>本地部署，资料与产物都留在你自己的机器上。</text>
+</g>
+<g id="sec-02-capabilities" data-pptx-bounds="490 166 440 490">
+<text x="490" y="190" font-family="Arial Black, Microsoft YaHei" font-size="20" fill="#D65A31">02</text>
+<text x="530" y="190" font-size="18" font-weight="bold" fill="#20302D">核心能力</text>
+<rect x="490" y="199" width="440" height="2.5" fill="#175550"/>
+<g id="cap-21" fill="#20302D">
+<text x="490" y="224" font-size="14.5" font-weight="bold"><tspan fill="#D65A31">2.1</tspan> 真 PPTX，逐框可编辑</text>
+<text x="490" y="247" font-size="14">产出不是“截图拼成的伪 PPT”，而是文本框、形状、<tspan x="490" dy="21">图表都在的<tspan font-weight="bold">原生 .pptx</tspan>，打开 PowerPoint 就能改字、</tspan><tspan x="490" dy="21">挪框、换色。这是同类工具最难做到的一点。</tspan></text>
+</g>
+<g id="cap-22" fill="#20302D">
+<text x="490" y="320" font-size="14.5" font-weight="bold"><tspan fill="#D65A31">2.2</tspan> 18 套视觉风格 × 8 种画幅 × 5 种叙事</text>
+<text x="490" y="342" font-size="14">同一份大纲，可一键切换成不同长相：</text>
+<text x="490" y="364" font-size="14"><tspan font-weight="bold" fill="#175550">企业 / 产品：</tspan>瑞士极简、柔和圆角、玻璃拟态、深色科技、蓝图</text>
+<text x="490" y="385" font-size="14"><tspan font-weight="bold" fill="#175550">编辑 / 出版：</tspan>编辑出版、摄影编辑、数据新闻、粗野主义</text>
+<text x="490" y="406" font-size="14"><tspan x="490" dy="0"><tspan font-weight="bold" fill="#175550">表现 / 印刷：</tspan>孟菲斯、小刊、复古海报、剪纸、手绘笔记、</tspan><tspan x="490" dy="21">墨迹笔记、黑板、水墨、像素风</tspan></text>
+</g>
+<g id="cap-23" fill="#20302D">
+<text x="490" y="458" font-size="14.5" font-weight="bold"><tspan fill="#D65A31">2.3</tspan> 两种产物形态</text>
+<text x="490" y="480" font-size="14"><tspan fill="#D65A31">① </tspan><tspan font-weight="bold">原生 .pptx</tspan> —— 交给 PowerPoint / Keynote 继续编辑、放映。</text>
+<text x="490" y="502" font-size="14"><tspan x="490" dy="0"><tspan fill="#D65A31">② </tspan><tspan font-weight="bold">单文件网页 PPT</tspan> —— 一个 HTML，双击即离线放映，</tspan><tspan x="490" dy="21">自带翻页与演讲者模式。</tspan></text>
+</g>
+<g id="cap-24">
+<text x="490" y="554" font-size="14.5" font-weight="bold" fill="#20302D"><tspan fill="#D65A31">2.4</tspan> 改得动、退得回</text>
+<rect x="490" y="567" width="7" height="7" fill="#D65A31"/>
+<text x="506" y="576" font-size="14" fill="#20302D">逐页重排，不影响其它页；</text>
+<rect x="490" y="588" width="7" height="7" fill="#D65A31"/>
+<text x="506" y="597" font-size="14" fill="#20302D">用一句话对话改稿（“这页数据换成季度对比”）；</text>
+<rect x="490" y="609" width="7" height="7" fill="#D65A31"/>
+<text x="506" y="618" font-size="14" fill="#20302D">每次生成留版本血缘，可回退到任意一版。</text>
+</g>
+</g>
+<g id="sec-03-workflow" data-pptx-bounds="952 166 284 488">
+<text x="952" y="190" font-family="Arial Black, Microsoft YaHei" font-size="20" fill="#D65A31">03</text>
+<text x="992" y="190" font-size="18" font-weight="bold" fill="#20302D">它怎么工作</text>
+<rect x="952" y="199" width="284" height="2.5" fill="#175550"/>
+<g id="flow-arch" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="round2SameRect" data-pptx-frame="952 212 284 440" data-pptx-av-adj1="val 50000" data-pptx-av-adj2="val 0" fill="#E9A93F" stroke="none">
+<path d="M 1094 212 L 1094 212 A 142 142 0 0 1 1236 354 L 1236 652 L 952 652 L 952 354 A 142 142 0 0 1 1094 212 Z"/>
+</g>
+<g id="flow-chips">
+<rect x="1012" y="248" width="164" height="32" rx="16" fill="#175550"/>
+<rect x="1012" y="366" width="164" height="32" rx="16" fill="#175550"/>
+<rect x="1012" y="466" width="164" height="32" rx="16" fill="#175550"/>
+<rect x="1012" y="590" width="164" height="32" rx="16" fill="#B23A1B"/>
+<text x="1094" y="267.5" font-size="14" font-weight="bold" fill="#F7EAD0" text-anchor="middle">资料 / 主题</text>
+<text x="1094" y="385.5" font-size="14" font-weight="bold" fill="#F7EAD0" text-anchor="middle">草稿大纲</text>
+<text x="1094" y="485.5" font-size="14" font-weight="bold" fill="#F7EAD0" text-anchor="middle">排版成页</text>
+<text x="1094" y="609.5" font-size="14" font-weight="bold" fill="#F7EAD0" text-anchor="middle">可编辑演示</text>
+</g>
+<g id="flow-arrow-1" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="downArrow" data-pptx-frame="1086 288 16 20" data-pptx-av-adj1="val 50000" data-pptx-av-adj2="val 50000" fill="#B23A1B" stroke="none">
+<path d="M 1086 300 L 1090 300 L 1090 288 L 1098 288 L 1098 300 L 1102 300 L 1094 308 Z"/>
+</g>
+<g id="flow-arrow-2" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="downArrow" data-pptx-frame="1086 406 16 20" data-pptx-av-adj1="val 50000" data-pptx-av-adj2="val 50000" fill="#B23A1B" stroke="none">
+<path d="M 1086 418 L 1090 418 L 1090 406 L 1098 406 L 1098 418 L 1102 418 L 1094 426 Z"/>
+</g>
+<g id="flow-arrow-3" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="downArrow" data-pptx-frame="1086 506 16 20" data-pptx-av-adj1="val 50000" data-pptx-av-adj2="val 50000" fill="#B23A1B" stroke="none">
+<path d="M 1086 518 L 1090 518 L 1090 506 L 1098 506 L 1098 518 L 1102 518 L 1094 526 Z"/>
+</g>
+<g id="flow-steps">
+<circle cx="994" cy="337.5" r="11" fill="#B23A1B"/>
+<text x="994" y="340.5" font-size="12" font-weight="bold" fill="#F7EAD0" text-anchor="middle">1</text>
+<text x="1014" y="330" font-size="14" fill="#20302D">解析为结构化大纲<tspan x="1014" dy="22">（Markdown 草稿）</tspan></text>
+<circle cx="994" cy="444.5" r="11" fill="#B23A1B"/>
+<text x="994" y="447.5" font-size="12" font-weight="bold" fill="#F7EAD0" text-anchor="middle">2</text>
+<text x="1014" y="448" font-size="14" fill="#20302D">选定风格 / 画幅 / 叙事模式</text>
+<circle cx="994" cy="557.5" r="11" fill="#B23A1B"/>
+<text x="994" y="560.5" font-size="12" font-weight="bold" fill="#F7EAD0" text-anchor="middle">3</text>
+<text x="1014" y="550" font-size="14" fill="#20302D">逐页生成矢量版面，<tspan x="1014" dy="22">导出 .pptx / 网页 PPT</tspan></text>
+</g>
+</g>
+<g id="page-footer" data-pptx-bounds="0 664 1280 56">
+<rect x="0" y="664" width="1280" height="4" fill="#E9A93F"/>
+<rect x="0" y="668" width="1280" height="52" fill="#175550"/>
+<text x="48" y="697.1" font-size="12.5" fill="#F7EAD0">本页为 DeckSmithPPT 官方首页的演示样本，由产品自述生成。</text>
+<text x="1232" y="697.1" font-size="11" fill="#F7EAD0" text-anchor="end">01 / 01</text>
+</g>
+</svg>

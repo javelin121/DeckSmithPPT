@@ -1,0 +1,245 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" lang="zh-CN" data-pptx-page-role="content" font-family="Times New Roman, SimSun">
+<rect id="page-bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#F3EFE4"/>
+<g id="topbar" data-pptx-bounds="24 24 1232 24">
+<rect x="24" y="24" width="1232" height="24" fill="#17150F"/>
+<text x="36" y="41" font-family="Consolas, SimHei" font-size="12" font-weight="bold" letter-spacing="0.8" fill="#F3EFE4">DECKSMITHPPT · 产品能力总览 · 官方单页样本</text>
+<text x="1244" y="41" font-family="Consolas, SimHei" font-size="12" font-weight="bold" letter-spacing="0.8" fill="#F3EFE4" text-anchor="end">VOL.01 — 2026</text>
+</g>
+<g id="masthead" data-pptx-bounds="24 60 1000 76">
+<text x="24" y="114" font-family="Arial Black" font-size="58" font-weight="bold" fill="#17150F"><tspan x="24" dy="0">DeckSmithPPT<tspan font-family="SimHei" font-size="40" font-weight="bold" fill="#4B4638"> · </tspan><tspan font-family="SimHei" font-size="40" font-weight="bold" fill="#17150F">产品能力总览</tspan></tspan></text>
+</g>
+<g id="stamp-editable" data-pptx-bounds="1060 58 160 70">
+<g transform="rotate(-7 1140 94)"><rect x="1074" y="74" width="132" height="40" fill="none" stroke="#C8321E" stroke-width="3"/><text x="1140" y="100" font-family="SimHei" font-size="18" font-weight="bold" letter-spacing="1" fill="#C8321E" text-anchor="middle">逐框可编辑</text></g>
+</g>
+<g id="rule-masthead" data-pptx-bounds="24 138 1232 10">
+<line x1="24" y1="141" x2="1256" y2="141" stroke="#17150F" stroke-width="4"/>
+<line x1="24" y1="147" x2="1256" y2="147" stroke="#17150F" stroke-width="1"/>
+</g>
+<g id="strap" data-pptx-bounds="24 152 1232 46">
+<rect x="24" y="156" width="88" height="36" fill="#C8321E"/>
+<text x="68" y="180" font-family="SimHei" font-size="17" font-weight="bold" fill="#F3EFE4" text-anchor="middle">一句话</text>
+<text x="124" y="181" font-family="Times New Roman, SimSun" font-size="20" fill="#17150F"><tspan x="124" dy="0">喂给它一份资料或一个主题，它产出<tspan font-family="Times New Roman, SimSun" font-size="20" font-weight="bold" fill="#C8321E">能在 PowerPoint 里逐框编辑</tspan>的真演示。</tspan></text>
+</g>
+<g id="rule-strap" data-pptx-bounds="24 200 1232 4">
+<line x1="24" y1="201" x2="1256" y2="201" stroke="#17150F" stroke-width="2"/>
+</g>
+<g id="colA-problem" data-pptx-bounds="24 214 348 172">
+<text x="24" y="228" font-family="Consolas, SimHei" font-size="10.5" font-weight="bold" letter-spacing="1.2" fill="#C8321E">SEC.01 / PROBLEM</text>
+<text x="24" y="252" font-family="SimHei" font-size="22" font-weight="bold" fill="#17150F">一、它解决什么</text>
+<line x1="24" y1="262" x2="372" y2="262" stroke="#17150F" stroke-width="2"/>
+<text x="24" y="284" font-family="Times New Roman, SimSun" font-size="15" fill="#17150F">大多数人做 PPT，时间没花在“讲什么”，<tspan x="24" dy="21">而花在“排版、对齐、配色、找图标”。</tspan><tspan x="24" dy="21">DeckSmithPPT 把这段机械劳动交给引擎：</tspan><tspan x="24" dy="21">你只管给料，它负责把内容长成能上台演示</tspan><tspan x="24" dy="21">的样子。</tspan></text>
+</g>
+<g id="overview-comparison-table" data-pptx-replace-with="table" data-pptx-bounds="24 388 348 148" data-pptx-fallback-sha256="1b8d1104df450af7abe30f86d79524c9968af948c0e3b28e1b670e9e3f7fec1c">
+<metadata type="application/json">
+{
+  "schema": "ppt-master.semantic-table.v2",
+  "x": 24,
+  "y": 388,
+  "width": 348,
+  "height": 148,
+  "name": "overview-comparison-table",
+  "header_rows": 1,
+  "column_widths": [
+    50,
+    130,
+    168
+  ],
+  "row_heights": [
+    28,
+    30,
+    30,
+    30,
+    30
+  ],
+  "columns": [
+    {
+      "text": "环节",
+      "align": "l",
+      "bold": true
+    },
+    {
+      "text": "传统做法",
+      "align": "l",
+      "bold": true
+    },
+    {
+      "text": "用 DeckSmithPPT",
+      "align": "l",
+      "bold": true
+    }
+  ],
+  "rows": [
+    [
+      {
+        "text": "起稿",
+        "bold": true,
+        "align": "l"
+      },
+      "对着空白页发呆",
+      "丢一份文档 / 一个主题"
+    ],
+    [
+      {
+        "text": "排版",
+        "bold": true,
+        "align": "l"
+      },
+      "手动对齐、调字号",
+      "引擎按风格自动成版"
+    ],
+    [
+      {
+        "text": "出片",
+        "bold": true,
+        "align": "l"
+      },
+      "只能导出图片页",
+      "导出可逐框编辑的 .pptx"
+    ],
+    [
+      {
+        "text": "改稿",
+        "bold": true,
+        "align": "l"
+      },
+      "推翻重来",
+      "逐页改、对话改稿"
+    ]
+  ],
+  "style": {
+    "font_family": "SimSun",
+    "font_size": 12.5,
+    "header_font_size": 12.5,
+    "band_row": false,
+    "header_fill": "#17150F",
+    "header_text": "#F3EFE4",
+    "body_text": "#17150F",
+    "border_color": "#17150F",
+    "border_width": 1
+  }
+}
+</metadata>
+<rect x="25" y="389" width="346" height="27" fill="#17150F"/>
+<text x="29" y="407" font-family="SimHei" font-size="12.5" font-weight="bold" fill="#F3EFE4">环节</text>
+<text x="79" y="407" font-family="SimHei" font-size="12.5" font-weight="bold" fill="#F3EFE4">传统做法</text>
+<text x="209" y="407" font-family="SimHei" font-size="12.5" font-weight="bold" fill="#F3EFE4">用 DeckSmithPPT</text>
+<text x="29" y="435.5" font-family="Times New Roman, SimSun" font-size="12.5" font-weight="bold" fill="#17150F">起稿</text>
+<text x="79" y="435.5" font-family="Times New Roman, SimSun" font-size="12.5" fill="#17150F">对着空白页发呆</text>
+<text x="209" y="435.5" font-family="Times New Roman, SimSun" font-size="12.5" fill="#17150F">丢一份文档 / 一个主题</text>
+<text x="29" y="465.5" font-family="Times New Roman, SimSun" font-size="12.5" font-weight="bold" fill="#17150F">排版</text>
+<text x="79" y="465.5" font-family="Times New Roman, SimSun" font-size="12.5" fill="#17150F">手动对齐、调字号</text>
+<text x="209" y="465.5" font-family="Times New Roman, SimSun" font-size="12.5" fill="#17150F">引擎按风格自动成版</text>
+<text x="29" y="495.5" font-family="Times New Roman, SimSun" font-size="12.5" font-weight="bold" fill="#17150F">出片</text>
+<text x="79" y="495.5" font-family="Times New Roman, SimSun" font-size="12.5" fill="#17150F">只能导出图片页</text>
+<text x="209" y="495.5" font-family="Times New Roman, SimSun" font-size="12.5" fill="#17150F">导出可逐框编辑的 .pptx</text>
+<text x="29" y="525.5" font-family="Times New Roman, SimSun" font-size="12.5" font-weight="bold" fill="#17150F">改稿</text>
+<text x="79" y="525.5" font-family="Times New Roman, SimSun" font-size="12.5" fill="#17150F">推翻重来</text>
+<text x="209" y="525.5" font-family="Times New Roman, SimSun" font-size="12.5" fill="#17150F">逐页改、对话改稿</text>
+<line x1="25" y1="446" x2="371" y2="446" stroke="#17150F" stroke-width="1"/>
+<line x1="25" y1="476" x2="371" y2="476" stroke="#17150F" stroke-width="1"/>
+<line x1="25" y1="506" x2="371" y2="506" stroke="#17150F" stroke-width="1"/>
+<line x1="74" y1="416" x2="74" y2="535" stroke="#17150F" stroke-width="1"/>
+<line x1="204" y1="416" x2="204" y2="535" stroke="#17150F" stroke-width="1"/>
+<rect x="25" y="389" width="346" height="146" fill="none" stroke="#17150F" stroke-width="2"/>
+</g>
+<g id="colB-capabilities" data-pptx-bounds="388 214 304 378">
+<text x="388" y="228" font-family="Consolas, SimHei" font-size="10.5" font-weight="bold" letter-spacing="1.2" fill="#C8321E">SEC.02 / CAPABILITIES</text>
+<text x="388" y="252" font-family="SimHei" font-size="22" font-weight="bold" fill="#17150F">二、核心能力</text>
+<line x1="388" y1="262" x2="692" y2="262" stroke="#17150F" stroke-width="2"/>
+<text x="388" y="284" font-family="SimHei" font-size="15" font-weight="bold" fill="#17150F"><tspan x="388" dy="0"><tspan font-family="Consolas, SimHei" font-size="13" font-weight="bold" fill="#C8321E">2.1 </tspan>真 PPTX，逐框可编辑</tspan></text>
+<text x="388" y="305" font-family="Times New Roman, SimSun" font-size="15" fill="#17150F"><tspan x="388" dy="0">产出不是“截图拼成的伪 PPT”，而是文</tspan><tspan x="388" dy="20">本框、形状、图表都在的<tspan font-family="Times New Roman, SimSun" font-size="15" font-weight="bold" fill="#17150F">原生 .pptx</tspan>，打</tspan><tspan x="388" dy="20">开 PowerPoint 就能改字、挪框、换色。</tspan><tspan x="388" dy="20">这是同类工具最难做到的一点。</tspan></text>
+<text x="388" y="391" font-family="SimHei" font-size="15" font-weight="bold" fill="#17150F"><tspan x="388" dy="0"><tspan font-family="Consolas, SimHei" font-size="13" font-weight="bold" fill="#C8321E">2.2 </tspan>视觉风格 × 画幅 × 叙事</tspan></text>
+<g id="stat-strip">
+<rect x="388" y="401" width="128" height="50" fill="#17150F"/>
+<rect x="528" y="401" width="76" height="50" fill="#17150F"/>
+<rect x="616" y="401" width="76" height="50" fill="#17150F"/>
+<text x="398" y="435" font-family="Arial Black" font-size="26" font-weight="bold" fill="#F3EFE4">18</text>
+<text x="432.74" y="435" font-family="SimHei" font-size="11" font-weight="bold" fill="#F3EFE4">套视觉风格</text>
+<text x="536" y="435" font-family="Arial Black" font-size="26" font-weight="bold" fill="#F3EFE4">8</text>
+<text x="553.87" y="435" font-family="SimHei" font-size="11" font-weight="bold" fill="#F3EFE4">种画幅</text>
+<text x="624" y="435" font-family="Arial Black" font-size="26" font-weight="bold" fill="#F3EFE4">5</text>
+<text x="641.87" y="435" font-family="SimHei" font-size="11" font-weight="bold" fill="#F3EFE4">种叙事</text>
+<text x="522" y="432" font-family="Arial Black" font-size="15" font-weight="bold" fill="#17150F" text-anchor="middle">×</text>
+<text x="610" y="432" font-family="Arial Black" font-size="15" font-weight="bold" fill="#17150F" text-anchor="middle">×</text>
+</g>
+<text x="388" y="471" font-family="Times New Roman, SimSun" font-size="15" fill="#17150F">同一份大纲，可一键切换成不同长相：</text>
+<text x="388" y="488" font-family="Times New Roman, SimSun" font-size="12.5" fill="#17150F"><tspan x="388" dy="0"><tspan font-family="SimHei" font-size="12.5" font-weight="bold" fill="#17150F">企业 / 产品</tspan>：瑞士极简、柔和圆角、玻璃拟态、</tspan><tspan x="388" dy="17.5">深色科技、蓝图</tspan></text>
+<text x="388" y="525.5" font-family="Times New Roman, SimSun" font-size="12.5" fill="#17150F"><tspan x="388" dy="0"><tspan font-family="SimHei" font-size="12.5" font-weight="bold" fill="#17150F">编辑 / 出版</tspan>：编辑出版、摄影编辑、数据新闻、</tspan><tspan x="388" dy="17.5">粗野主义</tspan></text>
+<text x="388" y="563" font-family="Times New Roman, SimSun" font-size="12.5" fill="#17150F"><tspan x="388" dy="0"><tspan font-family="SimHei" font-size="12.5" font-weight="bold" fill="#17150F">表现 / 印刷</tspan>：孟菲斯、小刊、复古海报、剪纸、</tspan><tspan x="388" dy="17.5">手绘笔记、墨迹笔记、黑板、水墨、像素风</tspan></text>
+</g>
+<g id="colC-products-revision" data-pptx-bounds="708 214 272 378">
+<text x="708" y="228" font-family="Consolas, SimHei" font-size="10.5" font-weight="bold" letter-spacing="1.2" fill="#C8321E">SEC.02 / CAPABILITIES II</text>
+<text x="708" y="252" font-family="SimHei" font-size="22" font-weight="bold" fill="#17150F">二、核心能力（续）</text>
+<line x1="708" y1="262" x2="980" y2="262" stroke="#17150F" stroke-width="2"/>
+<text x="708" y="286" font-family="SimHei" font-size="15" font-weight="bold" fill="#17150F"><tspan x="708" dy="0"><tspan font-family="Consolas, SimHei" font-size="13" font-weight="bold" fill="#C8321E">2.3 </tspan>两种产物形态</tspan></text>
+<text x="708" y="310" font-family="Times New Roman, SimSun" font-size="15" fill="#17150F"><tspan x="708" dy="0"><tspan font-family="Consolas, SimHei" font-size="13" font-weight="bold" fill="#C8321E">1. </tspan><tspan font-family="SimHei" font-size="15" font-weight="bold" fill="#17150F">原生 .pptx</tspan> —— 交给 PowerPoint</tspan><tspan x="708" dy="22">/ Keynote 继续编辑、放映。</tspan></text>
+<text x="708" y="360" font-family="Times New Roman, SimSun" font-size="15" fill="#17150F"><tspan x="708" dy="0"><tspan font-family="Consolas, SimHei" font-size="13" font-weight="bold" fill="#C8321E">2. </tspan><tspan font-family="SimHei" font-size="15" font-weight="bold" fill="#17150F">单文件网页 PPT</tspan> —— 一个</tspan><tspan x="708" dy="22">HTML，双击即离线放映，自带翻</tspan><tspan x="708" dy="22">页与演讲者模式。</tspan></text>
+<text x="708" y="442" font-family="SimHei" font-size="15" font-weight="bold" fill="#17150F"><tspan x="708" dy="0"><tspan font-family="Consolas, SimHei" font-size="13" font-weight="bold" fill="#C8321E">2.4 </tspan>改得动、退得回</tspan></text>
+<rect x="708" y="458.5" width="5" height="5" fill="#C8321E"/>
+<text x="720" y="468" font-family="Times New Roman, SimSun" font-size="15" fill="#17150F">逐页重排，不影响其它页；</text>
+<rect x="708" y="483.5" width="5" height="5" fill="#C8321E"/>
+<text x="720" y="493" font-family="Times New Roman, SimSun" font-size="15" fill="#17150F">用一句话对话改稿（“这页数据换<tspan x="720" dy="22">成季度对比”）；</tspan></text>
+<rect x="708" y="530.5" width="5" height="5" fill="#C8321E"/>
+<text x="720" y="540" font-family="Times New Roman, SimSun" font-size="15" fill="#17150F">每次生成留版本血缘，可回退到任<tspan x="720" dy="22">意一版。</tspan></text>
+</g>
+<g id="colD-workflow" data-pptx-bounds="996 214 260 378">
+<text x="996" y="228" font-family="Consolas, SimHei" font-size="10.5" font-weight="bold" letter-spacing="1.2" fill="#C8321E">SEC.03 / HOW IT WORKS</text>
+<text x="996" y="252" font-family="SimHei" font-size="22" font-weight="bold" fill="#17150F">三、它怎么工作</text>
+<line x1="996" y1="262" x2="1256" y2="262" stroke="#17150F" stroke-width="2"/>
+<rect x="997" y="277" width="258" height="30" fill="#F3EFE4" stroke="#17150F" stroke-width="2"/>
+<text x="1008" y="298" font-family="SimHei" font-size="15" font-weight="bold" fill="#17150F">资料 / 主题</text>
+<text x="1244" y="297" font-family="Consolas, SimHei" font-size="10.5" font-weight="bold" letter-spacing="1" fill="#4B4638" text-anchor="end">01</text>
+<g id="flow-arrow-1" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="downArrow" data-pptx-frame="1002 315 22 18" fill="#17150F" stroke="none">
+<path d="M 1002 324 L 1007.5 324 L 1007.5 315 L 1018.5 315 L 1018.5 324 L 1024 324 L 1013 333 Z"/>
+</g>
+<text x="1032" y="345" font-family="Times New Roman, SimSun" font-size="13" fill="#17150F"><tspan x="1032" dy="0"><tspan font-family="SimHei" font-size="13" font-weight="bold" fill="#C8321E">① </tspan>解析为结构化大纲（Markdown</tspan><tspan x="1032" dy="16">草稿）</tspan></text>
+<rect x="997" y="374" width="258" height="30" fill="#F3EFE4" stroke="#17150F" stroke-width="2"/>
+<text x="1008" y="395" font-family="SimHei" font-size="15" font-weight="bold" fill="#17150F">草稿大纲</text>
+<text x="1244" y="394" font-family="Consolas, SimHei" font-size="10.5" font-weight="bold" letter-spacing="1" fill="#4B4638" text-anchor="end">02</text>
+<g id="flow-arrow-2" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="downArrow" data-pptx-frame="1002 413 22 16" fill="#17150F" stroke="none">
+<path d="M 1002 421 L 1007.5 421 L 1007.5 413 L 1018.5 413 L 1018.5 421 L 1024 421 L 1013 429 Z"/>
+</g>
+<text x="1032" y="441" font-family="Times New Roman, SimSun" font-size="13" fill="#17150F"><tspan x="1032" dy="0"><tspan font-family="SimHei" font-size="13" font-weight="bold" fill="#C8321E">② </tspan>选定风格 / 画幅 / 叙事模式</tspan></text>
+<rect x="997" y="454" width="258" height="30" fill="#F3EFE4" stroke="#17150F" stroke-width="2"/>
+<text x="1008" y="475" font-family="SimHei" font-size="15" font-weight="bold" fill="#17150F">排版成页</text>
+<text x="1244" y="474" font-family="Consolas, SimHei" font-size="10.5" font-weight="bold" letter-spacing="1" fill="#4B4638" text-anchor="end">03</text>
+<g id="flow-arrow-3" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="downArrow" data-pptx-frame="1002 493 22 18" fill="#17150F" stroke="none">
+<path d="M 1002 502 L 1007.5 502 L 1007.5 493 L 1018.5 493 L 1018.5 502 L 1024 502 L 1013 511 Z"/>
+</g>
+<text x="1032" y="523" font-family="Times New Roman, SimSun" font-size="13" fill="#17150F"><tspan x="1032" dy="0"><tspan font-family="SimHei" font-size="13" font-weight="bold" fill="#C8321E">③ </tspan>逐页生成矢量版面，导出 .pptx /</tspan><tspan x="1032" dy="16">网页 PPT</tspan></text>
+<rect x="997" y="552" width="258" height="30" fill="#17150F"/>
+<text x="1008" y="573" font-family="SimHei" font-size="15" font-weight="bold" fill="#F3EFE4">可编辑演示</text>
+<text x="1244" y="572" font-family="Consolas, SimHei" font-size="10.5" font-weight="bold" letter-spacing="1" fill="#F3EFE4" text-anchor="end">04</text>
+</g>
+<g id="divider-1" data-pptx-bounds="379 214 2 378">
+<line x1="380" y1="214" x2="380" y2="592" stroke="#17150F" stroke-width="2"/>
+</g>
+<g id="divider-2" data-pptx-bounds="699 214 2 378">
+<line x1="700" y1="214" x2="700" y2="592" stroke="#17150F" stroke-width="2"/>
+</g>
+<g id="divider-3" data-pptx-bounds="987 214 2 378">
+<line x1="988" y1="214" x2="988" y2="592" stroke="#17150F" stroke-width="2"/>
+</g>
+<g id="rule-trust" data-pptx-bounds="24 595 1232 6">
+<line x1="24" y1="598" x2="1256" y2="598" stroke="#17150F" stroke-width="3"/>
+</g>
+<g id="trust-band" data-pptx-bounds="24 605 1232 73">
+<text x="24" y="619" font-family="Consolas, SimHei" font-size="10.5" font-weight="bold" letter-spacing="1.2" fill="#C8321E">SEC.04 / TRUST</text>
+<text x="24" y="645" font-family="SimHei" font-size="22" font-weight="bold" fill="#17150F">四、为什么可信</text>
+<text x="212" y="623" font-family="SimHei" font-size="15" font-weight="bold" fill="#17150F">产出即所见</text>
+<text x="212" y="644" font-family="Times New Roman, SimSun" font-size="14" fill="#17150F">网页预览与导出的 .pptx 是同一份版面，不存在<tspan x="212" dy="18">“预览好看、导出走样”。</tspan></text>
+<text x="562" y="623" font-family="SimHei" font-size="15" font-weight="bold" fill="#17150F">过程透明</text>
+<text x="562" y="644" font-family="Times New Roman, SimSun" font-size="14" fill="#17150F">每一步有日志，哪页怎么来的，查得到。</text>
+<text x="908" y="623" font-family="SimHei" font-size="15" font-weight="bold" fill="#17150F">数据可控</text>
+<text x="908" y="644" font-family="Times New Roman, SimSun" font-size="14" fill="#17150F">本地部署，资料与产物都留在你自己的机器上。</text>
+<line x1="552" y1="612" x2="552" y2="672" stroke="#17150F" stroke-width="2"/>
+<line x1="898" y1="612" x2="898" y2="672" stroke="#17150F" stroke-width="2"/>
+</g>
+<g id="rule-footer" data-pptx-bounds="24 684 1232 4">
+<line x1="24" y1="686" x2="1256" y2="686" stroke="#17150F" stroke-width="2"/>
+</g>
+<g id="footer" data-pptx-bounds="24 692 1232 20">
+<text x="24" y="704" font-family="Times New Roman, SimSun" font-size="12" font-style="italic" fill="#4B4638">本页为 DeckSmithPPT 官方首页的演示样本，由产品自述生成。</text>
+<text x="1256" y="704" font-family="Consolas, SimHei" font-size="10.5" font-weight="bold" letter-spacing="1" fill="#4B4638" text-anchor="end">P.01 / 01</text>
+</g>
+</svg>

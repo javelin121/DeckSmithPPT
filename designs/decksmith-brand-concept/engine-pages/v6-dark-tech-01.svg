@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" lang="zh-CN" data-pptx-page-role="cover" font-family="Microsoft YaHei">
+  <defs>
+    <radialGradient id="p01-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#22D3EE" stop-opacity="0.16"/>
+      <stop offset="0.45" stop-color="#22D3EE" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#22D3EE" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="p01-rule" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22D3EE" stop-opacity="0.9"/>
+      <stop offset="0.25" stop-color="#22D3EE" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#1E3352" stop-opacity="0.8"/>
+    </linearGradient>
+    <filter id="p01-title-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="8" result="b"/>
+      <feFlood flood-color="#22D3EE" flood-opacity="0.36" result="c"/>
+      <feComposite in="c" in2="b" operator="in" result="g"/>
+      <feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect id="p01-bg" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#070D1A"/>
+  <g id="p01-deco" data-pptx-role="decoration" data-pptx-bounds="0 0 1280 720">
+    <path d="M80 0V720 M160 0V720 M240 0V720 M320 0V720 M400 0V720 M480 0V720 M560 0V720 M640 0V720 M720 0V720 M800 0V720 M880 0V720 M960 0V720 M1040 0V720 M1120 0V720 M1200 0V720 M0 80H1280 M0 160H1280 M0 240H1280 M0 320H1280 M0 400H1280 M0 480H1280 M0 560H1280 M0 640H1280" fill="none" stroke="#1A2E4C" stroke-opacity="0.5" stroke-width="1"/>
+    <circle cx="1040" cy="168" r="360" fill="url(#p01-glow)"/>
+  </g>
+  <g id="p01-hero" data-pptx-bounds="64 30 1152 336">
+    <text x="64" y="64" font-family="Consolas" font-size="14" font-weight="bold" letter-spacing="3" fill="#22D3EE">PRODUCT CAPABILITY OVERVIEW</text>
+    <text x="64" y="156" font-size="84" font-weight="bold" fill="#EAF2FF" filter="url(#p01-title-glow)">DeckSmithPPT<tspan x="64" dy="98">产品能力总览</tspan></text>
+    <text x="64" y="312" font-size="30" fill="#9FB3CC">喂给它一份资料或一个主题，<tspan x="64" dy="38">它产出</tspan><tspan font-weight="bold" fill="#22D3EE">能在 PowerPoint 里逐框编辑</tspan><tspan>的真演示。</tspan></text>
+    <circle cx="1048" cy="170" r="136" fill="none" stroke="#1E3A5F" stroke-width="1.5"/>
+    <circle cx="1048" cy="170" r="98" fill="none" stroke="#1E3352" stroke-width="1"/>
+    <circle cx="1048" cy="170" r="58" fill="none" stroke="#22D3EE" stroke-opacity="0.5" stroke-width="1.5"/>
+    <circle cx="925" cy="112" r="5" fill="#22D3EE"/>
+    <circle cx="1152" cy="257" r="4" fill="#4F8CFF"/>
+    <circle cx="1104" cy="90" r="5" fill="#4F8CFF"/>
+    <circle cx="973" cy="233" r="4" fill="#22D3EE"/>
+    <g id="p01-hex-node" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="hexagon" data-pptx-frame="1008 134 80 72" fill="#0F2238" stroke="#22D3EE" stroke-width="2">
+    <path d="M 1008 170 L 1026 134 L 1070 134 L 1088 170 L 1070 206 L 1026 206 Z"/>
+    </g>
+    <circle cx="1048" cy="170" r="8" fill="#22D3EE"/>
+  </g>
+  <g id="p01-divider" data-pptx-bounds="64 368 1152 4">
+    <rect x="64" y="369" width="1152" height="2" fill="url(#p01-rule)"/>
+  </g>
+  <g id="p01-section-one" data-pptx-bounds="64 374 1152 98">
+    <text x="64" y="400" font-family="Consolas" font-size="22" font-weight="bold" fill="#22D3EE">01</text>
+    <text x="112" y="400" font-size="28" font-weight="bold" fill="#EAF2FF">它解决什么</text>
+    <text x="64" y="431" font-size="22" fill="#9FB3CC">大多数人做 PPT，时间没花在"讲什么"，而花在"排版、对齐、配色、找图标"。<tspan x="64" dy="32">DeckSmithPPT 把这段机械劳动交给引擎：你只管给料，它负责把内容长成能上台演示的样子。</tspan></text>
+  </g>
+  <g id="problem-compare-table" data-pptx-replace-with="table" data-pptx-bounds="64 483 1152 200" data-pptx-fallback-sha256="885295027d1ef333438c9c9059069837858bf2fc30045e2d0fbb1f4fef17ac96">
+    <metadata type="application/json">{"schema":"ppt-master.semantic-table.v2","name":"problem-compare-table","x":64,"y":484,"width":1152,"height":198,"header_rows":1,"strict_grid":true,"column_widths":[168,436,548],"row_heights":[38,40,40,40,40],"style":{"font_family":"Microsoft YaHei","font_size":19,"band_row":false,"header_fill":"#0F2238","header_text":"#22D3EE","body_text":"#EAF2FF"},"defaults":{"cell":{"align":"l","valign":"middle","padding":{"left":18,"right":18,"top":6,"bottom":6},"borders":{"bottom":{"style":"solid","color":"#1E3352","width":1}}},"run":{"bold":false,"color":"#EAF2FF"}},"columns":[{"text":"环节","bold":true,"color":"#22D3EE","align":"l","borders":{"top":{"style":"solid","color":"#22D3EE","width":2},"bottom":{"style":"solid","color":"#1E3352","width":1}}},{"text":"传统做法","bold":true,"color":"#22D3EE","align":"l","borders":{"top":{"style":"solid","color":"#22D3EE","width":2},"bottom":{"style":"solid","color":"#1E3352","width":1}}},{"text":"用 DeckSmithPPT","bold":true,"color":"#22D3EE","align":"l","borders":{"top":{"style":"solid","color":"#22D3EE","width":2},"bottom":{"style":"solid","color":"#1E3352","width":1}}}],"rows":[[{"text":"起稿","bold":true,"color":"#EAF2FF"},{"text":"对着空白页发呆","color":"#8FA6C4"},{"text":"丢一份文档 / 一个主题"}],[{"text":"排版","bold":true,"color":"#EAF2FF"},{"text":"手动对齐、调字号","color":"#8FA6C4"},{"text":"引擎按风格自动成版"}],[{"text":"出片","bold":true,"color":"#EAF2FF"},{"text":"只能导出图片页","color":"#8FA6C4"},{"text":"导出可逐框编辑的 .pptx"}],[{"text":"改稿","bold":true,"color":"#EAF2FF"},{"text":"推翻重来","color":"#8FA6C4"},{"text":"逐页改、对话改稿"}]]}</metadata>
+    <rect x="64" y="484" width="1152" height="38" fill="#0F2238"/>
+    <line x1="64" y1="484" x2="1216" y2="484" stroke="#22D3EE" stroke-width="2"/>
+    <line x1="64" y1="522" x2="1216" y2="522" stroke="#1E3352" stroke-width="1"/>
+    <line x1="64" y1="562" x2="1216" y2="562" stroke="#1E3352" stroke-width="1"/>
+    <line x1="64" y1="602" x2="1216" y2="602" stroke="#1E3352" stroke-width="1"/>
+    <line x1="64" y1="642" x2="1216" y2="642" stroke="#1E3352" stroke-width="1"/>
+    <line x1="64" y1="682" x2="1216" y2="682" stroke="#1E3352" stroke-width="1"/>
+    <text x="82" y="510" font-size="19" font-weight="bold" fill="#22D3EE">环节</text>
+    <text x="250" y="510" font-size="19" font-weight="bold" fill="#22D3EE">传统做法</text>
+    <text x="686" y="510" font-size="19" font-weight="bold" fill="#22D3EE">用 DeckSmithPPT</text>
+    <text x="82" y="549" font-size="19" font-weight="bold" fill="#EAF2FF">起稿</text>
+    <text x="250" y="549" font-size="19" fill="#8FA6C4">对着空白页发呆</text>
+    <text x="686" y="549" font-size="19" fill="#EAF2FF">丢一份文档 / 一个主题</text>
+    <text x="82" y="589" font-size="19" font-weight="bold" fill="#EAF2FF">排版</text>
+    <text x="250" y="589" font-size="19" fill="#8FA6C4">手动对齐、调字号</text>
+    <text x="686" y="589" font-size="19" fill="#EAF2FF">引擎按风格自动成版</text>
+    <text x="82" y="629" font-size="19" font-weight="bold" fill="#EAF2FF">出片</text>
+    <text x="250" y="629" font-size="19" fill="#8FA6C4">只能导出图片页</text>
+    <text x="686" y="629" font-size="19" fill="#EAF2FF">导出可逐框编辑的 .pptx</text>
+    <text x="82" y="669" font-size="19" font-weight="bold" fill="#EAF2FF">改稿</text>
+    <text x="250" y="669" font-size="19" fill="#8FA6C4">推翻重来</text>
+    <text x="686" y="669" font-size="19" fill="#EAF2FF">逐页改、对话改稿</text>
+  </g>
+  <g id="p01-footer" data-pptx-bounds="64 688 1152 22">
+    <text x="64" y="701" font-size="13" fill="#8FA6C4">本页为 DeckSmithPPT 官方首页的演示样本，由产品自述生成。</text>
+    <text x="1216" y="701" text-anchor="end" font-family="Consolas" font-size="13" fill="#8FA6C4">01 / 02</text>
+  </g>
+</svg>
