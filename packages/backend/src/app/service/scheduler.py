@@ -354,6 +354,15 @@ class Scheduler:
         except Exception:  # noqa: BLE001 - 取不到生效档案不该让任务起不来；来源侧扣费自然跳过
             logger.exception("任务 %s 写入模型来源快照失败，该任务终态将不扣来源池", job_id[:8])
             active = None
+        # 图音来源快照（ADR-040）：取 qwen_media 生效档案，终态据此扣图音来源池。
+        # 与文本 provider_id 同纪律（不缓存、fork 后不改）；无生效档案/异常 → 不写，
+        # 终态"不扣图音来源池、身份池图音行照记"——快照失败与有档案两种情形日志可区分对账。
+        try:
+            media_active = AgentProviderRepo().active(db, "qwen_media")
+            if media_active is not None:
+                self.repo.update(db, job_id, media_provider_id=media_active.provider_id)
+        except Exception:  # noqa: BLE001 - 同上，取不到不让任务起不来
+            logger.exception("任务 %s 写入图音来源快照失败，该任务终态将不扣图音来源池", job_id[:8])
         try:
             params = _params_for_engine(row)
             if row.get("task_type") == "revise":
@@ -450,6 +459,10 @@ class Scheduler:
         stats["finalized"] += 1
 
         fresh = self.repo.get(db, job_id) or {**row, **fields}
+        # 资产计量收割（ADR-040）：CAS 已落定，此刻写非终态列无竞争；必须在扣费前完成，
+        # 否则扣账异常被吞时既扣不到图音、也查不到证据。失败/超时同样收割（与"烧掉的是事实"一致）。
+        self.service.harvest_asset_usage(db, engine, job_id)
+        fresh = self.repo.get(db, job_id) or fresh
         # 积分据实扣（ADR-036）：拿到终态写入权 = 全库仅此一次进这里，天然不重复计费。
         # 失败/超时同样按已烧 token 扣（与 ADR-016"烧掉的 token 是事实"一致）；未记录用量只留证据行。
         # 扣完把实扣回写 jobs.credits_charged（consume_and_stamp 内含独立 try：扣账异常不能把任务改判）。

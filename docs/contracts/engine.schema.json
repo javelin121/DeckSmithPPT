@@ -443,6 +443,10 @@
           "$ref": "#/$defs/TokenUsage",
           "description": "本任务引擎主会话累计的 LLM token 消耗。引擎未上报（含历史任务）时整体缺省或为 null，后端与界面显示「未记录」，禁止填 0 或估算值。"
         },
+        "asset_usage": {
+          "type": ["object", "null"],
+          "description": "本任务的非 token 资产计量（ADR-040）：{\"images\": {\"1K\": n, \"2K\": m}, \"audio_seconds\": 0}。由引擎 report_asset_usage 钩子产出；null＝引擎未实现该钩子或无此类产物，计费按 0 处理、不影响文本扣费。与 TokenUsage 正交，不得把张数塞进 token 数。"
+        },
         "created_at": {
           "type": "string",
           "format": "date-time",
@@ -520,6 +524,17 @@
           },
           "idempotent": false,
           "notes": "修改任务走独立快通道、不占生成并发闸（ADR-024）；实现须先把源版本逐页稿复制进本任务 job_dir 当工作稿，改动只落副本，绝不回写源版本 job_dir（产物隔离，见 vc_design objects/08、constraints 修改链与产物隔离）。"
+        },
+        "report_asset_usage": {
+          "optional": true,
+          "signature": "report_asset_usage(job_id: str) -> dict | None",
+          "description": "可选钩子：回收本任务的非 token 资产计量（AI 配图按张分档等，ADR-040）。由调用方在任务终态扣费前调用（_finalize 与 cancel 两条路径都要收，避免漏扣）。探测方式与 get_pages/revise 相同（沿 MRO 判真实实现，不按引擎名分支），未实现的引擎不产生资产计费行。",
+          "semantics": {
+            "dict": "资产计量分桶，如 {\"images\": {\"1K\": n, \"2K\": m}, \"audio_seconds\": 0}；images 只计「status ∈ {Generated, Needs-Manual} 且图片文件在盘」且 mtime 晚于本任务 started_at 的项（revise 整包复制不重扣旧图）",
+            "None": "无产物 / manifest 缺失或损坏 / 引擎不产此类资产——调用方按 0 处理，不阻断终态、不改判任务结果"
+          },
+          "idempotent": true,
+          "notes": "只读产物目录内文件；路径由本引擎既有的产物目录钉定机制派生，沿用 ADR-012 决策 6 的双侧 resolve 纪律防穿越。"
         }
       },
       "properties": {

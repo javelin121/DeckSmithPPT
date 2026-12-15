@@ -2625,6 +2625,11 @@ components:
           - $ref: '#/components/schemas/TokenUsage'
           description: '该任务的 LLM token 消耗（引擎主会话累计，草稿引擎任务与输出引擎任务同口径）。
             缺失或为 null = 未记录，含本能力上线前的存量任务与不上报用量的引擎；界面显示「未记录」。'
+        asset_usage:
+          type: [object, 'null']
+          description: '该任务的非 token 资产计量（ADR-040）：{"images": {"1K": n, "2K": m}, "audio_seconds": 0}。
+            由引擎 report_asset_usage 钩子产出（_finalize 与 cancel 均收割）；null＝引擎未实现钩子或无此类产物，
+            计费按 0 处理、不影响文本扣费。与 token_usage 正交，张数不得进 token 数。'
         created_at:
           type: string
           format: date-time

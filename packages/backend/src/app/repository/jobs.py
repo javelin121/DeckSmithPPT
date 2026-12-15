@@ -208,6 +208,10 @@ class JobRepo:
             "error": obj.error,
             # JSON 文本 → dict；NULL/空串一律 None（= 未记录，不是 0）
             "token_usage": json.loads(obj.token_usage) if obj.token_usage else None,
+            # 非 token 资产计量（ADR-040）：JSON 文本 → dict；NULL＝引擎未实现钩子或无此类产物
+            "asset_usage": json.loads(obj.asset_usage) if obj.asset_usage else None,
+            # 图音来源快照（ADR-040）：调度器 fork 时写入，终态据此扣图音来源池
+            "media_provider_id": obj.media_provider_id,
             # 任务实际所用模型来源快照（ADR-036）：调度器 fork 时写入，终态据此扣来源池。
             "provider_id": obj.provider_id,
             # 技能版本快照（提交时按引擎钩子读上游说明书写入；NULL=读不到/存量任务）

@@ -22,7 +22,7 @@ import { jobCell, taskTypeLabel } from '@/lib/creditsTxn';
 
 const KIND_LABEL: Record<string, string> = { user: '用户', visitor: '访客' };
 const REASON_LABEL: Record<string, string> = {
-  consume: '任务消耗', recharge: '管理员充值', deduct: '管理员扣除',
+  consume: '任务消耗', consume_media: '配图消耗', recharge: '管理员充值', deduct: '管理员扣除',
   grant_default: '默认发放', merge: '访客并入', usage_unrecorded: '用量未记录',
 };
 

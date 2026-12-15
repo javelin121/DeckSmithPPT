@@ -305,6 +305,9 @@ class JobOut(BaseModel):
     error: str | None = None
     # 引擎主会话累计 token 消耗；None = 未记录（存量任务 / 不上报用量的引擎），界面显示「未记录」
     token_usage: TokenUsage | None = None
+    # 非 token 资产计量（ADR-040，如 AI 配图按张分档）；None＝引擎未实现钩子或无此类产物，计费按 0 处理。
+    # 与 token_usage 正交，张数不得进 token 数。数据由调度器终态收割引擎 report_asset_usage 钩子写入。
+    asset_usage: dict[str, Any] | None = None
     created_at: str | None = None
     updated_at: str | None = None
     progress: ProgressInfo | None = None  # 运行阶段进度信息（兼容旧版）

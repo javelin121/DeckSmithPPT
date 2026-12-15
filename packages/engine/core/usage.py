@@ -179,3 +179,58 @@ def _build(parts: dict[str, int | None]) -> dict | None:
     if not known:
         return None
     return {**parts, "total_tokens": sum(known)}
+
+
+# ── 非 token 资产计量（ADR-040）：AI 配图按张分档 ──
+
+#: 上游 image_gen.py:526-530 的 VALID_STATUSES 四态；只有这两态代表"成品已产出并进 deck"
+#:（含外部工具补图），Pending/Failed 未产出成品不计费。
+_BILLED_IMAGE_STATUSES = {"Generated", "Needs-Manual"}
+
+
+def asset_usage_from_project(svg_dir, started_at):
+    """从产物目录读 images/image_prompts.json，统计本次实际产出的配图（按档位分桶）。
+
+    口径（ADR-040 决策 2）：
+    - 只计 status ∈ {Generated, Needs-Manual} **且图片文件确实在 images/ 目录**的项；
+    - 只计 mtime 晚于 started_at 的文件——revise 整包 copytree 会把源任务已计过费的
+      旧图原样带过来（copytree 保留 mtime），不按 mtime 过滤就会重复计费；
+    - image_size 原样作分桶键（1K/2K），未知值也如实进桶，计费侧只对已定价档位乘单价。
+
+    Returns:
+        dict：{"images": {"1K": n, ...}, "audio_seconds": 0}（manifest 可读即返回，0 张也是证据）；
+        None：manifest 缺失/损坏/路径异常——调用方按 0 计费处理，不抛错、不阻断终态。
+    """
+    import json as _json
+
+    try:
+        project_dir = svg_dir.parent.resolve()
+        images_dir = (project_dir / "images").resolve()
+        # 双侧 resolve 防穿越（ADR-012 决策 6 纪律）：images 必须仍在产物项目目录内
+        if not images_dir.is_relative_to(project_dir):
+            return None
+        manifest = images_dir / "image_prompts.json"
+        data = _json.loads(manifest.read_text(encoding="utf-8"))
+        items = data.get("items")
+        if not isinstance(items, list):
+            return None
+        buckets: dict[str, int] = {}
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            if item.get("status") not in _BILLED_IMAGE_STATUSES:
+                continue
+            filename = item.get("filename")
+            if not filename:
+                continue
+            f = (images_dir / filename).resolve()
+            # filename 不得借 ../ 越出 images 目录
+            if not f.is_relative_to(images_dir) or not f.is_file():
+                continue
+            if started_at and f.stat().st_mtime <= started_at:
+                continue  # 旧任务的图（revise copytree 带过来的），已计过费
+            size = str(item.get("image_size") or "unknown")
+            buckets[size] = buckets.get(size, 0) + 1
+        return {"images": buckets, "audio_seconds": 0}
+    except Exception:
+        return None

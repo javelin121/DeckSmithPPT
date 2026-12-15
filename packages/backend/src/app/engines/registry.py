@@ -83,6 +83,9 @@ CANCEL_HOOK = "cancel"
 REVISE_HOOK = "revise"
 # 技能版本钩子；实现它的引擎在界面与任务记录里带出「技能版本」（取数见 engine.core.skill_version）
 SKILL_VERSION_HOOK = "skill_version"
+# 非 token 资产计量钩子（ADR-040）：实现它的引擎在终态扣费前被收割 AI 配图等资产用量；
+# 未实现的引擎不产生资产计费行（null=0），不按引擎名硬判。
+ASSET_USAGE_HOOK = "report_asset_usage"
 
 
 def implements_hook(target: object, hook: str) -> bool:

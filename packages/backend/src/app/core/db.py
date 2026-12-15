@@ -63,6 +63,10 @@ _MIGRATIONS = {
         "skill_version": "ALTER TABLE jobs ADD COLUMN skill_version VARCHAR(64)",
         # 账本实扣（ADR-036 消耗来源可核对，微积分整数）：终态扣费成功后回写，NULL=未入账/用量未记录
         "credits_charged": "ALTER TABLE jobs ADD COLUMN credits_charged INTEGER",
+        # 非 token 资产计量（ADR-040，JSON 文本）：终态收割引擎 report_asset_usage 钩子写入，NULL=无此类产物
+        "asset_usage": "ALTER TABLE jobs ADD COLUMN asset_usage TEXT",
+        # 图音来源快照（ADR-040）：fork 时写入 qwen_media 的 active 档案 id，可空列不升版本
+        "media_provider_id": "ALTER TABLE jobs ADD COLUMN media_provider_id VARCHAR(64)",
     },
     # 积分流水表上线时由 create_all 直建（v0.8.0），之后的加列必须走这里：老库表已存在，
     # create_all 不会补列——漏了这一组，插流水直接 500（同上文 2026-11-02 事故）。

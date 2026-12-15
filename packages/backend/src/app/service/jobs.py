@@ -37,7 +37,12 @@ _CANCEL_USAGE_SETTLE_SECONDS = 0.3
 from ..core.schemas import (
     DeckRequest, JobOut, ProgressInfo, PageItem, JobPages, ReviseRequest,
 )
-from ..engines.registry import find_unavailable_usage, implements_hook, revise_accepts_deck
+from ..engines.registry import (
+    ASSET_USAGE_HOOK,
+    find_unavailable_usage,
+    implements_hook,
+    revise_accepts_deck,
+)
 
 logger = logging.getLogger("decksmith.service.jobs")
 
@@ -829,6 +834,24 @@ class JobService:
         return self._with_queue_detail(db, out)
 
     # ── cancel：撤销未到终态的任务（ADR-019 决策 4/5）──
+    def harvest_asset_usage(self, db: Session, engine, job_id: str) -> None:
+        """终态扣费**前**收割非 token 资产计量（ADR-040），写 jobs.asset_usage。
+
+        两条终态路径（调度器 _finalize、用户 cancel）都必须在 consume_and_stamp 之前调它：
+        漏收即漏扣（图可能已生成、API 费已发生）。容错纪律：钩子未实现 → 不写（计费按 0，
+        与"未实现钩子的引擎不产生资产计费行"一致）；钩子异常 → 只记日志，绝不阻断终态、
+        不改判任务结果。本方法自身幂等（重复调用只是覆盖同一 JSON）。
+        """
+        if engine is None or not implements_hook(engine, ASSET_USAGE_HOOK):
+            return
+        try:
+            usage = engine.report_asset_usage(job_id)
+        except Exception:  # noqa: BLE001
+            logger.exception("任务 %s 资产计量收割失败，图音按 0 计费（不影响任务终态）", job_id[:8])
+            return
+        if usage:
+            self.repo.update(db, job_id, asset_usage=json.dumps(usage, ensure_ascii=False))
+
     def cancel(self, db: Session, job_id: str) -> JobOut:
         """撤销 queued 或 running 的任务。
 
@@ -884,6 +907,10 @@ class JobService:
         if self.repo.cas_status(db, job_id, from_status="running", **fields):
             fresh = self.repo.get(db, job_id)
             if fresh is not None:
+                # 资产计量收割（ADR-040）：取消路径同样要收——图可能已生成（钱已花），
+                # 漏收即漏扣。必须在扣费前完成；engine 实例上方已在手。
+                self.harvest_asset_usage(db, engine, job_id)
+                fresh = self.repo.get(db, job_id) or fresh
                 credit_service.consume_and_stamp(db, fresh, self.repo)
         # else：我们杀进程的这段时间里调度器已把真实终态落了（比如它刚好跑完）。
         # 谁先落谁赢，这里如实返回当前状态，不覆盖别人的结论。

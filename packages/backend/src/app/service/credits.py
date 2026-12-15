@@ -27,6 +27,15 @@ MICRO_PER_CREDIT = 1_000_000
 #: 现为平价：1 积分 = MICRO_PER_CREDIT token，不分输入/输出/缓存。日后分价须换标识、不得复用。
 RATE_ID = "1_credit_per_1e6_tokens"
 
+# ── 图音资产计价（ADR-040）──
+# 定死为常量（龚成 2026-12-15 决策 A）：1K=3 积分/张、2K=6 积分/张，贴合千问官方
+# qwen-image-3.0-pro ¥0.25/¥0.50 的 1:2 比。**不进模型来源档案字段**——AgentFieldSpec
+# 纪律要求每字段必须带 env_var 且真写进配置文件，计价字段写进 Claude settings.json 的
+# env 块是典型"假控件"（独立评审 N3）。将来要可配/调价：整表换 MEDIA_RATE_ID，不得复用。
+MEDIA_UNIT_1K = 3  # 积分/张
+MEDIA_UNIT_2K = 6  # 积分/张
+MEDIA_RATE_ID = "qwen_image_pro_per_image_v1"  # 只表"哪套价目表"，单价不进名
+
 #: 默认发放额度存进 system_settings 的键（不进 settings_catalog，故系统设置页不冒积分项 ——
 #: 配置集中在积分页，与 ADR-036 决策八一致）。值即"微积分"整数。
 KEY_DEFAULT_USER = "credit_default_new_user"
@@ -158,7 +167,9 @@ class CreditService:
         if isinstance(usage, dict) and isinstance(usage.get("total_tokens"), int):
             total_tokens = usage.get("total_tokens")
 
-        # 用量未记录：身份侧留证据行，来源侧不记（没消耗可归属）
+        # 用量未记录：身份侧留证据行，来源侧不记（没消耗可归属）。
+        # 图音独立于 token 记录（ADR-040）：图生成了钱就花了，资产行照记——
+        # 有图音返回其应扣（credits_charged=图音实扣），无则维持"未记录"语义 None。
         if not total_tokens:
             if subject_id:
                 acct = self.repo.get_account(db, subject_id)
@@ -167,7 +178,7 @@ class CreditService:
                     subject_id=subject_id, subject_kind=acct.subject_kind if acct else None,
                     job_id=job_id, task_type=task_type, engine=engine, rate=RATE_ID,
                     balance_after=acct.balance if acct else None)
-            return None
+            return self._charge_media_assets(db, job_row) or None
 
         cost = int(total_tokens)  # 微积分 == total_tokens
 
@@ -194,7 +205,63 @@ class CreditService:
                     db, scope="provider", reason="consume", amount=-cost,
                     provider_id=provider_id, job_id=job_id, task_type=task_type,
                     balance_after=new_pbal, engine=engine, token_usage=usage_snap, rate=RATE_ID)
-        return cost
+
+        # ── 图音资产计费（ADR-040）：只记账、不拦截（不在 check_gate 设 fork 前闸）。
+        # 必须在 provider consume 块之后追加：credits_source_ui_test 对上面两个 consume
+        # 锚点之间的源码做字符串切片守门，图音块插中间必红。本行也仍在 consume_and_stamp
+        # 这个 chokepoint 内（唯一两个调用点都先过终态 CAS），无 (job_id,reason) 唯一约束
+        # 也不会重复扣。资产计费独立于 token 是否记录——图生成了钱就花了，token 网关没回报
+        # 也不该漏掉图音（故 0-token 早退分支同样走它）。
+        media_cost = self._charge_media_assets(db, job_row)
+
+        # credits_charged 记「任务烧了多少」：文本 + 图音合计；无图任务 media_cost=0，与旧口径完全一致
+        return cost + media_cost
+
+    def _charge_media_assets(self, db, job_row: dict) -> int:
+        """按 job_row.asset_usage 对 AI 配图计费（双池，ADR-040）。返回图音应扣微积分。
+
+        从 consume_on_finalize 拆出的私有段，**只能被它调用**（扣费幂等全靠
+        consume_and_stamp 这个 chokepoint——credit_transactions 无 (job_id,reason)
+        唯一约束，在别处另调即破坏"只扣一次"纪律）。
+        """
+        asset_usage = job_row.get("asset_usage") if isinstance(job_row.get("asset_usage"), dict) else None
+        images = (asset_usage or {}).get("images") or {}
+        n1 = int(images.get("1K") or 0)
+        n2 = int(images.get("2K") or 0)
+        if not (n1 or n2):
+            return 0
+        media_cost = (MEDIA_UNIT_1K * n1 + MEDIA_UNIT_2K * n2) * MICRO_PER_CREDIT
+        # 流水自证：token_usage 快照列复用为 asset_usage 分桶快照（免加列，
+        # 保持"一笔流水能自答烧了多少"的纪律）；传 dict 由 add_txn 统一编码
+        media_snap = {"images": {"1K": n1, "2K": n2}}
+        subject_id = job_row.get("created_by")
+        task_type = job_row.get("task_type")
+        job_id = job_row.get("job_id")
+        engine = job_row.get("engine")
+        if subject_id:
+            acct = self.repo.get_account(db, subject_id)
+            if acct is not None:
+                new_bal = acct.balance - media_cost
+                self.repo.set_account_balance(db, acct, new_bal)
+                self.repo.add_txn(
+                    db, scope="identity", reason="consume_media", amount=-media_cost,
+                    subject_id=subject_id, subject_kind=acct.subject_kind,
+                    job_id=job_id, task_type=task_type, balance_after=new_bal,
+                    engine=engine, token_usage=media_snap, rate=MEDIA_RATE_ID)
+        # 图音来源池（仅当已配额度，与文本来源完全同口径；未配则该行不写、
+        # 图音档案额度页保持空白——ADR-040 后果段"条件成立"如实声明）
+        media_provider_id = job_row.get("media_provider_id")
+        if media_provider_id:
+            mpv = self.repo.get_provider(db, media_provider_id)
+            if mpv is not None and mpv.credit_balance is not None:
+                new_pbal = mpv.credit_balance - media_cost
+                self.repo.set_provider_credit(db, media_provider_id, new_pbal)
+                self.repo.add_txn(
+                    db, scope="provider", reason="consume_media", amount=-media_cost,
+                    provider_id=media_provider_id, job_id=job_id, task_type=task_type,
+                    balance_after=new_pbal, engine=engine, token_usage=media_snap,
+                    rate=MEDIA_RATE_ID)
+        return media_cost
 
     def consume_and_stamp(self, db, job_row: dict, jobs_repo) -> int | None:
         """终态扣费 + 把实扣回写 `jobs.credits_charged`（只在还没记过时，幂等）。

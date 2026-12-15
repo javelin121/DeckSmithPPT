@@ -50,7 +50,12 @@ from engine.core.models import Job, JobId, EngineJobStatus, EngineType
 from engine.core.proc import feed_stdin, terminate_tree
 from engine.core.protocol import PptEngine
 from engine.core.skill_version import read_skill_version
-from engine.core.usage import PartialUsageTracker, add_usage, usage_from_result
+from engine.core.usage import (
+    PartialUsageTracker,
+    add_usage,
+    asset_usage_from_project,
+    usage_from_result,
+)
 
 # 仓库根：packages/engine/impl/ppt_master_v6/engine.py
 # parents[0]=ppt_master_v6 [1]=impl [2]=engine [3]=packages [4]=仓库根
@@ -354,6 +359,22 @@ class PptMasterV6Engine(PptEngine):
         if pinned != str(svg_dir):
             self._write_job(job_id, svg_output_dir=str(svg_dir))
         return svg_dir
+
+    def report_asset_usage(self, job_id: Any) -> dict | None:
+        """非 token 资产计量钩子（ADR-040）：AI 配图按张分档计数，终态扣费前由调度器收割。
+
+        复用 resolve_svg_output_dir 的产物目录钉定（与逐页预览同一事实来源）；manifest 缺失/
+        损坏/无产物一律返回 None（计费按 0 处理），绝不抛错阻断终态。旧图（revise copytree
+        带来、已计过费）按 mtime 过滤，不重复计费。
+        """
+        try:
+            data = self._read_job(job_id)
+            svg_dir = self.resolve_svg_output_dir(job_id, data)
+            if svg_dir is None:
+                return None
+            return asset_usage_from_project(svg_dir, data.get("started_at", 0) or 0)
+        except Exception:
+            return None
 
     # ── 草稿构建（优先调 source_to_md 确定性转换，失败则模板兜底）──
     def _run_source_to_md(self, path_or_url: str) -> str | None:

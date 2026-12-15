@@ -110,6 +110,14 @@ class Job(Base):
     # 账本实扣（ADR-036 消耗来源可核对）：终态扣费成功后由调用方回写，微积分整数。
     # NULL = 未入账（用量未记录、或扣账异常），不得用 0 冒充。
     credits_charged: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # 非 token 资产计量（ADR-040）：JSON 文本（与 token_usage 同一存法），形如
+    # {"images": {"1K": n, "2K": m}, "audio_seconds": 0}。NULL＝引擎未实现钩子或无此类产物，
+    # 计费按 0 处理；与 token_usage 正交，张数不得进 token 数。
+    asset_usage: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # 图音来源快照（ADR-040）：调度器 fork 时写入 qwen_media 的 active 档案 id，与文本
+    # provider_id 同纪律（不缓存、fork 后不改）。NULL＝无生效档案/快照失败——终态
+    # "不扣来源池、身份池照记"，与文本侧完全同口径。
+    media_provider_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
     created_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
     updated_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
