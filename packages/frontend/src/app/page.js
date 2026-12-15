@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import { AuthProvider } from '@/components/AuthProvider';
 
 // 使用 dynamic import 禁用 SSR，避免 Ant Design 的 hydration 问题
-const HomePageContent = dynamic(() => import('../components/HomePageContent'), {
+const BrandPromoHome = dynamic(() => import('../components/BrandPromoHome'), {
   ssr: false,
   loading: () => (
     <div style={{ 
@@ -25,7 +25,7 @@ const HomePageContent = dynamic(() => import('../components/HomePageContent'), {
 export default function Page() {
   return (
     <AuthProvider>
-      <HomePageContent />
+      <BrandPromoHome />
     </AuthProvider>
   );
 }
