@@ -14,7 +14,7 @@
 #   * 离线导入场景一律带 --no-build：本文件保留 build 段供源码构建用，但只用镜像时
 #     不该让 compose 有机会去解析构建上下文。
 
-name: decksmith
+name: own-decksmith
 
 services:
   # 一次性初始化：把宿主 bind 卷的属主交给容器的运行身份（uid 1000）。
