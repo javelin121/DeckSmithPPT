@@ -297,7 +297,7 @@ export default function BrandPromoHome() {
             </div>
           </div>
           <div className="rs-prog" id="rsProg"><span>滚动</span><i className="on" /><i /><i /><i /><i /></div>
-          <div className="rs-hint">✦ 到引擎成品了 · 点下面任意风格标签，一键切换查看全部风格</div>
+          <div className="rs-hint">✦ 点击查看其他风格</div>
           <div className="chips" id="chips" />
           <div className="rs-cur">当前：<b id="curName">文字材料</b></div>
         </div>
