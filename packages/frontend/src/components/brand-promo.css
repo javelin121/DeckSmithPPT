@@ -122,3 +122,13 @@
 .promo .closer .btn{display:inline-block;margin-top:40px;font-size:18px;padding:16px 36px}
 .promo .closer .note{margin-top:24px;color:var(--t3);font-size:13px}
 .promo footer{color:var(--t3);font-size:12px;border-top:1px solid var(--sep);padding:40px 24px;max-width:1020px;margin:0 auto;line-height:1.8}
+
+/* ===== 浅色主题（跟随 html[data-theme=light]）===== */
+html[data-theme='light'] .promo{
+  --bg:#fbfbfd; --surface:#ffffff; --surface2:#f2f2f7;
+  --t1:#1d1d1f; --t2:#515154; --t3:#86868b;
+  --glow:rgba(139,92,246,.20); --sep:#d2d2d7;
+}
+html[data-theme='light'] .promo nav{background:rgba(251,251,253,.65);border-bottom-color:rgba(0,0,0,.08)}
+html[data-theme='light'] .promo::after{opacity:.02;mix-blend-mode:multiply}
+html[data-theme='light'] .promo .slide{box-shadow:0 40px 90px -30px rgba(0,0,0,.35)}
