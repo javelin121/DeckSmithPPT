@@ -10,6 +10,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { ConfigProvider, theme as antdTheme } from 'antd';
+import zhCN from 'antd/locale/zh_CN';
 
 type ThemeMode = 'dark' | 'light';
 
@@ -86,7 +87,7 @@ export default function ThemeProvider({ children }: { children: React.ReactNode 
 
   return (
     <ThemeContext.Provider value={{ theme: mode, toggleTheme, setTheme: setMode }}>
-      <ConfigProvider theme={antdConfig}>{children}</ConfigProvider>
+      <ConfigProvider theme={antdConfig} locale={zhCN}>{children}</ConfigProvider>
     </ThemeContext.Provider>
   );
 }

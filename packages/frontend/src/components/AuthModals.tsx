@@ -30,7 +30,7 @@ export function LoginModal({ open, onClose }: { open: boolean; onClose: () => vo
   };
 
   return (
-    <Modal title="登录" open={open} onOk={handleOk} onCancel={onClose} confirmLoading={submitting} okText="登录" destroyOnClose centered>
+    <Modal title="登录" open={open} onOk={handleOk} onCancel={onClose} confirmLoading={submitting} okText="登录" destroyOnHidden centered>
       {holder}
       <Form form={form} layout="vertical" style={{ marginTop: 12 }}>
         <Form.Item name="username" label="用户名" rules={[{ required: true, message: '请输入用户名' }]}>
@@ -66,7 +66,7 @@ export function ChangePasswordModal({ open, onClose }: { open: boolean; onClose:
   };
 
   return (
-    <Modal title="修改密码" open={open} onOk={handleOk} onCancel={onClose} confirmLoading={submitting} okText="确定修改" destroyOnClose centered>
+    <Modal title="修改密码" open={open} onOk={handleOk} onCancel={onClose} confirmLoading={submitting} okText="确定修改" destroyOnHidden centered>
       {holder}
       <Form form={form} layout="vertical" style={{ marginTop: 12 }}>
         <Form.Item name="old_password" label="当前密码" rules={[{ required: true, message: '请输入当前密码' }]}>
