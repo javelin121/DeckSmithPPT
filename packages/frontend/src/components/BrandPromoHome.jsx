@@ -170,7 +170,7 @@ function initPromo(root, pages) {
   .sort((x,y)=>y.score-x.score).slice(0,14).map(o=>o.p);}
   if(nextL.bg){slide.style.background=nextL.bg;}
   nextL.el.classList.add('on');if(prevL!==nextL)prevL.el.classList.remove('on');if(pairs.length>=3)launchGhosts(prevL,nextL,pairs);}
-  function setStage(name,idx){const i=(idx===undefined)?cur:idx;const k=i<=1?'proc':(i<=19?'eng':'gz');badge.className='s-badge '+(k==='eng'?'':k);badge.innerHTML=(k==='proc'?'<span class="bpre">过程</span>':k==='eng'?'<span class="bpre">引擎</span>':'<span class="bpre">对照</span>')+name;curName.textContent=name;[...chips.children].forEach(c=>{const on=c.dataset.name===name;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on?'true':'false');if(on&&c.parentElement.scrollWidth>c.parentElement.clientWidth){c.parentElement.scrollTo({left:c.offsetLeft-c.parentElement.clientWidth/2+c.offsetWidth/2,behavior:'smooth'});}});}
+  function setStage(name,idx){const i=(idx===undefined)?cur:idx;const k=i<=1?'proc':(i<=19?'eng':'gz');badge.className='s-badge '+(k==='eng'?'':k);badge.innerHTML=(k==='proc'?'<span class="bpre">过程</span>':k==='eng'?'<span class="bpre">引擎</span>':'<span class="bpre">对照</span>')+name;curName.textContent=name;root.classList.toggle('at-end',i===4);[...chips.children].forEach(c=>{const on=c.dataset.name===name;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on?'true':'false');if(on&&c.parentElement.scrollWidth>c.parentElement.clientWidth){c.parentElement.scrollTo({left:c.offsetLeft-c.parentElement.clientWidth/2+c.offsetWidth/2,behavior:'smooth'});}});}
   const STYLES18=[['swiss-minimal','瑞士极简'],['soft-rounded','柔和圆角'],['glassmorphism','玻璃拟态'],['dark-tech','深色科技'],['blueprint','蓝图'],['editorial','编辑出版'],['photo-editorial','摄影编辑'],['data-journalism','数据新闻'],['brutalist','粗野主义'],['memphis','孟菲斯'],['zine','小刊'],['vintage-poster','复古海报'],['paper-cut','剪纸'],['sketch-notes','手绘笔记'],['ink-notes','墨迹笔记'],['chalkboard','黑板'],['ink-wash','水墨'],['pixel-art','像素风']];const GZ=[['swiss','瑞士国际主义（guizang）'],['magazine','电子杂志（guizang）']];function buildChips(m){chips.innerHTML='';const ok=new Set(m.map(e=>e.engine+'|'+e.style));const list=STYLES18.map(a=>({engine:'ppt_master_v6',style:a[0],name:a[1]}))
   .concat(GZ.map(a=>({engine:'guizang_ppt',style:a[0],name:a[1]})));list.forEach(o=>{const c=document.createElement('button');c.type='button';c.className='chip';c.dataset.name=o.name;if(o.name==='玻璃拟态')c.hidden=true;if(ok.has(o.engine+'|'+o.style)){c.textContent=o.name;const idx=realEls.findIndex(r=>r.name===o.name);if(idx>=0){c.onclick=()=>{manual=true;jumpReal(idx);};try{c.addEventListener('mouseenter',()=>cur2.classList.add('big'));c.addEventListener('mouseleave',()=>cur2.classList.remove('big'));}catch(e){}}
   }else{c.textContent=o.name+' ·生成中';c.classList.add('pend');}
@@ -297,6 +297,7 @@ export default function BrandPromoHome() {
             </div>
           </div>
           <div className="rs-prog" id="rsProg"><span>滚动</span><i className="on" /><i /><i /><i /><i /></div>
+          <div className="rs-hint">✦ 到引擎成品了 · 点下面任意风格标签，一键切换查看全部风格</div>
           <div className="chips" id="chips" />
           <div className="rs-cur">当前：<b id="curName">文字材料</b></div>
         </div>
