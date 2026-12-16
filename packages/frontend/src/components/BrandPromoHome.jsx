@@ -1,11 +1,11 @@
 'use client';
 
 /**
- * 品牌宣传首页（/）
- * 移植自 designs/decksmith-brand-concept/apple-promo.html：
- * 文字材料 → 普通 PPT → 20 张真实引擎页（18 种 v6 风格 + guizang 两种），
- * 切换对齐 PowerPoint「平滑(Morph)」语义：同名对象跨页插值位置/大小/颜色。
- * 引擎页数据在 public/home/engine-pages.json（由真实引擎产物固化而来）。
+ * 品牌宣传首页（/）——移植自 decksmithpower-fixed-v2.html（2026-12-16 整改版）
+ * 文字材料 → 普通 PPT → 20 张真实引擎页（18 种 v6 风格 + guizang 两种）。
+ * 滚动带 4 段为「滚动位置逐帧驱动」的形变（scrub）；点标签直达为自动动画。
+ * 配对对齐 PowerPoint 平滑(Morph)语义：锚点/同文优先，秩序补配严格收紧。
+ * 引擎页数据在 public/home/engine-pages.json（真实引擎产物，DeckSmithPower 口径）。
  */
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -15,7 +15,7 @@ import { LoginModal } from '@/components/AuthModals';
 import AppVersion from '@/components/AppVersion';
 import './brand-promo.css';
 
-// 模块级缓存：同一次会话只拉一次 1.1MB 引擎页数据
+// 模块级缓存：同一次会话只拉一次引擎页数据
 let pagesPromise = null;
 function loadPages() {
   if (!pagesPromise) {
@@ -27,399 +27,196 @@ function loadPages() {
 }
 
 /* ============================================================
-   Morph 引擎（移植自原型，作用域限定在 root 内）
+   舞台引擎（作用域限定在 root 内；StrictMode 双挂载幂等）
    ============================================================ */
 function initPromo(root, pages) {
-  const q = (id) => root.querySelector('#' + id);
-  const ARI = "Arial,'Microsoft YaHei',sans-serif";
-  const slide = q('slide'), badge = q('badge');
-  const layerMd = q('layerMd'), layerCrude = q('layerCrude');
-  const chips = q('chips'), curName = q('curName'), rsProg = [...root.querySelectorAll('#rsProg i')];
-  const SPRING = 'cubic-bezier(.25,.1,.25,1)';
+  let alive = true;
+  const AC = new AbortController();
+  root.querySelectorAll('#layerCrude,#chips,#mdDoc').forEach((e) => { e.innerHTML = ''; });
+  root.querySelectorAll('.slide svg.layer,.slide img.layer,#ghosts').forEach((e) => e.remove());
 
-  // StrictMode 双挂载幂等：先清空动态容器
-  layerCrude.innerHTML = '';
-  chips.innerHTML = '';
-  q('mdDoc').innerHTML = '';
-  slide.querySelectorAll('svg.layer,img.layer,#ghosts').forEach((e) => e.remove());
+  const MONO="ui-monospace,'SFMono-Regular',Menlo,monospace";const ARI="Arial,'Microsoft YaHei',sans-serif";const slide=root.querySelector('#slide'),badge=root.querySelector('#badge');const layerMd=root.querySelector('#layerMd'),layerCrude=root.querySelector('#layerCrude');const chips=root.querySelector('#chips'),curName=root.querySelector('#curName'),rsProg=[...root.querySelectorAll('#rsProg i')];const SPRING='cubic-bezier(.25,.1,.25,1)';const nodes=[
+   {id:'k',text:'DeckSmithPower · 产品能力总览'},
+   {id:'pg',text:'01 / 01'},
+   {id:'t',text:'把资料变成能直接改的演示'},
+   {id:'s',text:'喂给它一份资料或一个主题，它产出能在 PowerPoint 里逐框编辑的真演示。'},
+   {id:'b1',text:'01 它解决什么'},
+   {id:'p1',text:'大多数人做 PPT，时间没花在“讲什么”，而花在“排版、对齐、配色、找图标”。DeckSmithPower 把这段机械劳动交给引擎：你只管给料，它负责把内容长成能上台演示的样子。'},
+   {id:'th1',text:'环节'},{id:'th2',text:'传统做法'},{id:'th3',text:'用 DeckSmithPower'},
+   {id:'r1a',text:'起稿'},{id:'r1b',text:'对着空白页发呆'},{id:'r1c',text:'丢一份文档 / 一个主题'},
+   {id:'r2a',text:'排版'},{id:'r2b',text:'手动对齐、调字号'},{id:'r2c',text:'引擎按风格自动成版'},
+   {id:'r3a',text:'出片'},{id:'r3b',text:'只能导出图片页'},{id:'r3c',text:'导出可逐框编辑的 .pptx'},
+   {id:'r4a',text:'改稿'},{id:'r4b',text:'推翻重来'},{id:'r4c',text:'逐页改、对话改稿'},
+   {id:'b2',text:'02 核心能力'},
+   {id:'h21',text:'2.1 真 PPTX，逐框可编辑'},
+   {id:'q21',text:'产出不是“截图拼成的伪 PPT”，而是文本框、形状、图表都在的原生 .pptx，打开 PowerPoint 就能改字、挪框、换色。'},
+   {id:'h22',text:'2.2 18 套视觉风格 × 8 种画幅 × 5 种叙事'},
+   {id:'q22',text:'同一份大纲，可一键切换成不同长相：'},
+   {id:'c1',text:'企业 / 产品：瑞士极简、柔和圆角、玻璃拟态、深色科技、蓝图'},
+   {id:'c2',text:'编辑 / 出版：编辑出版、摄影编辑、数据新闻、粗野主义'},
+   {id:'c3',text:'表现 / 印刷：孟菲斯、小刊、复古海报、剪纸、手绘笔记、墨迹笔记、黑板、水墨、像素风'},
+   {id:'h23',text:'2.3 两种产物形态'},
+   {id:'q23',text:'1.原生 .pptx ——交给 PowerPoint / Keynote 继续编辑、放映。'},
+   {id:'q23b',text:'2.单文件网页 PPT ——一个 HTML，双击即离线放映，自带翻页与演讲者模式。'},
+   {id:'h24',text:'2.4 改得动、退得回'},
+   {id:'q24',text:'逐页重排，不影响其它页；用一句话对话改稿（“这页数据换成季度对比”）。'},
+   {id:'b3',text:'03 它怎么工作'},
+   {id:'st1',text:'① 解析为结构化大纲（Markdown 草稿）'},
+   {id:'st2',text:'② 选定风格 / 画幅 / 叙事模式'},
+   {id:'st3',text:'③ 逐页生成矢量版面，导出 .pptx / 网页 PPT'},
+   {id:'fl1',text:'资料 / 主题'},{id:'fl2',text:'草稿大纲'},{id:'fl3',text:'排版成页'},{id:'fl4',text:'可编辑演示'},
+   {id:'b4',text:'04 为什么可信'},
+   {id:'p41',text:'产出即所见：网页预览与导出的 .pptx 是同一份版面，不存在“预览好看、导出走样”。'},
+   {id:'p42',text:'过程透明：每一步有日志，哪页怎么来的，查得到。'},
+   {id:'p43',text:'数据可控：本地部署，资料与产物都留在你自己的机器上。'},
+   {id:'ft',text:'本页为 DeckSmithPower 官方首页的演示样本，由产品自述生成。'}
 
-  /* 普通PPT：老实贴内容、默认审美（手工"之前"态，非引擎产出） */
-  const nodes = [
-    { id: 'k', text: 'DeckSmithPPT · 产品能力总览' },
-    { id: 'pg', text: '01 / 06' },
-    { id: 't', text: '把资料变成能直接改的演示' },
-    { id: 's', text: '喂一份文档，或一个主题。产出可在 PowerPoint 里逐框编辑的真 PPTX，也能一键翻页的网页演示。' },
-    { id: 'b1', text: '01  真 PPTX · 逐框可编辑' }, { id: 'b2', text: '02  18 套视觉风格' }, { id: 'b3', text: '03  预览即所得 · 导出不变样' }, { id: 'b4', text: '04  横版竖版 · 一键适配' },
-    { id: 'kv1', text: '18' }, { id: 'kl1', text: '视觉风格' }, { id: 'kv2', text: '8' }, { id: 'kl2', text: '画幅尺寸' }, { id: 'kv3', text: '5' }, { id: 'kl3', text: '叙事模式 · 含 auto' }, { id: 'kv4', text: '2' }, { id: 'kl4', text: '产物形态' },
-    { id: 'ct', text: '风格分布（按类别）' },
-    { id: 'bar1', text: '' }, { id: 'bar2', text: '' }, { id: 'bar3', text: '' },
-    { id: 'bl1', text: '企业/产品 5' }, { id: 'bl2', text: '编辑/出版 4' }, { id: 'bl3', text: '表现/印刷 9' },
-    { id: 'ft', text: 'DeckSmithPPT — 把内容变成演示文稿' },
   ];
-  const C = {
-    k: "left:5%;top:5%;font-size:1.4cqw;color:#808080;font-family:" + ARI,
-    pg: "left:72%;top:5%;font-size:1.4cqw;color:#808080;font-family:" + ARI,
-    t: "left:5%;top:11%;font-size:3.6cqw;font-weight:700;color:#000;font-family:" + ARI + ";letter-spacing:0",
-    s: "left:5%;top:21%;font-size:1.7cqw;color:#333;font-family:" + ARI + ";max-width:62%;line-height:1.4",
-    b1: "left:5%;top:32%;font-size:1.6cqw;color:#333;font-family:" + ARI,
-    b2: "left:5%;top:37.5%;font-size:1.6cqw;color:#333;font-family:" + ARI,
-    b3: "left:5%;top:43%;font-size:1.6cqw;color:#333;font-family:" + ARI,
-    b4: "left:5%;top:48.5%;font-size:1.6cqw;color:#333;font-family:" + ARI,
-    kv1: "left:5%;top:57%;font-size:2.6cqw;font-weight:700;color:#4472c4;font-family:" + ARI,
-    kv2: "left:26%;top:57%;font-size:2.6cqw;font-weight:700;color:#4472c4;font-family:" + ARI,
-    kv3: "left:47%;top:57%;font-size:2.6cqw;font-weight:700;color:#4472c4;font-family:" + ARI,
-    kv4: "left:68%;top:57%;font-size:2.6cqw;font-weight:700;color:#4472c4;font-family:" + ARI,
-    kl1: "left:5%;top:64.5%;font-size:1.3cqw;color:#666;font-family:" + ARI,
-    kl2: "left:26%;top:64.5%;font-size:1.3cqw;color:#666;font-family:" + ARI,
-    kl3: "left:47%;top:64.5%;font-size:1.3cqw;color:#666;font-family:" + ARI,
-    kl4: "left:68%;top:64.5%;font-size:1.3cqw;color:#666;font-family:" + ARI,
-    ct: "left:5%;top:71%;font-size:1.4cqw;color:#333;font-family:" + ARI,
-    bar1: "left:6%;top:75%;width:4%;height:8%;background:#4472c4;border-radius:0;opacity:1",
-    bar2: "left:14%;top:75%;width:4%;height:10%;background:#4472c4;border-radius:0;opacity:1",
-    bar3: "left:22%;top:75%;width:4%;height:6%;background:#4472c4;border-radius:0;opacity:1",
-    bl1: "left:5%;top:86.5%;width:6%;text-align:center;font-size:1cqw;color:#666;font-family:" + ARI,
-    bl2: "left:13%;top:86.5%;width:6%;text-align:center;font-size:1cqw;color:#666;font-family:" + ARI,
-    bl3: "left:21%;top:86.5%;width:6%;text-align:center;font-size:1cqw;color:#666;font-family:" + ARI,
-    ft: "left:5%;top:94%;font-size:1.1cqw;color:#9a9a9a;font-family:" + ARI,
+  const C={
+   k:"left:5%;top:4%;font-size:1.3cqw;color:#808080;font-family:"+ARI,
+   pg:"left:86%;top:4%;font-size:1.3cqw;color:#808080;font-family:"+ARI,
+   t:"left:5%;top:9%;font-size:3.2cqw;font-weight:700;color:#000;font-family:"+ARI+";letter-spacing:0",
+   s:"left:5%;top:17.5%;font-size:1.6cqw;color:#333;font-family:"+ARI+";max-width:78%;line-height:1.4",
+   b1:"left:5%;top:26%;font-size:1.6cqw;font-weight:700;color:#000;font-family:"+ARI,
+   p1:"left:5%;top:30%;font-size:1.2cqw;color:#555;font-family:;white-space:normal"+ARI+";width:40%;line-height:1.45",
+   th1:"left:5%;top:44%;font-size:1.3cqw;color:#777;font-weight:700;font-family:"+ARI,
+   th2:"left:18%;top:44%;font-size:1.3cqw;color:#777;font-weight:700;font-family:"+ARI,
+   th3:"left:33%;top:44%;font-size:1.3cqw;color:#777;font-weight:700;font-family:"+ARI,
+   r1a:"left:5%;top:47.5%;font-size:1.3cqw;color:#4472c4;font-family:"+ARI,
+   r1b:"left:18%;top:47.5%;font-size:1.3cqw;color:#444;font-family:"+ARI,
+   r1c:"left:33%;top:47.5%;font-size:1.3cqw;color:#444;font-family:"+ARI,
+   r2a:"left:5%;top:51%;font-size:1.3cqw;color:#4472c4;font-family:"+ARI,
+   r2b:"left:18%;top:51%;font-size:1.3cqw;color:#444;font-family:"+ARI,
+   r2c:"left:33%;top:51%;font-size:1.3cqw;color:#444;font-family:"+ARI,
+   r3a:"left:5%;top:54.5%;font-size:1.3cqw;color:#4472c4;font-family:"+ARI,
+   r3b:"left:18%;top:54.5%;font-size:1.3cqw;color:#444;font-family:"+ARI,
+   r3c:"left:33%;top:54.5%;font-size:1.3cqw;color:#444;font-family:"+ARI,
+   r4a:"left:5%;top:58%;font-size:1.3cqw;color:#4472c4;font-family:"+ARI,
+   r4b:"left:18%;top:58%;font-size:1.3cqw;color:#444;font-family:"+ARI,
+   r4c:"left:33%;top:58%;font-size:1.3cqw;color:#444;font-family:"+ARI,
+   b2:"left:50%;top:26%;font-size:1.6cqw;font-weight:700;color:#000;font-family:"+ARI,
+   h21:"left:50%;top:30%;font-size:1.4cqw;font-weight:700;color:#333;font-family:"+ARI,
+   q21:"left:50%;top:33.5%;font-size:1.15cqw;color:#555;font-family:;white-space:normal"+ARI+";width:44%;line-height:1.45",
+   h22:"left:50%;top:44%;font-size:1.4cqw;font-weight:700;color:#333;font-family:"+ARI,
+   q22:"left:50%;top:47.5%;font-size:1.2cqw;color:#555;font-family:"+ARI,
+   c1:"left:50%;top:50.5%;font-size:1.15cqw;color:#444;font-family:"+ARI,
+   c2:"left:50%;top:53.5%;font-size:1.15cqw;color:#444;font-family:"+ARI,
+   c3:"left:50%;top:56.5%;font-size:1.15cqw;color:#444;font-family:"+ARI,
+   h23:"left:50%;top:60.5%;font-size:1.4cqw;font-weight:700;color:#333;font-family:"+ARI,
+   q23:"left:50%;top:64%;font-size:1.15cqw;color:#444;font-family:"+ARI,
+   q23b:"left:50%;top:67%;font-size:1.15cqw;color:#444;font-family:"+ARI,
+   h24:"left:50%;top:71%;font-size:1.4cqw;font-weight:700;color:#333;font-family:"+ARI,
+   q24:"left:50%;top:74.5%;font-size:1.15cqw;color:#555;font-family:;white-space:normal"+ARI+";width:44%;line-height:1.45",
+   b3:"left:5%;top:63%;font-size:1.6cqw;font-weight:700;color:#000;font-family:"+ARI,
+   st1:"left:5%;top:67%;font-size:1.2cqw;color:#444;font-family:"+ARI,
+   st2:"left:5%;top:70%;font-size:1.2cqw;color:#444;font-family:"+ARI,
+   st3:"left:5%;top:73%;font-size:1.2cqw;color:#444;font-family:"+ARI,
+   fl1:"left:5%;top:77%;font-size:1.3cqw;color:#4472c4;font-family:"+ARI,
+   fl2:"left:16%;top:77%;font-size:1.3cqw;color:#4472c4;font-family:"+ARI,
+   fl3:"left:27%;top:77%;font-size:1.3cqw;color:#4472c4;font-family:"+ARI,
+   fl4:"left:38%;top:77%;font-size:1.3cqw;color:#4472c4;font-family:"+ARI,
+   b4:"left:5%;top:82%;font-size:1.6cqw;font-weight:700;color:#000;font-family:"+ARI,
+   p41:"left:5%;top:86%;font-size:1.2cqw;color:#555;font-family:;white-space:normal"+ARI+";width:44%;line-height:1.45",
+   p42:"left:5%;top:91.5%;font-size:1.2cqw;color:#555;font-family:"+ARI,
+   p43:"left:50%;top:91.5%;font-size:1.2cqw;color:#555;font-family:"+ARI,
+   ft:"left:5%;top:95.5%;font-size:1cqw;color:#9a9a9a;font-family:"+ARI
+
   };
-  nodes.forEach((n) => {
-    const el = document.createElement('div');
-    el.className = 'node'; el.id = 'n_' + n.id;
-    el.style.cssText = C[n.id]; el.textContent = n.text;
-    layerCrude.appendChild(el);
-  });
-
-  /* 文字材料：正式 Markdown 源文件 */
-  const mdSrc = [
-    ['h1', '# DeckSmithPPT · 产品能力总览'],
-    ['', ''],
-    ['q', '> 喂给它一份资料或一个主题，它产出能在 <span class="code">PowerPoint</span> 里逐框编辑的真演示。'],
-    ['', ''],
-    ['h2', '## 一、它解决什么'],
-    ['', ''],
-    ['tt', '| 环节 | 传统做法 | 用 DeckSmithPPT |'],
-    ['tt', '| --- | --- | --- |'],
-    ['tt', '| 起稿 | 对着空白页发呆 | 丢一份文档 / 一个主题 |'],
-    ['tt', '| 排版 | 手动对齐、调字号 | 引擎按风格自动成版 |'],
-    ['tt', '| 出片 | 只能导出图片页 | 导出可逐框编辑的 .pptx |'],
-    ['tt', '| 成稿 | 反复返工 | 预览即所得，导出不变样 |'],
-    ['', ''],
-    ['h2', '## 二、核心能力'],
-    ['', ''],
-    ['', '<span class="tk">-</span> <span class="strong">真 PPTX</span>，逐框可编辑'],
-    ['', '<span class="tk">-</span> <span class="strong">18 套视觉风格</span> × 8 种画幅 × 5 种叙事'],
-    ['', '<span class="tk">-</span> 两种产物：原生 <span class="code">.pptx</span> / 单文件网页 PPT'],
-    ['', '<span class="tk">-</span> 预览即所得，导出不变样'],
-    ['', ''],
-    ['h2', '## 三、它怎么工作'],
-    ['', ''],
-    ['q', '资料 → 结构化大纲 → 排版成页 → 可编辑演示'],
-  ];
-  q('mdDoc').innerHTML = mdSrc.map((r) => '<span class="ln ' + r[0] + '">' + (r[1] || '&nbsp;') + '</span>').join('');
-
-  let realEls = [], cur = -1, manual = false, morphToken = 0, curEl = null, ghostT = null;
-  const LMD = { el: layerMd, md: true, bg: '#fcfcfa' };
-  const LCR = { el: layerCrude, crude: true, bg: '#ffffff' };
-
-  const norm = (t) => (t || '').replace(/[\s·，,、。：:;；!！?？()（）"'「」『』—\-]/g, '').toLowerCase();
-  const stripMd = (t) => (t || '').replace(/[|#>*`]+/g, ' ').replace(/^\s*[-—]+\s*/, '');
-
-  const slideRect = () => slide.getBoundingClientRect();
-
-  /* 收集一层可形变对象（舞台坐标 px） */
-  function harvest(L) {
-    const sr = slideRect(), items = [];
-    if (L.img) return null;
-    let els;
-    if (L.svg) els = [...L.el.querySelectorAll('text,rect')];
-    else if (L.md) els = [...L.el.querySelectorAll('.ln')];
-    else els = [...L.el.querySelectorAll('.node')];
-    els.forEach((el) => {
-      const tag = el.tagName.toLowerCase();
-      if (L.svg && el.dataset && el.dataset.pptxRole === 'background') return;
-      const r = el.getBoundingClientRect();
-      if (r.width < 3 && r.height < 3) return;
-      if (L.svg && tag === 'rect' && (r.width < 6 || r.height < 6)) return;
-      const cs = getComputedStyle(el);
-      items.push({
-        el, svg: L.svg, k: L.svg ? L.el.getBoundingClientRect().width / 1280 : 1,
-        kind: L.svg ? tag : 'dom',
-        text: norm(L.md ? stripMd(el.textContent) : el.textContent),
-        px: { x: r.left - sr.left, y: r.top - sr.top, w: r.width, h: r.height },
-        fontPx: parseFloat(cs.fontSize) || 12, fill: L.svg ? cs.fill : cs.color,
-      });
-    });
-    return items;
+  const E={};nodes.forEach(n=>{const el=document.createElement('div');el.className='node';el.id='n_'+n.id;el.style.cssText=C[n.id];el.textContent=n.text;el.dataset.m=n.text.replace(/[\s\u00b7\uff0c,\u3001\u3002\uff1a:;\uff1b!\uff01?\uff1f()\uff08\uff09\"'\u300c\u300d\u300e\u300f\u2014\-]/g,'').toLowerCase();layerCrude.appendChild(el);E[n.id]=el;});const mdSrc=[
+   ['h1','# DeckSmithPower · 产品能力总览','decksmithpower产品能力总览'],
+   ['',''],
+   ['q','> 喂给它一份资料或一个主题，它产出能在 <span class="code">PowerPoint</span> 里逐框编辑的真演示。','喂给它一份资料或一个主题它产出能在powerpoint里逐框编辑的真演示'],
+   ['',''],
+   ['h2','## 01 它解决什么','01它解决什么'],
+   ['',''],
+   ['tt','| 环节 | 传统做法 | 用 DeckSmithPower |',''],
+   ['tt','| --- | --- | --- |',''],
+   ['tt','| 起稿 | 对着空白页发呆 | 丢一份文档 / 一个主题 |','起稿'],
+   ['tt','| 排版 | 手动对齐、调字号 | 引擎按风格自动成版 |','排版'],
+   ['tt','| 出片 | 只能导出图片页 | 导出可逐框编辑的 .pptx |','出片'],
+   ['tt','| 改稿 | 推翻重来 | 逐页改、对话改稿 |','改稿'],
+   ['',''],
+   ['h2','## 02 核心能力','02核心能力'],
+   ['',''],
+   ['','<span class="tk">-</span> <span class="strong">2.1 真 PPTX</span>，逐框可编辑','21真pptx逐框可编辑'],
+   ['','<span class="tk">-</span> <span class="strong">2.2 18 套视觉风格 × 8 种画幅 × 5 种叙事</span>','2218套视觉风格×8种画幅×5种叙事'],
+   ['','<span class="tk">-</span> 2.3 两种产物形态：原生 <span class="code">.pptx</span> / 单文件网页 PPT','23两种产物形态'],
+   ['','<span class="tk">-</span> 2.4 改得动、退得回','24改得动退得回'],
+   ['',''],
+   ['h2','## 03 它怎么工作','03它怎么工作'],
+   ['',''],
+   ['q','资料 / 主题 → 草稿大纲 → 排版成页 → 可编辑演示','资料/主题'],
+   ['',''],
+   ['h2','## 04 为什么可信','04为什么可信'],
+   ['',''],
+   ['','<span class="tk">-</span> 预览即所得，导出不变样','产出即所见网页预览与导出的pptx是同一份版面不存在预览好看导出走样'],
+  ];root.querySelector('#mdDoc').innerHTML=mdSrc.map(r=>'<span class="ln '+r[0]+'"'+(r[2]?' data-m="'+r[2]+'"':'')+'>'+(r[1]||'&nbsp;')+'</span>').join('');const norm=t=>(t||'').replace(/[\s·，,、。：:;；!！?？()（）"'「」『』—\-]/g,'').toLowerCase();const stripMd=t=>(t||'').replace(/[|#>*`]+/g,' ').replace(/^\s*[-—]+\s*/,'');let realEls=[],cur=-1,manual=false,morphToken=0,curEl=null,ghostT=null;const LMD={el:layerMd,md:true,bg:'#fcfcfa'};const LCR={el:layerCrude,crude:true,bg:'#ffffff'};function slideRect(){return slide.getBoundingClientRect();}
+  function harvest(L){const sr=slideRect(),items=[];if(L.img)return null;let els;if(L.svg)els=[...L.el.querySelectorAll('text,rect')];else if(L.md)els=[...L.el.querySelectorAll('.ln')];else els=[...L.el.querySelectorAll('.node')];els.forEach(el=>{const tag=el.tagName.toLowerCase();if(L.svg&&el.dataset&&el.dataset.pptxRole==='background')return;const r=el.getBoundingClientRect();if(r.width<3&&r.height<3)return;if(L.svg&&tag==='rect'&&(r.width<6||r.height<6))return;const cs=getComputedStyle(el);items.push({key:el.dataset?el.dataset.m||null:null,el,svg:L.svg,k:L.svg?L.el.getBoundingClientRect().width/1280:1,kind:L.svg?tag:'dom',text:norm(L.md?stripMd(el.textContent):el.textContent),px:{x:r.left-sr.left,y:r.top-sr.top,w:r.width,h:r.height},fontPx:parseFloat(cs.fontSize)||12,fill:L.svg?cs.fill:cs.color});});return items;}
+  function matchPairs(A,B){const pairs=[],usedA=new Set(),usedB=new Set();const byKey=new Map();
+  B.forEach(b=>{if(!b.key)return;let arr=byKey.get(b.key);if(!arr){arr=[];byKey.set(b.key,arr);}arr.push(b);});
+  A.forEach(a=>{if(!a.key)return;const arr=byKey.get(a.key);if(!arr)return;for(const b of arr){if(!usedB.has(b)){usedB.add(b);usedA.add(a);pairs.push({a,b,src:'锚点'});break;}}});
+  const byText=new Map();B.forEach((b,i)=>{if(!b.text)return;let arr=byText.get(b.text);if(!arr){arr=[];byText.set(b.text,arr);}arr.push(i);});A.forEach(a=>{if(!a.text||usedA.has(a))return;const arr=byText.get(a.text);if(!arr)return;for(let t=0;t<arr.length;t++){const i=arr[t];if(!usedB.has(i)){usedB.add(i);usedA.add(a);pairs.push({a,b:B[i],src:'同文'});break;}}
+  });A.forEach(a=>{if(usedA.has(a)||!a.text||a.text.length<6)return;for(let i=0;i<B.length;i++){if(usedB.has(i))continue;const t=B[i].text;if(!t||t.length<6)continue;const fr=Math.max(a.fontPx,B[i].fontPx)/Math.max(1,Math.min(a.fontPx,B[i].fontPx));if(fr>3)continue;if(t.includes(a.text)||a.text.includes(t)){usedB.add(i);usedA.add(a);pairs.push({a,b:B[i],src:'包含'});break;}
   }
+  });const ra=A.filter(a=>!usedA.has(a)).sort((x,y)=>(y.fontPx-x.fontPx)||(x.px.y-y.px.y));const rb=B.map((b,i)=>({b,i})).filter(o=>!usedB.has(o.i)).sort((x,y)=>(y.b.fontPx-x.b.fontPx)||(x.b.px.y-y.b.px.y));ra.forEach(a=>{if(usedA.has(a))return;for(const o of rb){if(usedB.has(o.i)||o.b.kind!==a.kind)continue;const la=a.text?a.text.length:0,lb=o.b.text?o.b.text.length:0;if(la<6||lb<6)continue;if(Math.min(la,lb)<0.4*Math.max(la,lb))continue;const fr=Math.max(a.fontPx,o.b.fontPx)/Math.max(1,Math.min(a.fontPx,o.b.fontPx));if(fr>1.5)continue;const vc=Math.abs((a.px.y+a.px.h/2)-(o.b.px.y+o.b.px.h/2));if(vc>slideRect().height*0.15)continue;usedB.add(o.i);usedA.add(a);pairs.push({a,b:o.b,src:'秩序'});break;}
+  });return pairs;}
+  function ghostsLayer(){let g=root.querySelector('#ghosts');if(!g){g=document.createElement('div');g.id='ghosts';slide.appendChild(g);}
+  return g;}
+  function clearGhosts(){if(ghostT){clearTimeout(ghostT);ghostT=null;}
+  const g=root.querySelector('#ghosts');if(g)g.innerHTML='';}
+  function launchGhosts(prevL,nextL,pairs){clearGhosts();const token=++morphToken;const g=ghostsLayer();const gs=document.createElementNS('http://www.w3.org/2000/svg','svg');gs.setAttribute('viewBox','0 0 1280 720');gs.setAttribute('preserveAspectRatio','none');const gd=document.createElement('div');g.appendChild(gs);g.appendChild(gd);pairs.forEach(p=>{const a=p.a,b=p.b;const dx=(b.px.x+b.px.w/2)-(a.px.x+a.px.w/2);const dy=(b.px.y+b.px.h/2)-(a.px.y+a.px.h/2);if(a.svg){const c=a.el.cloneNode(true);const isText=a.el.tagName.toLowerCase()==='text';const sx=isText?Math.min(8,Math.max(.05,b.fontPx/a.fontPx)):Math.min(8,Math.max(.05,b.px.w/Math.max(a.px.w,1)));const sy=isText?sx:Math.min(8,Math.max(.05,b.px.h/Math.max(a.px.h,1)));c.style.transformBox='fill-box';c.style.transformOrigin='50% 50%';c.style.transition='transform .6s '+SPRING+', fill .4s, opacity .18s ease .34s';gs.appendChild(c);c.getBoundingClientRect();c.style.transform=`translate(${dx/a.k}px,${dy/a.k}px) scale(${sx},${sy})`;c.style.opacity='0';if(b.fill&&b.fill!==a.fill)c.style.fill=b.fill;}else{const c=a.el.cloneNode(true);c.classList.add('ghost-dom');c.style.left=a.px.x+'px';c.style.top=a.px.y+'px';c.style.width=a.px.w+'px';c.style.height=a.px.h+'px';let s=Math.min(4,Math.max(.25,b.fontPx/a.fontPx));if(!(s>0))s=1;c.style.transformOrigin='50% 50%';c.style.transition='transform .6s '+SPRING+', color .4s, opacity .18s ease .34s';gd.appendChild(c);c.getBoundingClientRect();c.style.transform=`translate(${dx}px,${dy}px) scale(${s})`;c.style.opacity='0';if(b.fill&&b.fill!==a.fill)c.style.color=b.fill;}
+  });ghostT=setTimeout(()=>{if(token===morphToken)clearGhosts();},700);}
+  function morphTo(prevL,nextL){clearGhosts();const A=harvest(prevL),B=harvest(nextL);let pairs=(A&&B)?matchPairs(A,B):[];if(pairs.length){pairs=pairs.map(p=>({p,score:p.a.fontPx*3+Math.sqrt(p.a.px.w*p.a.px.h)}))
+  .sort((x,y)=>y.score-x.score).slice(0,14).map(o=>o.p);}
+  if(nextL.bg){slide.style.background=nextL.bg;}
+  nextL.el.classList.add('on');if(prevL!==nextL)prevL.el.classList.remove('on');if(pairs.length>=3)launchGhosts(prevL,nextL,pairs);}
+  function setStage(name){badge.textContent=name;curName.textContent=name;[...chips.children].forEach(c=>{const on=c.dataset.name===name;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on?'true':'false');if(on&&c.parentElement.scrollWidth>c.parentElement.clientWidth){c.parentElement.scrollTo({left:c.offsetLeft-c.parentElement.clientWidth/2+c.offsetWidth/2,behavior:'smooth'});}});}
+  const STYLES18=[['swiss-minimal','瑞士极简'],['soft-rounded','柔和圆角'],['glassmorphism','玻璃拟态'],['dark-tech','深色科技'],['blueprint','蓝图'],['editorial','编辑出版'],['photo-editorial','摄影编辑'],['data-journalism','数据新闻'],['brutalist','粗野主义'],['memphis','孟菲斯'],['zine','小刊'],['vintage-poster','复古海报'],['paper-cut','剪纸'],['sketch-notes','手绘笔记'],['ink-notes','墨迹笔记'],['chalkboard','黑板'],['ink-wash','水墨'],['pixel-art','像素风']];const GZ=[['swiss','瑞士国际主义（guizang）'],['magazine','电子杂志（guizang）']];function buildChips(m){chips.innerHTML='';const ok=new Set(m.map(e=>e.engine+'|'+e.style));const list=STYLES18.map(a=>({engine:'ppt_master_v6',style:a[0],name:a[1]}))
+  .concat(GZ.map(a=>({engine:'guizang_ppt',style:a[0],name:a[1]})));list.forEach(o=>{const c=document.createElement('button');c.type='button';c.className='chip';c.dataset.name=o.name;if(o.name==='玻璃拟态')c.hidden=true;if(ok.has(o.engine+'|'+o.style)){c.textContent=o.name;const idx=realEls.findIndex(r=>r.name===o.name);if(idx>=0){c.onclick=()=>{manual=true;jumpReal(idx);};try{c.addEventListener('mouseenter',()=>cur2.classList.add('big'));c.addEventListener('mouseleave',()=>cur2.classList.remove('big'));}catch(e){}}
+  }else{c.textContent=o.name+' ·生成中';c.classList.add('pend');}
+  chips.appendChild(c);});}
+  function render(m){killScrub();realEls=[LMD,LCR];const Ls=[];slide.querySelectorAll('svg.layer,img.layer').forEach(e=>e.remove());m.forEach(e=>{let L=null;if(e.svg){const pfx=(e.style||e.name||'p').replace(/[^a-zA-Z0-9_-]/g,'')+'-';const txt=e.svg
+  .replace(/\bid="/g,'id="'+pfx)
+  .replace(/url\(#/g,'url(#'+pfx)
+  .replace(/href="#/g,'href="#'+pfx);const doc=new DOMParser().parseFromString(txt,'image/svg+xml');const sv=doc.documentElement;if(sv.nodeName.toLowerCase()!=='svg'||sv.querySelector('parsererror'))return;if(!sv.getAttribute('viewBox'))return;sv.setAttribute('role','img');sv.setAttribute('aria-label',(e.name||'演示')+' 风格的产品能力总览示例页');sv.classList.add('layer');sv.removeAttribute('width');sv.removeAttribute('height');const bgEl=sv.querySelector('[data-pptx-role="background"]')||sv.querySelector('rect');L={el:sv,svg:true,name:e.name,bg:bgEl?bgEl.getAttribute('fill'):'#ffffff'};}else if(e.dataUrl){const img=document.createElement('img');img.className='layer';img.src=e.dataUrl;img.alt=e.name;L={el:img,img:true,name:e.name,bg:'#000000'};}
+  if(L){Ls.push(L);}
+  });const orderOf=n=>{const i=STYLES18.findIndex(a=>a[1]===n);if(i>=0)return i;const j=GZ.findIndex(a=>a[1]===n);return j>=0?100+j:999;};Ls.sort((x,y)=>orderOf(x.name)-orderOf(y.name));Ls.forEach(L=>{slide.appendChild(L.el);realEls.push(L);});buildChips(m);cur=-1;curEl=LMD;setStage('文字材料');upd();}
+  function jumpReal(idx){const L=realEls[idx];if(!L||L===LMD||L===LCR)return;killScrub();cur=idx;if(L!==curEl){morphTo(curEl,L);curEl=L;}
+  setStage(L.name);rsProg.forEach((p,j)=>p.classList.toggle('on',j===Math.min(idx,rsProg.length-1)));}
+  const restyle=root.querySelector('#style');/* ===== 滚动带：滚动位置逐帧驱动形变（scrub）。点标签直达仍是自动动画 ===== */
+  const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let scrub=null;
+  function parseColor(c){if(!c)return null;c=(''+c).trim();if(c[0]==='#'){let h=c.slice(1);if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];const n=parseInt(h,16);return isNaN(n)?null:[n>>16&255,n>>8&255,n&255];}const m=c.match(/rgba?\(([^)]+)\)/);if(m){const p=m[1].split(/[,\s/]+/).filter(x=>x!=='').map(parseFloat);return[p[0]|0,p[1]|0,p[2]|0];}return null;}
+  function lerpColor(a,b,t){const A=parseColor(a),B=parseColor(b);if(!A||!B)return t<.5?a:b;return 'rgb('+Math.round(A[0]+(B[0]-A[0])*t)+','+Math.round(A[1]+(B[1]-A[1])*t)+','+Math.round(A[2]+(B[2]-A[2])*t)+')';}
+  function buildScrub(k){if(cur!==k)commitScrub(k);const prevL=realEls[k],nextL=realEls[k+1];if(!prevL||!nextL)return null;const A=harvest(prevL),B=harvest(nextL);let pairs=(A&&B)?matchPairs(A,B):[];if(pairs.length){pairs=pairs.map(p=>({p,score:p.a.fontPx*3+Math.sqrt(p.a.px.w*p.a.px.h)})).sort((x,y)=>y.score-x.score).slice(0,24).map(o=>o.p);}
+  const g=ghostsLayer();const gs=document.createElementNS('http://www.w3.org/2000/svg','svg');gs.setAttribute('viewBox','0 0 1280 720');gs.setAttribute('preserveAspectRatio','none');const gd=document.createElement('div');g.appendChild(gs);g.appendChild(gd);const items=[];
+  pairs.forEach(p=>{const a=p.a,b=p.b;const dx=(b.px.x+b.px.w/2)-(a.px.x+a.px.w/2);const dy=(b.px.y+b.px.h/2)-(a.px.y+a.px.h/2);const c=a.el.cloneNode(true);
+  if(a.svg){const isText=a.el.tagName.toLowerCase()==='text';const sx=isText?Math.min(8,Math.max(.05,b.fontPx/a.fontPx)):Math.min(8,Math.max(.05,b.px.w/Math.max(a.px.w,1)));const sy=isText?sx:Math.min(8,Math.max(.05,b.px.h/Math.max(a.px.h,1)));c.style.transformBox='fill-box';c.style.transformOrigin='50% 50%';c.style.transition='none';gs.appendChild(c);items.push({c,svg:true,a,b,k:a.k,dx,dy,sx,sy});}else{c.classList.add('ghost-dom');c.style.left=a.px.x+'px';c.style.top=a.px.y+'px';c.style.width=a.px.w+'px';c.style.height=a.px.h+'px';let s=Math.min(4,Math.max(.25,b.fontPx/a.fontPx));if(!(s>0))s=1;c.style.transformOrigin='50% 50%';c.style.transition='none';gd.appendChild(c);items.push({c,svg:false,a,b,k:1,dx,dy,sx:s,sy:s});}});
+  prevL.el.style.transition='none';nextL.el.style.transition='none';
+  scrub={k,prevL,nextL,items,lastF:-1};return scrub;}
+  function paintScrub(f){if(!scrub)return;const e=f<=.12?0:f>=.88?1:(f-.12)/.76;if(e>=1){commitScrub(scrub.k+1);return;}if(e<=0&&f<=.12){if(scrub.lastF!==0){commitScrub(scrub.k);return;}}if(e===scrub.lastF)return;const half=e>0.5;if(scrub.passed!==half){scrub.passed=half;const idx=half?scrub.k+1:scrub.k;const L=realEls[idx];setStage(idx===0?'文字材料':idx===1?'普通 PPT':(L&&L.name||''));rsProg.forEach((e2,j)=>e2.classList.toggle('on',j===Math.min(idx,rsProg.length-1)));}scrub.lastF=e;const dis=e<.72?1:Math.max(0,1-(e-.72)/.28);
+  scrub.prevL.el.style.opacity=String(1-e);scrub.nextL.el.style.opacity=String(e);
+  slide.style.background=lerpColor(scrub.prevL.bg||'#fff',scrub.nextL.bg||'#fff',e);
+  scrub.items.forEach(it=>{const c=it.c;const sc=1+(it.sx-1)*e,scy=1+(it.sy-1)*e;const kk=it.svg?it.k:1;
+  c.style.transform='translate('+(it.dx*e/kk)+'px,'+(it.dy*e/kk)+'px) scale('+sc+','+scy+')';c.style.opacity=String(dis);
+  const fa=it.a.fill,fb=it.b.fill;if(fa&&fb&&fa!==fb){if(it.svg)c.style.fill=lerpColor(fa,fb,e);else c.style.color=lerpColor(fa,fb,e);}});}
+  function killScrub(){if(!scrub)return;const s=scrub;scrub=null;[s.prevL,s.nextL].forEach(L=>{if(L&&L.el){L.el.style.transition='';L.el.style.opacity='';}});clearGhosts();}
+  function commitScrub(i){killScrub();if(i<0||i>=realEls.length)return;cur=i;const L=realEls[i];L.el.classList.add('on');realEls.forEach(r=>{if(r!==L)r.el.classList.remove('on');});slide.style.background=L.bg||'#fff';curEl=L;setStage(i===0?'文字材料':i===1?'普通 PPT':(L.name||''));rsProg.forEach((e2,j)=>e2.classList.toggle('on',j===Math.min(i,rsProg.length-1)));}
+  function go(i){if(i===cur)return;commitScrub(i);}
+  function upd(){const r=restyle.getBoundingClientRect();const total=restyle.offsetHeight-innerHeight;if(total<=0)return;const p=Math.min(Math.max(-r.top/total,0),1);
+  if(RM){const step=Math.min(Math.floor(p*5),4);if(!manual&&step!==cur)go(step);return;}
+  if(manual){if(scrub){killScrub();commitScrub(cur);}return;}
+  if(p<=0){if(scrub)killScrub();if(cur!==0)commitScrub(0);return;}
+  if(p>=1){if(scrub)killScrub();if(cur!==4)commitScrub(4);return;}
+  const t=p*4;const k=Math.min(Math.floor(t),3);const f=Math.max(0,Math.min(1,t-k));
+  if(!scrub||scrub.k!==k){if(scrub)killScrub();buildScrub(k);}
+  if(!scrub)return;
+  if(f<=.001)commitScrub(k);else if(f>=.999)commitScrub(k+1);else paintScrub(f);}
 
-  /* 官方匹配：同名 1:1 → 包含匹配 → 同类型按 字号/位置 秩序补配 */
-  function matchPairs(A, B) {
-    const pairs = [], usedA = new Set(), usedB = new Set();
-    const byText = new Map();
-    B.forEach((b, i) => { if (!b.text) return; let arr = byText.get(b.text); if (!arr) { arr = []; byText.set(b.text, arr); } arr.push(i); });
-    A.forEach((a) => {
-      if (!a.text || usedA.has(a)) return;
-      const arr = byText.get(a.text); if (!arr) return;
-      for (let t = 0; t < arr.length; t++) {
-        const i = arr[t];
-        if (!usedB.has(i)) { usedB.add(i); usedA.add(a); pairs.push({ a, b: B[i] }); break; }
-      }
-    });
-    A.forEach((a) => {
-      if (usedA.has(a) || !a.text || a.text.length < 6) return;
-      for (let i = 0; i < B.length; i++) {
-        if (usedB.has(i)) continue; const t = B[i].text;
-        if (!t || t.length < 6) continue;
-        const fr = Math.max(a.fontPx, B[i].fontPx) / Math.max(1, Math.min(a.fontPx, B[i].fontPx));
-        if (fr > 3) continue;
-        if (t.includes(a.text) || a.text.includes(t)) { usedB.add(i); usedA.add(a); pairs.push({ a, b: B[i] }); break; }
-      }
-    });
-    const ra = A.filter((a) => !usedA.has(a)).sort((x, y) => (y.fontPx - x.fontPx) || (x.px.y - y.px.y));
-    const rb = B.map((b, i) => ({ b, i })).filter((o) => !usedB.has(o.i)).sort((x, y) => (y.b.fontPx - x.b.fontPx) || (x.b.px.y - y.b.px.y));
-    ra.forEach((a) => {
-      if (usedA.has(a)) return;
-      for (const o of rb) {
-        if (usedB.has(o.i) || o.b.kind !== a.kind) continue;
-        const la = a.text ? a.text.length : 0, lb = o.b.text ? o.b.text.length : 0;
-        if (la < 3 || lb < 3) continue;
-        if (Math.min(la, lb) < 0.4 * Math.max(la, lb)) continue;
-        const fr = Math.max(a.fontPx, o.b.fontPx) / Math.max(1, Math.min(a.fontPx, o.b.fontPx));
-        if (fr > 3) continue;
-        usedB.add(o.i); usedA.add(a); pairs.push({ a, b: o.b }); break;
-      }
-    });
-    return pairs;
-  }
-
-  /* 幽灵层：一次性克隆飞行 */
-  function ghostsLayer() {
-    let g = slide.querySelector('#ghosts');
-    if (!g) { g = document.createElement('div'); g.id = 'ghosts'; slide.appendChild(g); }
-    return g;
-  }
-  function clearGhosts() {
-    if (ghostT) { clearTimeout(ghostT); ghostT = null; }
-    const g = slide.querySelector('#ghosts');
-    if (g) g.innerHTML = '';
-  }
-  function launchGhosts(prevL, nextL, pairs) {
-    clearGhosts();
-    const token = ++morphToken;
-    const g = ghostsLayer();
-    const gs = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    gs.setAttribute('viewBox', '0 0 1280 720'); gs.setAttribute('preserveAspectRatio', 'none');
-    const gd = document.createElement('div');
-    g.appendChild(gs); g.appendChild(gd);
-    pairs.forEach((p) => {
-      const a = p.a, b = p.b;
-      const dx = (b.px.x + b.px.w / 2) - (a.px.x + a.px.w / 2);
-      const dy = (b.px.y + b.px.h / 2) - (a.px.y + a.px.h / 2);
-      if (a.svg) {
-        const c = a.el.cloneNode(true);
-        const isText = a.el.tagName.toLowerCase() === 'text';
-        const sx = isText ? Math.min(8, Math.max(.05, b.fontPx / a.fontPx)) : Math.min(8, Math.max(.05, b.px.w / Math.max(a.px.w, 1)));
-        const sy = isText ? sx : Math.min(8, Math.max(.05, b.px.h / Math.max(a.px.h, 1)));
-        c.style.transformBox = 'fill-box'; c.style.transformOrigin = '50% 50%';
-        c.style.transition = 'transform .85s ' + SPRING + ', fill .6s, opacity .32s ease .56s';
-        gs.appendChild(c);
-        c.getBoundingClientRect(); /* 强制起点 */
-        c.style.transform = `translate(${dx / a.k}px,${dy / a.k}px) scale(${sx},${sy})`;
-        c.style.opacity = '0'; /* 末段溶解：与新页元素无缝交接 */
-        if (b.fill && b.fill !== a.fill) c.style.fill = b.fill;
-      } else {
-        const c = a.el.cloneNode(true);
-        c.classList.add('ghost-dom');
-        c.style.left = a.px.x + 'px'; c.style.top = a.px.y + 'px';
-        c.style.width = a.px.w + 'px'; c.style.height = a.px.h + 'px';
-        let s = Math.min(4, Math.max(.25, b.fontPx / a.fontPx));
-        if (!(s > 0)) s = 1;
-        c.style.transformOrigin = '50% 50%';
-        c.style.transition = 'transform .85s ' + SPRING + ', color .6s, opacity .32s ease .56s';
-        gd.appendChild(c);
-        c.getBoundingClientRect();
-        c.style.transform = `translate(${dx}px,${dy}px) scale(${s})`;
-        c.style.opacity = '0';
-        if (b.fill && b.fill !== a.fill) c.style.color = b.fill;
-      }
-    });
-    ghostT = setTimeout(() => { if (token === morphToken) clearGhosts(); }, 950);
-  }
-
-  function morphTo(prevL, nextL) {
-    clearGhosts();
-    const A = harvest(prevL), B = harvest(nextL);
-    let pairs = (A && B) ? matchPairs(A, B) : [];
-    if (pairs.length) {
-      pairs = pairs.map((p) => ({ p, score: p.a.fontPx * 3 + Math.sqrt(p.a.px.w * p.a.px.h) }))
-        .sort((x, y) => y.score - x.score).slice(0, 14).map((o) => o.p);
-    }
-    if (nextL.bg) slide.style.background = nextL.bg;
-    nextL.el.classList.add('on');
-    if (prevL !== nextL) prevL.el.classList.remove('on');
-    if (pairs.length >= 3) launchGhosts(prevL, nextL, pairs);
-  }
-
-  function setStage(name) {
-    badge.textContent = name; curName.textContent = name;
-    [...chips.children].forEach((c) => c.classList.toggle('on', c.dataset.name === name));
-  }
-
-  const STYLES18 = [['swiss-minimal', '瑞士极简'], ['soft-rounded', '柔和圆角'], ['glassmorphism', '玻璃拟态'],
-    ['dark-tech', '深色科技'], ['blueprint', '蓝图'], ['editorial', '编辑出版'],
-    ['photo-editorial', '摄影编辑'], ['data-journalism', '数据新闻'], ['brutalist', '粗野主义'],
-    ['memphis', '孟菲斯'], ['zine', '小刊'], ['vintage-poster', '复古海报'],
-    ['paper-cut', '剪纸'], ['sketch-notes', '手绘笔记'], ['ink-notes', '墨迹笔记'],
-    ['chalkboard', '黑板'], ['ink-wash', '水墨'], ['pixel-art', '像素风']];
-  const GZ = [['swiss', '瑞士国际主义（guizang）'], ['magazine', '电子杂志（guizang）']];
-
-  function buildChips(m) {
-    chips.innerHTML = '';
-    const ok = new Set(m.map((e) => e.engine + '|' + e.style));
-    const list = STYLES18.map((a) => ({ engine: 'ppt_master_v6', style: a[0], name: a[1] }))
-      .concat(GZ.map((a) => ({ engine: 'guizang_ppt', style: a[0], name: a[1] })));
-    list.forEach((o) => {
-      const c = document.createElement('div'); c.className = 'chip'; c.dataset.name = o.name;
-      if (ok.has(o.engine + '|' + o.style)) {
-        c.textContent = o.name;
-        const idx = realEls.findIndex((r) => r.name === o.name);
-        if (idx >= 0) {
-          c.onclick = () => { manual = true; jumpReal(idx); };
-          const cur2 = root.querySelector('#cur');
-          if (cur2) {
-            c.addEventListener('mouseenter', () => cur2.classList.add('big'));
-            c.addEventListener('mouseleave', () => cur2.classList.remove('big'));
-          }
-        }
-      } else { c.textContent = o.name + ' ·生成中'; c.classList.add('pend'); }
-      chips.appendChild(c);
-    });
-  }
-
-  function render(m) {
-    realEls = [LMD, LCR];
-    const Ls = [];
-    slide.querySelectorAll('svg.layer,img.layer').forEach((e) => e.remove());
-    m.forEach((e) => {
-      let L = null;
-      if (e.svg) {
-        /* 内联防污染：每页 id / url(#) / href(#) 加专属前缀，避免同名渐变跨页顶替 */
-        const pfx = (e.style || e.name || 'p').replace(/[^a-zA-Z0-9_-]/g, '') + '-';
-        const txt = e.svg
-          .replace(/\bid="/g, 'id="' + pfx)
-          .replace(/url\(#/g, 'url(#' + pfx)
-          .replace(/href="#/g, 'href="#' + pfx);
-        const doc = new DOMParser().parseFromString(txt, 'image/svg+xml');
-        const sv = doc.documentElement;
-        if (sv.nodeName.toLowerCase() !== 'svg' || sv.querySelector('parsererror')) return;
-        if (!sv.getAttribute('viewBox')) return;
-        sv.classList.add('layer'); sv.removeAttribute('width'); sv.removeAttribute('height');
-        const bgEl = sv.querySelector('[data-pptx-role="background"]') || sv.querySelector('rect');
-        L = { el: sv, svg: true, name: e.name, bg: bgEl ? bgEl.getAttribute('fill') : '#ffffff' };
-      } else if (e.dataUrl) {
-        const img = document.createElement('img'); img.className = 'layer'; img.src = e.dataUrl; img.alt = e.name;
-        L = { el: img, img: true, name: e.name, bg: '#000000' };
-      }
-      if (L) Ls.push(L);
-    });
-    const orderOf = (n) => {
-      const i = STYLES18.findIndex((a) => a[1] === n); if (i >= 0) return i;
-      const j = GZ.findIndex((a) => a[1] === n); return j >= 0 ? 100 + j : 999;
-    };
-    Ls.sort((x, y) => orderOf(x.name) - orderOf(y.name));
-    Ls.forEach((L) => { slide.appendChild(L.el); realEls.push(L); });
-    buildChips(m); cur = -1; curEl = LMD; setStage('文字材料'); upd();
-  }
-
-  function jumpReal(idx) {
-    const L = realEls[idx]; if (!L || L === LMD || L === LCR) return;
-    cur = idx;
-    if (L !== curEl) { morphTo(curEl, L); curEl = L; }
-    setStage(L.name); rsProg.forEach((p) => p.classList.remove('on'));
-  }
-
-  /* 滚动驱动（滚动带：材料→普通→前3种风格；其余标签直达） */
-  const restyle = root.querySelector('#style');
-  function go(i) {
-    if (i === cur) return;
-    cur = i;
-    const s = realEls.slice(0, 5); const L = s[Math.min(i, s.length - 1)];
-    if (L !== curEl) { morphTo(curEl, L); curEl = L; }
-    setStage(i === 0 ? '文字材料' : i === 1 ? '普通 PPT' : (L.name || ''));
-    rsProg.forEach((e2, j) => e2.classList.toggle('on', j === Math.min(i, rsProg.length - 1)));
-  }
-  function upd() {
-    const r = restyle.getBoundingClientRect(); const total = restyle.offsetHeight - innerHeight;
-    const p = Math.min(Math.max(-r.top / total, 0), 1); const step = Math.min(Math.floor(p * 5), 4);
-    if (!manual && step !== cur) go(step);
-  }
-
-  render(pages);
-
-  /* 揭示动画 */
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) e.target.classList.add('in'); }), { threshold: .2 });
-  root.querySelectorAll('.reveal').forEach((el) => io.observe(el));
-
-  /* 首屏逐词浮现 */
-  const eq = q('eq'); const parts = ['材料', '×', 'AI', '=', '演示文件']; eq.textContent = '';
-  parts.forEach((p, i) => {
-    const s = document.createElement('span');
-    s.className = (p === '×' || p === '=') ? 'w op' : 'w';
-    s.textContent = p; s.style.animationDelay = (0.12 + i * 0.10) + 's';
-    eq.appendChild(s);
-  });
-
-  /* 光晕跟随 / 磁吸按钮 / 自定义光标 */
-  const spot = q('spot'), hero = root.querySelector('.hero');
-  const onHeroMove = (e) => { spot.style.background = `radial-gradient(600px circle at ${e.clientX}px ${e.clientY}px, var(--glow), transparent 55%)`; };
-  hero.addEventListener('mousemove', onHeroMove);
-
-  const magnetCleanups = [];
-  root.querySelectorAll('.magnet').forEach((el) => {
-    const mv = (e) => { const r = el.getBoundingClientRect(); el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .3}px,${(e.clientY - r.top - r.height / 2) * .35}px)`; };
-    const lv = () => { el.style.transition = 'transform .5s var(--spring)'; el.style.transform = ''; };
-    const en = () => { el.style.transition = ''; };
-    el.addEventListener('mousemove', mv); el.addEventListener('mouseleave', lv); el.addEventListener('mouseenter', en);
-    magnetCleanups.push(() => { el.removeEventListener('mousemove', mv); el.removeEventListener('mouseleave', lv); el.removeEventListener('mouseenter', en); });
-  });
-
-  const cur2 = q('cur');
-  let mx = innerWidth / 2, my = innerHeight / 2, cx = mx, cy = my, raf = 0, alive = true;
-  const onWinMove = (e) => { mx = e.clientX; my = e.clientY; };
-  addEventListener('mousemove', onWinMove);
-  (function loop() {
-    if (!alive) return;
-    cx += (mx - cx) * .18; cy += (my - cy) * .18;
-    cur2.style.transform = `translate(${cx}px,${cy}px) translate(-50%,-50%)`;
-    raf = requestAnimationFrame(loop);
-  })();
-  root.querySelectorAll('a,button,.chip').forEach((el) => {
-    el.addEventListener('mouseenter', () => cur2.classList.add('big'));
-    el.addEventListener('mouseleave', () => cur2.classList.remove('big'));
-  });
-
-  let lastY = scrollY;
-  const onScrollUpd = () => upd();
-  const onScrollManual = () => { if (Math.abs(scrollY - lastY) > 4) manual = false; lastY = scrollY; };
-  addEventListener('scroll', onScrollUpd, { passive: true });
-  addEventListener('resize', upd);
-  addEventListener('load', upd);
-  addEventListener('scroll', onScrollManual, { passive: true });
-
+  window.addEventListener('scroll',upd,{passive:true,signal:AC.signal});window.addEventListener('resize',upd,{signal:AC.signal});window.addEventListener('load',upd,{signal:AC.signal});let lastY=scrollY;window.addEventListener('scroll',()=>{const r=restyle.getBoundingClientRect();if(r.top>0||r.bottom<innerHeight*0.6)manual=false;lastY=scrollY;},{passive:true,signal:AC.signal});render(pages);const io=new IntersectionObserver((es)=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.2});root.querySelectorAll('.reveal').forEach(el=>io.observe(el));const eq=root.querySelector('#eq');const parts=["材料","×","AI","=","演示文件"];eq.textContent='';parts.forEach((p,i)=>{const s=document.createElement('span');s.className=(p==="×"||p==="=")?"w op":"w";s.textContent=p;s.style.animationDelay=(0.12+i*0.10)+'s';eq.appendChild(s);});const spot=root.querySelector('#spot'),hero=document.querySelector('.hero');hero.addEventListener('mousemove',e=>{spot.style.background=`radial-gradient(600px circle at ${e.clientX}px ${e.clientY}px, var(--glow), transparent 55%)`;});root.querySelectorAll('.magnet').forEach(el=>{el.addEventListener('mousemove',e=>{const r=el.getBoundingClientRect();const mx=Math.max(-6,Math.min(6,(e.clientX-r.left-r.width/2)*.05)),my=Math.max(-6,Math.min(6,(e.clientY-r.top-r.height/2)*.05));el.style.transform=`translate(${mx}px,${my}px)`;});el.addEventListener('mouseleave',()=>{el.style.transition='transform .5s var(--spring)';el.style.transform='';});el.addEventListener('mouseenter',()=>{el.style.transition='';});});window.addEventListener('mousemove',()=>root.classList.add('curon'),{passive:true,once:true,signal:AC.signal});const cur2=root.querySelector('#cur');let mx=innerWidth/2,my=innerHeight/2,cx=mx,cy=my;window.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY},{signal:AC.signal});(function loop(){if(!alive)return;cx+=(mx-cx)*.18;cy+=(my-cy)*.18;cur2.style.transform=`translate(${cx}px,${cy}px) translate(-50%,-50%)`;requestAnimationFrame(loop);})();root.querySelectorAll('a,button,.chip').forEach(el=>{el.addEventListener('mouseenter',()=>cur2.classList.add('big'));el.addEventListener('mouseleave',()=>cur2.classList.remove('big'));});root.querySelectorAll('#toStyle').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const sec=root.querySelector('#style');scrollTo({top:sec.offsetTop+Math.max(sec.offsetHeight-innerHeight,0)*0.18,behavior:'smooth'});}));
   root.classList.add('ready');
 
-  return () => {
-    alive = false; cancelAnimationFrame(raf);
-    removeEventListener('mousemove', onWinMove);
-    removeEventListener('scroll', onScrollUpd);
-    removeEventListener('resize', upd);
-    removeEventListener('load', upd);
-    removeEventListener('scroll', onScrollManual);
-    magnetCleanups.forEach((f) => f());
-    hero.removeEventListener('mousemove', onHeroMove);
-    io.disconnect();
-    if (ghostT) clearTimeout(ghostT);
-  };
+  return () => { alive = false; AC.abort(); io.disconnect(); };
 }
 
 export default function BrandPromoHome() {
@@ -442,11 +239,11 @@ export default function BrandPromoHome() {
 
   return (
     <div className="promo" ref={rootRef}>
-      <div className="cur" id="cur" />
+      <div className="cur" id="cur" aria-hidden="true" />
       <nav><div className="nav-in">
         <a className="brand" href="#top">DeckSmith<b>Power</b></a>
         <div className="nav-r">
-          <button className="tgl" title={theme === 'dark' ? '切换到浅色主题' : '切换到深色主题'} aria-label="切换深浅主题" onClick={toggleTheme}>
+          <button className="tgl" title={theme === 'dark' ? '切换到浅色主题' : '切换到深色主题'} aria-label="切换深浅主题" aria-pressed={theme === 'light'} onClick={toggleTheme}>
             {theme === 'dark' ? (
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <circle cx="12" cy="12" r="5" />
@@ -475,22 +272,22 @@ export default function BrandPromoHome() {
         <p className="hero-s">给它一份资料，或一个主题。产出可在 PowerPoint 里直接编辑的演示，也能一键翻页的网页演示。</p>
         <div className="hero-actions">
           <Link className="btn magnet" href="/studio">进入工作台</Link>
-          <a className="btn ghost magnet" href="#style">看它怎么从材料变成演示 →</a>
+          <a className="btn ghost magnet" href="#style" id="toStyle">看它怎么从材料变成演示 →</a>
         </div>
         <div className="scrollcue">向下滚动<i /></div>
       </header>
 
       <section className="sec reveal">
         <div className="eyebrow">只交付结果</div>
-        <p className="statement">你给的是<em>一堆文字</em>，<br />它还你<em>一套演示</em>。</p>
+        <p className="statement">你手里是一份文档，<br />它还你<em>一套演示</em>。</p>
         <p className="sub">同一份材料，文字自动成标题，数字自动成图表，要点自动排成关系。往下滚，看它一步步长出来。</p>
       </section>
 
       <section className="restyle" id="style">
         <div className="rs-sticky">
           <div className="rs-head">
-            <h2>用自己的话介绍自己：从一堆文字，到一版能上台讲的演示</h2>
-            <p>下面这份大纲是 DeckSmithPPT 的自述。往下滚：文字材料 → 普通 PPT → 引擎成品（滚动带 3 种）；点标签直达任意风格。所有风格页均为真实引擎产出。</p>
+            <h2>从一堆文字，到一版能上台讲的演示</h2>
+            <p>往下滚看前五版：文字材料 → 普通 PPT → 引擎成品。下面是全部 18 套风格加 2 张引擎对照，点任意一个直达。</p>
           </div>
           <div className="stage">
             <span className="s-badge" id="badge">文字材料</span>
@@ -515,7 +312,7 @@ export default function BrandPromoHome() {
       <section className="closer">
         <h2>把下一份材料，<em>变成一场演示</em>。</h2>
         <Link className="btn magnet" href="/studio">进入工作台</Link>
-        <div className="note">DeckSmithPower · 内部首页</div>
+        <div className="note">DeckSmithPower · 把内容变成演示文稿</div>
       </section>
 
       <footer>
