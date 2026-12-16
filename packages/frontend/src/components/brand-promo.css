@@ -20,12 +20,23 @@
 .promo .tgl:hover{color:var(--t1)}
 .promo .cta-sm{font-size:13px;background:var(--accent);color:#fff;padding:8px 16px;border-radius:var(--pill);font-weight:500;transition:background .2s}
 .promo .cta-sm:hover{background:var(--accent2)}
+@media(max-width:680px){.promo .nav-r .tgl{display:none}}
 .promo .nav-r .tgl{display:none}
 .promo .hero{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 24px 90px;overflow:hidden}
 .promo .hero .spot{position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(600px circle at 50% 40%,var(--glow),transparent 55%)}
 .promo .eq{font-size:clamp(40px,7.2vw,96px);font-weight:600;letter-spacing:-.03em;line-height:1.0}
 .promo .eq .op{color:var(--accent);font-weight:400;margin:0 .12em}
 .promo .eq .w{display:inline-block;opacity:0;transform:translateY(46px);filter:blur(6px)}
+@keyframes promo-wordin{to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes promo-cue{0%,100%{transform:scaleY(.4);opacity:.4}50%{transform:scaleY(1);opacity:1}}
+@keyframes promo-pgFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes promo-pgFadeOut{from{opacity:1}to{opacity:0}}
+@keyframes promo-pgPushIn{from{transform:translateX(103%)}to{transform:translateX(0)}}
+@keyframes promo-pgPushOut{from{transform:translateX(0);opacity:1}to{transform:translateX(-26%);opacity:0}}
+@keyframes promo-pgWipeIn{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -1% 0 0)}}
+@keyframes promo-pgZoomIn{from{transform:scale(.86);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes promo-pgZoomOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.07)}}
+
 .promo.ready .eq .w{animation:promo-wordin .9s var(--spring) forwards}
 .promo to{opacity:1;transform:none;filter:blur(0)}
 .promo .hero-s{font-size:clamp(18px,2.4vw,25px);color:var(--t2);margin-top:26px;max-width:44ch;opacity:0;transform:translateY(20px);transition:.9s var(--spring) .5s}
