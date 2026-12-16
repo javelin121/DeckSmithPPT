@@ -20,8 +20,7 @@
 .promo .tgl:hover{color:var(--t1)}
 .promo .cta-sm{font-size:13px;background:var(--accent);color:#fff;padding:8px 16px;border-radius:var(--pill);font-weight:500;transition:background .2s}
 .promo .cta-sm:hover{background:var(--accent2)}
-@media(max-width:680px){.promo .nav-r .tgl{display:none}}
-.promo .nav-r .tgl{display:none}
+@media(max-width:680px){.promo .nav-r .tgl{display:none}.promo .spec-in{grid-template-columns:repeat(2,1fr)}}
 .promo .hero{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 24px 90px;overflow:hidden}
 .promo .hero .spot{position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(600px circle at 50% 40%,var(--glow),transparent 55%)}
 .promo .eq{font-size:clamp(40px,7.2vw,96px);font-weight:600;letter-spacing:-.03em;line-height:1.0}
@@ -118,7 +117,6 @@
 .promo .spec-i b{font-size:clamp(38px,6vw,64px);font-weight:600;letter-spacing:-.03em;display:block}
 .promo .spec-i b.ac{color:var(--accent)}
 .promo .spec-i span{color:var(--t2);font-size:14px;margin-top:8px;display:block}
-.promo .spec-in{grid-template-columns:repeat(2,1fr)}
 .promo .closer{position:relative;text-align:center;padding:clamp(110px,18vw,190px) 24px;overflow:hidden}
 .promo .closer::before{content:"";position:absolute;width:900px;height:900px;left:50%;bottom:-52%;transform:translateX(-50%);background:radial-gradient(circle,var(--glow),transparent 62%);filter:blur(30px);z-index:-1}
 .promo .closer h2{font-size:clamp(36px,8.4vw,104px);font-weight:600;letter-spacing:-.03em;line-height:1.04;max-width:18ch;margin:0 auto}
