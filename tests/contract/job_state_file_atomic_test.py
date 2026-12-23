@@ -37,6 +37,7 @@ for _p in (REPO_ROOT / "packages",):
 from engine.impl.guizang_ppt.engine import GuizangPptEngine  # noqa: E402
 from engine.impl.ppt_master.engine import PptMasterEngine  # noqa: E402
 from engine.impl.ppt_master_v6.engine import PptMasterV6Engine  # noqa: E402
+from engine.impl.ppt_master_v8.engine import PptMasterV8Engine  # noqa: E402
 
 
 # ── 半截记录摆上盘：status() 必须按 running 处理，且不许动文件 ────
@@ -79,6 +80,27 @@ def test_半截记录_status按running处理_不写盘_ppt_master_v6(tmp_path):
     p = eng._job_dir(job_id) / "job.json"  # noqa: SLF001
     p.parent.mkdir(parents=True, exist_ok=True)
     # 输出任务刚落盘时的记录形状（v6 的草稿是同步完成，竞态暴露在输出任务上）
+    torn = _tear_record({
+        "status": "running", "pid": None, "started_at": 1234.5, "title": "t",
+    })
+    p.write_text(torn, encoding="utf-8")
+
+    got = eng.status(job_id)
+
+    assert got.value == "running", (
+        f"记录读成半截时 status() 判成了 {got.value}——没有完整记录就没资格下结论"
+    )
+    assert p.read_text(encoding="utf-8") == torn, (
+        "status() 在记录解析不了时改写了 job.json"
+    )
+
+
+def test_半截记录_status按running处理_不写盘_ppt_master_v8(tmp_path):
+    eng = PptMasterV8Engine(jobs_root=tmp_path / "jobs")
+    job_id = "torn-output"
+    p = eng._job_dir(job_id) / "job.json"  # noqa: SLF001
+    p.parent.mkdir(parents=True, exist_ok=True)
+    # 输出任务刚落盘时的记录形状（v8 的草稿是同步完成，竞态暴露在输出任务上）
     torn = _tear_record({
         "status": "running", "pid": None, "started_at": 1234.5, "title": "t",
     })
@@ -173,6 +195,10 @@ def test_写入期间读者只见完整记录_ppt_master(tmp_path):
 
 def test_写入期间读者只见完整记录_ppt_master_v6(tmp_path):
     _hammer_atomic_write(PptMasterV6Engine, tmp_path)
+
+
+def test_写入期间读者只见完整记录_ppt_master_v8(tmp_path):
+    _hammer_atomic_write(PptMasterV8Engine, tmp_path)
 
 
 def test_写入期间读者只见完整记录_guizang(tmp_path):

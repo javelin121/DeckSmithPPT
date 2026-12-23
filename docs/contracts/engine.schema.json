@@ -253,6 +253,7 @@
           "enum": [
             "ppt_master",
             "ppt_master_v6",
+            "ppt_master_v8",
             "claude_draft",
             "ppt_master_draft",
             "guizang_ppt"
@@ -688,6 +689,286 @@
     "ppt_master_v6": {
       "type": "object",
       "description": "ppt_master_v6 引擎（对接上游 PPT Master 增强线）在 engine_params 中支持的参数。中文说明见 docs/contracts/style-guide.md。此定义即 GET /api/engines 返回的 params_schema 内容。与 ppt_master 的差异：全量接线上游增强线的路由 profile、生成模式与打包结构。",
+      "properties": {
+        "style": {
+          "type": "string",
+          "description": "视觉风格：整份演示的外观基调，共 18 种。未选择时不作指定，由系统依据素材内容判定",
+          "enum": [
+            "swiss-minimal",
+            "soft-rounded",
+            "glassmorphism",
+            "dark-tech",
+            "blueprint",
+            "editorial",
+            "photo-editorial",
+            "data-journalism",
+            "brutalist",
+            "chalkboard",
+            "ink-notes",
+            "ink-wash",
+            "memphis",
+            "paper-cut",
+            "pixel-art",
+            "sketch-notes",
+            "vintage-poster",
+            "zine"
+          ],
+          "x-value-labels": {
+            "swiss-minimal": "瑞士极简风",
+            "soft-rounded": "圆角柔和风",
+            "glassmorphism": "毛玻璃风（半透明磨砂质感）",
+            "dark-tech": "深色科技风",
+            "blueprint": "蓝底线稿风（工程制图感）",
+            "editorial": "杂志风（大图留白、讲究排版）",
+            "photo-editorial": "摄影杂志风（以照片为主）",
+            "data-journalism": "数据图表风（适合呈现数字与图表）",
+            "brutalist": "粗犷大字风（高对比、少装饰）",
+            "chalkboard": "黑板手绘风",
+            "ink-notes": "墨水笔记风",
+            "ink-wash": "水墨风",
+            "memphis": "彩色几何拼贴风（活泼撞色）",
+            "paper-cut": "剪纸风",
+            "pixel-art": "像素风",
+            "sketch-notes": "速写笔记风",
+            "vintage-poster": "复古海报风",
+            "zine": "独立小刊风（拼贴、手作感）"
+          },
+          "x-section": "外观与版式"
+        },
+        "mode": {
+          "type": "string",
+          "description": "内容结构：这份演示按什么路子讲下去。未选择时不作指定，由系统依据素材内容判定",
+          "enum": [
+            "auto",
+            "pyramid",
+            "narrative",
+            "instructional",
+            "showcase",
+            "briefing"
+          ],
+          "x-section": "外观与版式",
+          "x-value-labels": {
+            "auto": "自动（依据内容判定）",
+            "pyramid": "金字塔（先给结论，再逐层展开）",
+            "narrative": "讲故事（按时间顺序推进）",
+            "instructional": "教学（分步骤讲解）",
+            "showcase": "展示（以图为主，文字精简）",
+            "briefing": "简报（要点概述）"
+          }
+        },
+        "format": {
+          "type": "string",
+          "description": "输出用途：成品投放在哪里、画面多大。未选择时不作指定",
+          "enum": [
+            "ppt169",
+            "ppt43",
+            "xiaohongshu",
+            "moments",
+            "story",
+            "wechat",
+            "banner",
+            "a4"
+          ],
+          "x-value-labels": {
+            "ppt169": "PPT 16:9",
+            "ppt43": "PPT 4:3",
+            "xiaohongshu": "小红书（竖版）",
+            "moments": "朋友圈（方形）",
+            "story": "手机竖屏（短视频）",
+            "wechat": "公众号头图",
+            "banner": "横版横幅",
+            "a4": "A4 打印"
+          },
+          "x-section": "外观与版式"
+        },
+        "content_style": {
+          "type": "string",
+          "enum": [
+            "marketing_promo",
+            "product_story",
+            "briefing",
+            "event_promo",
+            "investment_pitch"
+          ],
+          "description": "内容类型：同一份素材按哪种行文路子改写。未选择时不作指定，由系统依据素材内容判定",
+          "x-section": "外观与版式",
+          "x-value-labels": {
+            "marketing_promo": "宣传材料",
+            "product_story": "产品介绍",
+            "briefing": "方案汇报",
+            "event_promo": "活动推广",
+            "investment_pitch": "招商介绍"
+          }
+        },
+        "content_divergence": {
+          "type": "string",
+          "description": "材料发散度：素材要贴多紧、可以多大程度重塑。未选择时按平衡处理：重排结构、提炼内容，并在素材范围内展开",
+          "x-presets": [
+            "严格贴着素材来",
+            "结构可以重排但内容不增不减",
+            "在素材范围内自由重组并展开"
+          ],
+          "x-section": "内容与读法",
+          "x-wide": true
+        },
+        "delivery_purpose": {
+          "type": "string",
+          "enum": [
+            "text",
+            "balanced",
+            "presentation"
+          ],
+          "description": "阅读模式：决定每页的文字量，供独立阅读或以讲解为主。未选择时不作指定",
+          "x-section": "内容与读法",
+          "x-value-labels": {
+            "text": "字多自读",
+            "balanced": "平衡",
+            "presentation": "字少靠讲"
+          },
+          "x-when": {
+            "format": [
+              "ppt169",
+              "ppt43"
+            ]
+          }
+        },
+        "image_usage": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ai",
+              "web",
+              "provided",
+              "placeholder",
+              "none"
+            ]
+          },
+          "description": "配图来源：页面上的图片从哪里获取，可多选。未选择时不作指定",
+          "x-section": "内容与读法",
+          "x-value-labels": {
+            "ai": "AI生图",
+            "web": "网络搜图",
+            "provided": "只用我上传的",
+            "placeholder": "允许占位符",
+            "none": "不用图"
+          }
+        },
+        "notes": {
+          "type": "boolean",
+          "description": "演讲备注：是否为每页生成讲稿。未选择时不作指定",
+          "x-section": "产出选项"
+        },
+        "animation": {
+          "type": "string",
+          "enum": [
+            "none",
+            "auto"
+          ],
+          "description": "动画：是否自动添加入场动画。未选择时不作指定",
+          "x-section": "产出选项",
+          "x-value-labels": {
+            "none": "不加动画",
+            "auto": "自动添加动画"
+          }
+        },
+        "primary_language": {
+          "type": "string",
+          "enum": [
+            "zh-CN",
+            "zh-TW",
+            "en-US",
+            "ja-JP"
+          ],
+          "description": "主语言：成品使用哪种语言。未选择时依据素材语言推断",
+          "x-section": "产出选项",
+          "x-value-labels": {
+            "zh-CN": "简体中文",
+            "zh-TW": "繁体中文",
+            "en-US": "英文",
+            "ja-JP": "日文"
+          }
+        },
+        "allow_web_research": {
+          "type": "boolean",
+          "description": "是否允许上网补充素材：关闭后仅使用已上传的素材，内容不足也不从外部获取、不补充素材中没有的事实。未选择时由系统判断素材是否充足",
+          "x-section": "产出选项"
+        },
+        "narration_audio": {
+          "type": "boolean",
+          "description": "旁白音频：开启会额外生成配音，耗时更长、消耗的积分也更多。未选择时不作指定",
+          "x-section": "产出选项",
+          "x-unavailable": "当前运行环境缺少合成配音的处理工具，选择该项会在最后导出步骤失败"
+        },
+        "audience": {
+          "type": "string",
+          "description": "受众：这份演示讲给谁听，用一句话描述。未选择时不作指定",
+          "x-group": "advanced",
+          "x-presets": [
+            "公司管理层",
+            "业务一线同事",
+            "业主方领导",
+            "外部合作方"
+          ]
+        },
+        "communication_intent": {
+          "type": "string",
+          "description": "沟通意图：希望这场演示促成什么改变。未选择时不作指定",
+          "x-group": "advanced",
+          "x-presets": [
+            "汇报进展并暴露风险",
+            "推动一项决策",
+            "对齐执行口径",
+            "培训讲解",
+            "争取投资或合作"
+          ]
+        },
+        "core_message": {
+          "type": "string",
+          "description": "核心信息：希望让人记住的那一句结论。未选择时不作指定",
+          "x-group": "advanced",
+          "x-presets": [
+            "现在投入最划算",
+            "风险可控，建议放行",
+            "按这个口径执行即可",
+            "本季度只改两处"
+          ]
+        },
+        "route_profile": {
+          "type": "string",
+          "enum": [
+            "quick-generate",
+            "default"
+          ],
+          "default": "quick-generate",
+          "description": "生成路线：quick-generate=最少确认、快出片（默认，保证无人值守可复现）；default=完整多阶段流程",
+          "x-hidden": true
+        },
+        "generation_mode": {
+          "type": "string",
+          "enum": [
+            "continuous",
+            "split"
+          ],
+          "default": "continuous",
+          "description": "生成模式：continuous=连续整篇生成；split=分页拆分生成",
+          "x-hidden": true
+        },
+        "pptx_structure_mode": {
+          "type": "string",
+          "enum": [
+            "flat",
+            "structured"
+          ],
+          "default": "flat",
+          "description": "打包结构：flat=对象 Slide 本地；structured=声明 Master/Layout/slot 元数据",
+          "x-hidden": true
+        }
+      }
+    },
+    "ppt_master_v8": {
+      "type": "object",
+      "description": "ppt_master_v8 引擎（对接上游 PPT Master 最新线）在 engine_params 中支持的参数。中文说明见 docs/contracts/style-guide.md。此定义即 GET /api/engines 返回的 params_schema 内容。与 ppt_master 的差异：全量接线上游最新线的路由 profile、生成模式与打包结构。",
       "properties": {
         "style": {
           "type": "string",

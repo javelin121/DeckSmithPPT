@@ -7,3 +7,6 @@
 [submodule "lib/ppt-master-v6"]
 	path = lib/ppt-master-v6
 	url = https://github.com/hugohe3/ppt-master.git
+[submodule "lib/ppt-master-v8"]
+	path = lib/ppt-master-v8
+	url = https://github.com/hugohe3/ppt-master.git

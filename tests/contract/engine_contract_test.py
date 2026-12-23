@@ -90,6 +90,7 @@ LANDING_SHAPES: dict[str, Callable[[Path], None]] = {
     "guizang_ppt": _plant_single_html,
     "ppt_master": _plant_page_svgs,
     "ppt_master_v6": _plant_page_svgs,  # 逐页形状同 ppt_master；v6 额外要求 svg_output 非空才落定 pin
+    "ppt_master_v8": _plant_page_svgs,  # 逐页形状同 ppt_master（v8 引擎为 v6 独立分支，落点一致）
 }
 
 

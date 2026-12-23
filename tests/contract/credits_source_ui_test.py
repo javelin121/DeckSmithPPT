@@ -59,9 +59,9 @@ def test_流水任务列_标题缺失回落短号():
     assert "t.job_title ? `${short} · ${t.job_title}` : short" in src
 
 
-# ── 引擎：三个输出引擎的 pump 都逐事件累计（少一个就有一个引擎取消免费）──
-def test_三输出引擎pump都在assistant分支逐事件累计():
-    for rel in ("ppt_master/engine.py", "ppt_master_v6/engine.py", "guizang_ppt/engine.py"):
+# ── 引擎：四个输出引擎的 pump 都逐事件累计（少一个就有一个引擎取消免费）──
+def test_四输出引擎pump都在assistant分支逐事件累计():
+    for rel in ("ppt_master/engine.py", "ppt_master_v6/engine.py", "ppt_master_v8/engine.py", "guizang_ppt/engine.py"):
         src = _read(ENGINE / "impl" / rel)
         stream = src.index('if t == "stream_event":')
         assistant = src.index('elif t == "assistant":')

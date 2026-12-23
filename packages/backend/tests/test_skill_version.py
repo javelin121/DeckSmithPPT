@@ -20,8 +20,8 @@ from pathlib import Path
 from app.core.db import run_startup_migrations
 from app.engines.registry import ENGINE_REGISTRY, engine_class
 
-# 声明了 version 的引擎（ppt-master 系三个注册名共用同一份说明书）
-_DECLARED = ("ppt_master", "ppt_master_v6")
+# 声明了 version 的引擎（ppt-master 系注册名各自驱动一份说明书：v6/v8 分别指向对应上游线）
+_DECLARED = ("ppt_master", "ppt_master_v6", "ppt_master_v8")
 
 
 def _skill_md_of(engine_name: str) -> Path:

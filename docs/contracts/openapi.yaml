@@ -2369,6 +2369,7 @@ components:
           enum:
           - ppt_master
           - ppt_master_v6
+          - ppt_master_v8
           - claude_draft
           - ppt_master_draft
           - guizang_ppt
@@ -2964,6 +2965,7 @@ components:
           enum:
           - ppt_master
           - ppt_master_v6
+          - ppt_master_v8
           description: 用于改稿/重导出的引擎；省略则沿用“改自那个版本”当初的产出引擎。须是具备 svg_edit 能力位的引擎
         pages:
           type: array

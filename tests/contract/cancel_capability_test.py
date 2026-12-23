@@ -23,6 +23,7 @@ def test_输出引擎点亮cancel而草稿引擎不点亮():
     expected = {
         "ppt_master": True,
         "ppt_master_v6": True,
+        "ppt_master_v8": True,
         "guizang_ppt": True,
         "ppt_master_draft": False,
         "claude_draft": False,

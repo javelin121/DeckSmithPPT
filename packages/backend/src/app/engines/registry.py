@@ -40,6 +40,11 @@ def _load_ppt_master_v6_params() -> dict:
     return data["$defs"]["ppt_master_v6"]
 
 
+def _load_ppt_master_v8_params() -> dict:
+    data = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    return data["$defs"]["ppt_master_v8"]
+
+
 def _load_ppt_master_draft_params() -> dict:
     data = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
     return data["$defs"]["ppt_master_draft"]
@@ -57,6 +62,7 @@ def _load_guizang_ppt_params() -> dict:
 
 PPT_MASTER_PARAMS = _load_ppt_master_params()
 PPT_MASTER_V6_PARAMS = _load_ppt_master_v6_params()
+PPT_MASTER_V8_PARAMS = _load_ppt_master_v8_params()
 PPT_MASTER_DRAFT_PARAMS = _load_ppt_master_draft_params()
 CLAUDE_DRAFT_PARAMS = _load_claude_draft_params()
 GUIZANG_PPT_PARAMS = _load_guizang_ppt_params()
@@ -68,6 +74,8 @@ _ENGINE_CLASSES: dict[str, tuple[str, str]] = {
     "ppt_master": ("engine.impl.ppt_master.engine", "PptMasterEngine"),
     # 专供上游 ppt-master v6 线的独立引擎（实际钉定版本见子模块指针，不在文案里写死）（ADR-015 双引擎策略），不继承 ppt_master
     "ppt_master_v6": ("engine.impl.ppt_master_v6.engine", "PptMasterV6Engine"),
+    # 专供上游 ppt-master v8 线的独立引擎（实际钉定版本见子模块指针，不在文案里写死）（ADR-015 双引擎策略），不继承 ppt_master
+    "ppt_master_v8": ("engine.impl.ppt_master_v8.engine", "PptMasterV8Engine"),
     # 草稿与输出分属两个类：能力位按实现类探测，同类注册两名会让草稿被误标 page_preview
     "ppt_master_draft": ("engine.impl.ppt_master.engine", "PptMasterDraftEngine"),
     "claude_draft": ("engine.impl.ppt_master.claude_draft", "ClaudeDraftEngine"),
@@ -185,6 +193,13 @@ ENGINE_REGISTRY = {
         "description": "PPT Master 增强版生成方式，比标准版多出内容类型、配图来源等可选设置",
         "engine_type": "output",  # 输出引擎
         "params_schema": PPT_MASTER_V6_PARAMS,
+    },
+    "ppt_master_v8": {
+        "name": "ppt_master_v8",
+        "display_name": "PPT Master 最新版",
+        "description": "PPT Master 最新版生成方式，在增强版之上按上游最新成法出片，可选设置与增强版一致",
+        "engine_type": "output",  # 输出引擎
+        "params_schema": PPT_MASTER_V8_PARAMS,
     },
     "ppt_master_draft": {
         "name": "ppt_master_draft",
