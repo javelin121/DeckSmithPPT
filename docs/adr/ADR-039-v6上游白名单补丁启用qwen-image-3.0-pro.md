@@ -41,3 +41,14 @@ pptmaster v6 引擎的生图后端 `lib/ppt-master-v6/skills/ppt-master/scripts/
 
 - 12-14 实测：服务侧 3.0-pro 200 出图（见变更记录）。
 - 待办：dev 端到端跑一次带配图生成，确认 3.0-pro 图真进 pptx。
+
+## 更新（2026-12-23，升级 v8.0.2）：补丁已在上游吸收、移除
+
+上游 ppt-master 升到 v8.0.2 后，`backend_qwen.py` 白名单已由上游原生吸收：
+`MODEL_PROFILES` 已含 `qwen-image-3.0-pro`、`SUPPORTED_MODELS = set(MODEL_PROFILES)`，
+活体实测 `_validate_model("qwen-image-3.0-pro")` 原样通过。故本 ADR 的本地补丁
+`d22aa7a0` 不再需要，父仓 gitlink 改指上游公开 commit `55c6df11`（v8.0.2），
+"每次升级须重贴""补丁分支未推送"两项维护义务随之解除。默认模型现由上游定为
+`qwen-image-3.0`，本仓仍靠 `qwen_media` 档案 `const_env` 注入 `QWEN_MODEL=qwen-image-3.0-pro`
+选模型，行为不变。旧分支 `patch/qwen-image-3.0-pro` 可删除。
+状态：本偏离已在上游吸收、补丁移除。

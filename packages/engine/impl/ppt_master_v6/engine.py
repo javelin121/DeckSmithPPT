@@ -865,9 +865,12 @@ class PptMasterV6Engine(PptEngine):
                 self._write_job(job_id, status="failed",
                                 error="修改后的页面重新生成失败，请重试", updated_at=_now())
                 return
-            # 刷新质量报告：svg_to_pptx 会拒绝陈旧报告（"found stale"），须先对改后的
-            # svg_output 跑 quality_checker（advisory，不据其 rc 终止；真正把关在导出那步）。
-            rc_q, out_q = _run(quality, "--quick-generate", "--json")
+            # 刷新质量报告：svg_to_pptx --quick-generate 现在要求 passing 的 final+canonical
+            # 报告（"found non-canonical"），故 quality_checker 须带 --canonical-authoring
+            # --stage final --receipt json（写默认 validation/svg_quality_report.json；advisory，
+            # 不据其 rc 终止；真正把关在导出那步）。
+            rc_q, out_q = _run(quality, "--quick-generate", "--canonical-authoring",
+                               "--stage", "final", "--receipt", "json")
             lf.write(f"=== svg_quality_checker ===\n{out_q}\n"); lf.flush()
             if rc_q != 0:
                 # 质量检查器非零退出：可能确有阻塞问题，导出那步会再判；这里不提前失败。

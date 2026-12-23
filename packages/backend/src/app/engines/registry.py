@@ -181,8 +181,8 @@ ENGINE_REGISTRY = {
     },
     "ppt_master_v6": {
         "name": "ppt_master_v6",
-        "display_name": "PPT Master V6 版",
-        "description": "PPT Master V6 版生成方式，比标准版多出内容类型、配图来源等可选设置",
+        "display_name": "PPT Master 增强版",
+        "description": "PPT Master 增强版生成方式，比标准版多出内容类型、配图来源等可选设置",
         "engine_type": "output",  # 输出引擎
         "params_schema": PPT_MASTER_V6_PARAMS,
     },
