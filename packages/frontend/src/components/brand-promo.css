@@ -125,7 +125,8 @@
 .promo .closer h2 em{font-style:normal;color:var(--accent)}
 .promo .closer .btn{display:inline-block;margin-top:40px;font-size:18px;padding:16px 36px}
 .promo .closer .note{margin-top:24px;color:var(--t3);font-size:13px}
-.promo footer{color:var(--t3);font-size:12px;border-top:1px solid var(--sep);padding:40px 24px;max-width:1024px;margin:0 auto;line-height:1.8}
+.promo footer{color:var(--t3);font-size:12px;border-top:1px solid var(--sep);padding:40px 24px;max-width:1024px;margin:0 auto;line-height:1.8;text-align:center}
+.promo footer .footer-link{vertical-align:middle}
 /* ===== 浅色主题（跟随 html[data-theme=light]，取值对齐 v2）===== */
 html[data-theme='light'] .promo{--bg:#fbfbfd;--surface:#f2f2f4;--surface2:#e8e8ec;--t1:#1d1d1f;--t2:#515154;--t3:#6e6e73;--sep:#d8d8dd;--glow:rgba(124,58,237,.14)}
 html[data-theme='light'] .promo nav{background:rgba(251,251,253,.72);border-bottom-color:rgba(0,0,0,.08)}
