@@ -2,6 +2,14 @@
 
 把**内容**变成**演示文稿**的自托管 Web 应用：上传材料或给出主题，产出 PowerPoint 可逐个文字框编辑的**原生 PPTX**，或单文件可翻页的**网页 PPT**。生成之后还能在界面里逐页看、逐页改、增删页面、留版本血缘。
 
+## 首页
+
+同一份内容，一键在 **18 种视觉风格**之间实时切换，产出可逐框编辑的真演示（以下均为引擎真实产出）：
+
+![首页：同一份内容在 18 种视觉风格间切换](docs/assets/home/style-switch.gif)
+
+![18 种视觉风格一览](docs/assets/home/style-grid.png)
+
 核心设计两条：**引擎可插拔** + **契约先行**。当前最新发布标签 `v0.5.0`。许可：MIT。
 
 **关于名字**：开源仓库与项目名是 **DeckSmithPPT**，而界面顶部品牌位显示的是 **DeckSmithPower**，二者指同一套系统。该品牌字串目前硬编码在前端三处显示位（`src/app/layout.js` 的页面标题、`src/app/page.js`、`src/components/StudioLayout.tsx` 顶栏）与 `src/components/AppVersion.tsx` 的一处注释里，没有配置项；要换成自己的品牌名，改这几处字符串即可。
