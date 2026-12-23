@@ -2,7 +2,7 @@
 
 /**
  * 品牌宣传首页（/）——移植自 decksmithpower-fixed-v2.html（2026-12-16 整改版）
- * 文字材料 → 普通 PPT → 20 张真实引擎页（18 种 v6 风格 + guizang 两种）。
+ * 文字材料 → 普通 PPT → 20 张真实引擎页（18 种增强版风格 + guizang 两种）。
  * 滚动带 4 段为「滚动位置逐帧驱动」的形变（scrub）；点标签直达为自动动画。
  * 配对对齐 PowerPoint 平滑(Morph)语义：锚点/同文优先，秩序补配严格收紧。
  * 引擎页数据在 public/home/engine-pages.json（真实引擎产物，DeckSmithPower 口径）。
@@ -319,6 +319,13 @@ export default function BrandPromoHome() {
       <footer>
         DeckSmithPower — 把内容变成演示文稿。<AppVersion style={{ letterSpacing: 'normal', fontSize: 12 }} />
         本页风格样张均为引擎真实产出。
+        <a
+          className="footer-link"
+          href="https://github.com/javelin121/DeckSmithPPT"
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ marginLeft: 10, color: 'inherit', textDecoration: 'underline', textUnderlineOffset: 3 }}
+        >GitHub</a>
       </footer>
 
       <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
