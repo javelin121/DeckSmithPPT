@@ -228,12 +228,13 @@ export default function HistoryTab({ onOpenInWorkspace }: Props) {
     {
       title: '操作',
       key: 'actions',
-      // 内容实测 138（两个 small 按钮 + Space 间距 8）+ 单元格左右 padding 8×2 = 154，
-      // table-layout: fixed 不会为内容撑列，写窄了按钮就会画到格子外面 → 留 6px 余量取 160
-      width: 160,
+      // 两个 small 按钮（带图标）横向并排才是操作列规范；列宽 160 时可用宽 144 装不下
+      // （查看+去编辑+间距实测超 144），antd Space 会折行叠成两层 → 加宽到 200 留余量，
+      // 间距收紧到 4，保证永远单行不叠。
+      width: 200,
       fixed: 'right' as const,
       render: (_: unknown, p: ProjectSummary) => (
-        <Space>
+        <Space size={4}>
           <Button
             size="small"
             icon={<Eye size={13} />}
