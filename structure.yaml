@@ -2,6 +2,8 @@
 version: 1
 
 zones:
+  marketing:
+    what: 对外营销与内容引流物料（含热点图文/PPT底稿）
   packages:
     what: 各端程序源码，引擎可插拔
 
