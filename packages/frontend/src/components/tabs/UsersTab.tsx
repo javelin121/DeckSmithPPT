@@ -16,6 +16,7 @@ import {
   createUser, listUsers, resetUserPassword, setUserStatus, updateUser, type User,
 } from '@/lib/api';
 import { timeOrDash } from '@/lib/time';
+import { ellipsisCell } from '@/lib/tableCells';
 
 const ROLE_LABEL: Record<string, string> = { manager: '管理员', vip: '高级用户', normal: '普通用户' };
 const ROLE_COLOR: Record<string, string> = { manager: 'gold', vip: 'purple', normal: 'default' };
@@ -92,15 +93,17 @@ export default function UsersTab() {
   };
 
   const columns = [
-    { title: '用户名', dataIndex: 'username', key: 'username' },
-    { title: '昵称', dataIndex: 'nickname', key: 'nickname' },
-    { title: '手机号', dataIndex: 'phone', key: 'phone', render: (v: string | null) => v || '—' },
+    // 列宽一律按内容实测给值：不给 width 的列会平均瓜分剩余空间，导致「手机号」（常为空「—」）
+    // 这类短内容列被撑得和用户名一样宽。这里给每列贴合内容的宽度，长文本列截断+悬浮看全文。
+    { title: '用户名', dataIndex: 'username', key: 'username', width: 170, render: (v: string) => ellipsisCell(v) },
+    { title: '昵称', dataIndex: 'nickname', key: 'nickname', width: 150, render: (v: string | null) => (v ? ellipsisCell(v) : '—') },
+    { title: '手机号', dataIndex: 'phone', key: 'phone', width: 140, render: (v: string | null) => v || '—' },
     {
-      title: '权限', dataIndex: 'role', key: 'role',
+      title: '权限', dataIndex: 'role', key: 'role', width: 110,
       render: (r: string) => <Tag color={ROLE_COLOR[r]}>{ROLE_LABEL[r] || r}</Tag>,
     },
     {
-      title: '账号状态', dataIndex: 'status', key: 'status',
+      title: '账号状态', dataIndex: 'status', key: 'status', width: 110,
       render: (s: string) => <Tag color={s === 'enabled' ? 'green' : 'red'}>{s === 'enabled' ? '启用' : '禁用'}</Tag>,
     },
     {
@@ -108,7 +111,7 @@ export default function UsersTab() {
       // 页面开着没关不算：任务列表的定时轮询不刷新此值，人不在也不会一直显示"刚刚"。
       // 上一版用"最后登录"是错的：登录只在进系统时发生一次，handong 当天跑着任务、
       // 列却停在昨天，就是这么来的。文案与契约 User.last_access_at 的说明一致。
-      title: '上次使用时间', dataIndex: 'last_access_at', key: 'last_access_at', width: 110,
+      title: '上次使用时间', dataIndex: 'last_access_at', key: 'last_access_at', width: 130,
       render: (v: string | null) => timeOrDash(v),
     },
     {
@@ -158,7 +161,7 @@ export default function UsersTab() {
     >
       {holder}
       <Table rowKey="user_id" loading={loading} columns={columns} dataSource={users} pagination={false} size="middle"
-        scroll={{ x: 900 }} />
+        scroll={{ x: 1110 }} />
 
       <Modal
         title={creating ? '新建用户' : '编辑用户'}

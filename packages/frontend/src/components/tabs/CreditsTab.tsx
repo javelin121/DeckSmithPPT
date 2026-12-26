@@ -19,6 +19,7 @@ import {
 } from '@/lib/api';
 import { timeOrDash } from '@/lib/time';
 import { jobCell, taskTypeLabel } from '@/lib/creditsTxn';
+import { ellipsisCell } from '@/lib/tableCells';
 
 const KIND_LABEL: Record<string, string> = { user: '用户', visitor: '访客' };
 const REASON_LABEL: Record<string, string> = {
@@ -150,7 +151,7 @@ export default function CreditsTab() {
   };
 
   const providerColumns = [
-    { title: '模型来源', dataIndex: 'name', key: 'name' },
+    { title: '模型来源', dataIndex: 'name', key: 'name', width: 240, render: (v: string) => ellipsisCell(v) },
     {
       title: '生效中', dataIndex: 'is_active', key: 'is_active', width: 90,
       render: (v: boolean) => (v ? <Tag color="blue">生效</Tag> : '—'),
@@ -171,7 +172,7 @@ export default function CreditsTab() {
   ];
 
   const accountColumns = [
-    { title: '名称', dataIndex: 'display_name', key: 'display_name', render: (v: string | null) => v || '—' },
+    { title: '名称', dataIndex: 'display_name', key: 'display_name', width: 200, render: (v: string | null) => (v ? ellipsisCell(v) : '—') },
     {
       title: '身份', dataIndex: 'subject_kind', key: 'subject_kind', width: 80,
       render: (k: string) => <Tag color={k === 'visitor' ? 'orange' : 'default'}>{KIND_LABEL[k] || k}</Tag>,
@@ -198,21 +199,23 @@ export default function CreditsTab() {
     (providerId && overview?.providers.find(p => p.provider_id === providerId)?.name) || providerId?.slice(0, 8) || '—';
 
   const txnColumns = [
-    { title: '时间', dataIndex: 'created_at', key: 'created_at', width: 170, render: (v: string) => timeOrDash(v) },
+    { title: '时间', dataIndex: 'created_at', key: 'created_at', width: 110, render: (v: string) => timeOrDash(v) },
     {
-      title: '对象', key: 'who', render: (_: unknown, t: CreditTransaction) =>
-        t.scope === 'provider'
-          ? `模型来源 ${providerName(t.provider_id)}`   // 来源名而非 id 前缀：管理员同样要能看懂"扣的哪个池"
-          : `${(t.subject_id && overview?.accounts.find(a => a.subject_id === t.subject_id)?.display_name) || t.subject_id?.slice(0, 8) || '—'}`,
+      title: '对象', key: 'who', width: 180, render: (_: unknown, t: CreditTransaction) =>
+        ellipsisCell(
+          t.scope === 'provider'
+            ? `模型来源 ${providerName(t.provider_id)}`   // 来源名而非 id 前缀：管理员同样要能看懂"扣的哪个池"
+            : `${(t.subject_id && overview?.accounts.find(a => a.subject_id === t.subject_id)?.display_name) || t.subject_id?.slice(0, 8) || '—'}`,
+        ),
     },
     { title: '事由', dataIndex: 'reason', key: 'reason', width: 110, render: (r: string) => REASON_LABEL[r] || r },
-    { title: '类型', key: 'task_type', width: 150, render: (_: unknown, t: CreditTransaction) => taskTypeLabel(t) },
+    { title: '类型', key: 'task_type', width: 180, render: (_: unknown, t: CreditTransaction) => ellipsisCell(taskTypeLabel(t)) },
     {
       title: '任务', key: 'job', width: 220, ellipsis: true,
       render: (_: unknown, t: CreditTransaction) => (t.job_id ? jobCell(t) : '—'),
     },
-    { title: '变动', dataIndex: 'amount_credits', key: 'amount_credits', width: 120, render: (v: number) => balanceCell(v) },
-    { title: '变动后', dataIndex: 'balance_after_credits', key: 'balance_after_credits', width: 120, render: (v: number | null) => (v === null ? '—' : fmtCredits(v)) },
+    { title: '变动', dataIndex: 'amount_credits', key: 'amount_credits', width: 100, render: (v: number) => balanceCell(v) },
+    { title: '变动后', dataIndex: 'balance_after_credits', key: 'balance_after_credits', width: 150, render: (v: number | null) => (v === null ? '—' : fmtCredits(v)) },
   ];
 
   const subjectOptions = (overview?.accounts || []).map(a => ({
@@ -265,7 +268,7 @@ export default function CreditsTab() {
             </div>
           </div>
           <Table rowKey="provider_id" loading={loading} size="middle" columns={providerColumns}
-            dataSource={overview?.providers || []} pagination={false} scroll={{ x: 720 }} />
+            dataSource={overview?.providers || []} pagination={false} scroll={{ x: 650 }} />
         </div>
 
         <div className="credit-sec" ref={(el) => { secRefs.current.accounts = el; }}>
@@ -296,7 +299,7 @@ export default function CreditsTab() {
           </div>
           {txns.length === 0 && !loading ? <Empty description="暂无积分记录" /> : (
             <Table rowKey="id" loading={loading} size="middle" columns={txnColumns}
-              dataSource={txns} pagination={{ pageSize: 20 }} scroll={{ x: 1100 }} />
+              dataSource={txns} pagination={{ pageSize: 20 }} scroll={{ x: 1050 }} />
           )}
         </div>
       </div>
