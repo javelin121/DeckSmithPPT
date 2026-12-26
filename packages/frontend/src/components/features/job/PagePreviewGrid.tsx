@@ -3,8 +3,9 @@
  *
  * 诚实性约定（constraints 契约）：
  * - 只渲染 data.pages[]（已确定落盘的完成页），顶部文案「已生成 N 页」，无 /M、无进度条分母；
- * - 运行中只在末尾追加恰好一格转圈：首页前（0 页）→「第一页准备中」（不报页码，免谎报
- *   「正在生成第 1 页」），已有页 →「正在生成第 N+1 页」，导出阶段 →「正在导出成品」；
+ * - 运行中只在末尾追加恰好一格转圈：首页前（0 页）→ 复用引擎真实阶段句 stage_label
+ *   （不报页码、不钉死一句死话，免谎报「正在生成第 1 页」），已有页 →「正在生成第 N+1 页」，
+ *   导出阶段 →「正在导出成品」；
  * - completed/failed/timeout 无末尾格。
  * 放大用 antd Image.PreviewGroup（自带左右翻页/缩放），零新依赖；
  * 深浅主题走 CSS 变量 token，不硬编码浅色。
@@ -146,14 +147,14 @@ function PageCard({ page }: { page: PageItem }) {
 }
 
 /** 末尾追加的「生成中/导出中」格（仅 running，恒定恰好一格；不代表某张具体页已存在） */
-function InProgressCell({ data }: { data: JobPages }) {
+function InProgressCell({ data, stageLabel }: { data: JobPages; stageLabel?: string }) {
   const exporting = !!data.stage && data.stage !== 'generating';
-  // 首页还没落盘时不能按「已生成页数+1」报页码——那会在引擎仍在规划/备图时谎报
-  // 「正在生成第 1 页」。这一段改报一句不带页码的真话，具体在做什么由上方 stage_label 显示。
+  // 首页还没落盘时不按「已生成页数+1」报页码——引擎仍在整理素材/规划/备图时说「正在生成第 1 页」是谎报。
+  // 这一段直接复用引擎顶部那句会变的真实阶段（stage_label），让转圈格随阶段前进，不再长时间钉在一句死话上。
   const label = exporting
     ? '正在生成文件'
     : data.pages_generated === 0
-      ? '第一页准备中'
+      ? stageLabel || '正在准备'
       : `正在生成第 ${data.pages_generated + 1} 页`;
   return (
     <div
@@ -177,9 +178,11 @@ interface Props {
   data: JobPages;
   /** 嵌入深色面板时可略缩头部（文件库 Drawer 里隐藏「已生成 N 页」头部） */
   showHeader?: boolean;
+  /** 引擎真实阶段句（来自 progress.stage_label）；running 且 0 页时转圈格显示它，随阶段前进 */
+  stageLabel?: string;
 }
 
-export default function PagePreviewGrid({ data, showHeader = true }: Props) {
+export default function PagePreviewGrid({ data, showHeader = true, stageLabel }: Props) {
   // 末尾转圈格只在"真在生成"时出现；排队中不转（此刻没有任何东西在产出）。
   // 用 isGenerating 而不是 isPending，语义差一个字就会骗人。
   const running = isGenerating(data.status);
@@ -209,7 +212,7 @@ export default function PagePreviewGrid({ data, showHeader = true }: Props) {
             <PageCard key={`${p.index}-${p.name}`} page={p} />
           ))}
         </Image.PreviewGroup>
-        {running && <InProgressCell data={data} />}
+        {running && <InProgressCell data={data} stageLabel={stageLabel} />}
       </div>
       {data.supports_page_preview && data.pages.length === 0 && !running && (
         <Text type="secondary" style={{ fontSize: 12 }}>

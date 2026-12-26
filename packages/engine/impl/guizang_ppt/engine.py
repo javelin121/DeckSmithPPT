@@ -45,6 +45,12 @@ from engine.core.config import get_claude_config_dir, get_jobs_root
 from engine.core.failure_message import no_result_reason
 from engine.core.models import Job, JobId, EngineJobStatus, EngineType
 from engine.core.proc import feed_stdin, terminate_tree
+from engine.core.progress_stage import (
+    PRE_FIRST_PAGE_FALLBACK,
+    GUIZANG_PRE_FIRST_PAGE_STAGES,
+    pre_first_page_label,
+    read_run_log_text,
+)
 from engine.core.protocol import OutputEngine
 from engine.core.skill_version import read_skill_version
 from engine.core.usage import PartialUsageTracker, add_usage, usage_from_result
@@ -955,9 +961,21 @@ class GuizangPptEngine(OutputEngine):
         style = (data.get("engine_params") or {}).get("style", "magazine")
         style_name = _STYLE_UI_LABEL.get(style)
         pages = self.get_pages(job_id)
+
+        # 首页（第一张闭合 slide）落盘前：把 run.log 的 `⚙` 事件归类成用户看得懂的阶段，
+        # 替掉整段跑只有一个的静态词；首页一旦落盘恢复原句。style 名继续拼在括号里。
+        if pages:
+            base = "正在生成网页演示文稿"
+        else:
+            label = pre_first_page_label(
+                read_run_log_text(self._job_dir(job_id)), GUIZANG_PRE_FIRST_PAGE_STAGES
+            )
+            base = f"正在{label or PRE_FIRST_PAGE_FALLBACK}"
+        stage_label = f"{base}（{style_name}）" if style_name else base
+
         return {
             "stage": "generating",
-            "stage_label": f"正在生成网页演示文稿（{style_name}）" if style_name else "正在生成网页演示文稿",
+            "stage_label": stage_label,
             "pages_generated": len(pages),
             "current_page": pages[-1]["name"] if pages else None,
             "elapsed_seconds": elapsed,

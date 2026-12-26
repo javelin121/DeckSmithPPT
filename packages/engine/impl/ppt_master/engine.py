@@ -40,6 +40,12 @@ from engine.core.config import get_jobs_root, page_count_hint
 from engine.core.failure_message import no_result_reason
 from engine.core.models import Job, JobId, EngineJobStatus, EngineType
 from engine.core.proc import feed_stdin, terminate_tree
+from engine.core.progress_stage import (
+    PRE_FIRST_PAGE_FALLBACK,
+    PPT_MASTER_PRE_FIRST_PAGE_STAGES,
+    pre_first_page_label,
+    read_run_log_text,
+)
 from engine.core.protocol import PptEngine
 from engine.core.skill_version import read_skill_version
 from engine.core.usage import (
@@ -1103,9 +1109,19 @@ class PptMasterEngine(PptEngine):
 
         pages = self.get_pages(job_id) or []
 
+        # 首页落盘前（0 页）：把 run.log 的 `⚙` 事件归类成用户看得懂的阶段，替掉写死的
+        # 「正在生成 PPT」；首页一旦落盘（页数>0）恢复原句，逐页/导出阶段不在本次范围。
+        if pages:
+            stage_label = "正在生成 PPT"
+        else:
+            label = pre_first_page_label(
+                read_run_log_text(self._job_dir(job_id)), PPT_MASTER_PRE_FIRST_PAGE_STAGES
+            )
+            stage_label = f"正在{label or PRE_FIRST_PAGE_FALLBACK}"
+
         return {
             "stage": "generating",
-            "stage_label": "正在生成 PPT",
+            "stage_label": stage_label,
             "pages_generated": len(pages),
             "elapsed_seconds": elapsed,
             "current_page": pages[-1]["name"] if pages else None,

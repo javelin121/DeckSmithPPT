@@ -70,7 +70,7 @@ export default function ProgressDisplay({
       </div>
       {pages && pages.supports_page_preview && (
         <div style={{ marginBottom: 16 }}>
-          <PagePreviewGrid data={pages} />
+          <PagePreviewGrid data={pages} stageLabel={stage_label} />
         </div>
       )}
       {current_page && (
