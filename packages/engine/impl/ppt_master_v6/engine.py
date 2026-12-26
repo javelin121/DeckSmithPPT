@@ -520,11 +520,17 @@ class PptMasterV6Engine(PptEngine):
             lines.append(f"- primary_language（主语言）：{ep['primary_language']}  # BCP-47")
         if ep.get("image_usage"):
             usage = ep["image_usage"]
+            # 产品红线（2026-12-23）：绝不允许占位图。无论用户还是上游传了什么，
+            # 一律从配图来源里剔除 placeholder，缺图时按下方硬约束改走 AI 补真图。
+            if isinstance(usage, list):
+                usage = [u for u in usage if str(u).strip().lower() != "placeholder"]
             joined = "、".join(usage) if isinstance(usage, list) else str(usage)
-            lines.append(
-                f"- image_usage（配图来源）：{joined}"
-                "  # ai=AI 生成 / web=网络搜图 / provided=只用用户上传 / placeholder=允许占位符 / none=不用图"
-            )
+            if joined and joined.strip().lower() != "placeholder":
+                lines.append(
+                    f"- image_usage（配图来源）：{joined}"
+                    "  # ai=AI 生成 / web=网络搜图 / provided=只用用户上传 / none=不用图"
+                    "（本引擎已按红线禁用 placeholder 占位图）"
+                )
         if isinstance(ep.get("narration_audio"), bool):
             lines.append(
                 f"- proactive_narration_audio（旁白音频）：{'true' if ep['narration_audio'] else 'false'}"
@@ -536,6 +542,13 @@ class PptMasterV6Engine(PptEngine):
         ):
             if ep.get(key):
                 lines.append(f"- {key}（{label}）：{ep[key]}")
+        # 产品红线（2026-12-23）：禁止占位图。这是不可协商项，优先于技能自身默认策略。
+        lines.append(
+            "- 【配图红线·强制】所有配图必须是真实图片（AI 生成 / 网络搜图 / 用户上传）。"
+            "严禁使用占位图、灰色或模糊的示意素材、低分辨率填充图。"
+            "当某页需要配图却没有现成真图时，必须调用 AI 生成一张真图补上，"
+            "绝不允许留占位符或用模糊图凑数。"
+        )
         return f"""请根据以下内容生成 PPT（走 ppt-master v6 生成路线）：
 
 标题：{title}
@@ -890,6 +903,14 @@ class PptMasterV6Engine(PptEngine):
             self._write_job(job_id, status="failed",
                             error="重新生成完成但未找到结果文件，请重试", updated_at=_now())
             return
+        # 出厂红线（2026-12-23）：改稿重导出同样禁占位图/图裂，命中则打回。
+        issue = self._placeholder_image_issue(dest_project / "svg_output")
+        if issue:
+            self._write_job(
+                job_id, status="failed",
+                error=f"成品未通过配图红线，已停止：{issue}", updated_at=_now(),
+            )
+            return
         self._write_job(job_id, status="completed", result_path=str(result), updated_at=_now())
 
     @staticmethod
@@ -924,6 +945,46 @@ class PptMasterV6Engine(PptEngine):
         return "。".join(m[:130] for m in uniq[:4])
 
     @staticmethod
+    def _placeholder_image_issue(svg_dir: Path) -> str:
+        """出厂红线检测（2026-12-23）：成品里不允许出现占位图 / 图裂。
+
+        扫 svg_output/*.svg 里所有 <image> 引用，命中以下任一即判不合格：
+        - 引用素材的文件名含 placeholder（占位图）；
+        - 引用指向的本地文件不存在（图裂）。
+        真 AI 图 / 搜图 / 上传图不会命中此窄口径，避免误伤；内联 data: 与 http 外链
+        不在窄判定范围内（前者是真图数据，后者本地无法判存在性）。
+        返回人话原因串；无问题返回空串。
+        """
+        if not svg_dir or not Path(svg_dir).is_dir():
+            return ""
+        import re as _re
+        bad_placeholder: list[str] = []
+        bad_missing: list[str] = []
+        for svg in sorted(Path(svg_dir).glob("*.svg")):
+            try:
+                text = svg.read_text(encoding="utf-8", errors="ignore")
+            except Exception:  # noqa: BLE001
+                continue
+            for tag_m in _re.finditer(r"<image\b[^>]*?>", text, _re.IGNORECASE):
+                href_m = _re.search(r'(?:xlink:)?href\s*=\s*"([^"]+)"', tag_m.group(0), _re.IGNORECASE)
+                if not href_m:
+                    continue
+                ref = href_m.group(1).strip()
+                if not ref or ref.startswith("data:") or ref.startswith("http"):
+                    continue
+                if "placeholder" in ref.lower():
+                    bad_placeholder.append(f"{svg.name} → {ref}")
+                    continue
+                if not (svg.parent / ref).resolve().exists():
+                    bad_missing.append(f"{svg.name} → {ref}")
+        parts: list[str] = []
+        if bad_placeholder:
+            parts.append("检测到占位图：" + "；".join(bad_placeholder[:4]))
+        if bad_missing:
+            parts.append("配图引用失效（图裂）：" + "；".join(bad_missing[:4]))
+        return "。".join(parts)
+
+    @staticmethod
     def _build_revise_prompt(
         project_dir: Path, work_svg: Path, instruction: str | None, pages: list[dict] | None
     ) -> str:
@@ -944,6 +1005,9 @@ class PptMasterV6Engine(PptEngine):
             "3) 改完后按 ppt-master 技能流程执行 finalize_svg → svg_to_pptx，"
             "把成品 PPTX 导出到该项目的 exports/ 目录。",
             "4) 无人值守：中途不要停下来向我确认，一路做到导出成品为止。",
+            # 产品红线（2026-12-23）：禁止占位图——改稿新增/替换配图同样适用。
+            "5) 配图红线：任何新增或替换的配图必须是真实图片（AI 生成 / 网络搜图 / 用户上传），"
+            "严禁占位图、模糊示意素材或低分辨率填充图；缺真图时用 AI 生成补一张，不得凑数。",
         ]
         return "\n".join(lines)
 
@@ -1053,6 +1117,14 @@ class PptMasterV6Engine(PptEngine):
         since = data.get("started_at", 0.0)
         result = self._newest_export(job_id, since)
         if result is not None:
+            # 出厂红线（2026-12-23）：成品含占位图/图裂则不判成功，打回不产出。
+            issue = self._placeholder_image_issue(self.resolve_svg_output_dir(job_id, data))
+            if issue:
+                self._write_job(
+                    job_id, status="failed",
+                    error=f"成品未通过配图红线，已停止：{issue}", updated_at=_now(),
+                )
+                return EngineJobStatus.FAILED
             self._write_job(job_id, status="completed", result_path=str(result), updated_at=_now())
             return EngineJobStatus.COMPLETED
         # 无产物即失败；真实报错（断流/限流/is_error）留在 job.json 的 claude_result 与

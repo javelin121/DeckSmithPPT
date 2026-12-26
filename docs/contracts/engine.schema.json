@@ -840,7 +840,6 @@
               "ai",
               "web",
               "provided",
-              "placeholder",
               "none"
             ]
           },
@@ -850,7 +849,6 @@
             "ai": "AI生图",
             "web": "网络搜图",
             "provided": "只用我上传的",
-            "placeholder": "允许占位符",
             "none": "不用图"
           }
         },
@@ -1120,7 +1118,6 @@
               "ai",
               "web",
               "provided",
-              "placeholder",
               "none"
             ]
           },
@@ -1130,7 +1127,6 @@
             "ai": "AI生图",
             "web": "网络搜图",
             "provided": "只用我上传的",
-            "placeholder": "允许占位符",
             "none": "不用图"
           }
         },

@@ -530,7 +530,12 @@ def test_enum_options_have_a_chinese_label_source() -> None:
 
 
 def test_adr031_params_are_actually_emitted_when_selected() -> None:
-    """九项参数逐项验：选了就必须出现在 prompt 里；一个都不选时一行都不许出现。"""
+    """九项参数逐项验：选了就必须出现在 prompt 里；一个都不选时一行都不许出现。
+
+    image_usage 特例（2026-12-23 成品禁占位图红线）：「placeholder」不再是可以选的值
+    （契约枚举已删），但适配层仍会对历史调用做剔除——选了 placeholder 只下发其余值。
+    这里故意传一个含 placeholder 的列表，钉死「剔除真的发生了」。
+    """
     from engine.impl.ppt_master_v6.engine import PptMasterV6Engine as V6
 
     cases = {
@@ -546,13 +551,14 @@ def test_adr031_params_are_actually_emitted_when_selected() -> None:
     }
     prompt = V6._build_prompt("标题", 10, "内容", cases)
     # 逐项验"选了必须落到 prompt 里"。布尔项落到的是翻译后的指令句，不是字面 true/false，
-    # 所以判据按每项该出现的那句话写，不按键名写。
+    # 所以判据按每项该出现的那句话写，不按键名写。image_usage 只验剔除后的值：
+    # placeholder 被红线剔掉，prompt 里配图来源那行不得再含 "provided、placeholder"。
     expected = (
         "content_divergence（材料发散度）：严格贴着素材来",
         "delivery_purpose（阅读模式）：presentation",
         "外部补料：禁止——只用用户给的素材",
         "primary_language（主语言）：en-US",
-        "image_usage（配图来源）：provided、placeholder",
+        "image_usage（配图来源）：provided",
         "proactive_narration_audio（旁白音频）：true",
         "audience（受众）：业主方管理层",
         "communication_intent（沟通意图）：推动立项决策",
@@ -560,6 +566,9 @@ def test_adr031_params_are_actually_emitted_when_selected() -> None:
     )
     for token in expected:
         assert token in prompt, f"选了却没进 prompt：{token}"
+    # 红线剔除：placeholder 不许作为取值下发（说明句里出现「禁用 placeholder」不算取值）。
+    usage_line = next(l for l in prompt.splitlines() if "image_usage（配图来源）" in l)
+    assert "provided、placeholder" not in usage_line, f"占位图取值没被剔除：{usage_line}"
 
     empty = V6._build_prompt("标题", 10, "内容", {})
     for token in ("材料发散度", "阅读模式", "外部补料", "主语言", "配图来源", "旁白音频", "受众", "沟通意图", "核心信息"):
