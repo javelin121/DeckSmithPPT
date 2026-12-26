@@ -30,6 +30,16 @@ export interface ReleaseNote {
 const HEADING = '这个版本做了什么';
 
 const NOTES: Record<string, ReleaseNote> = {
+  '0.10.0': {
+    heading: HEADING,
+    items: [
+      '「生成方式」新增「PPT Master 最新版」，可直接选用；原「增强版」继续保留，两者并存、按需选择',
+      '生成 PPT 时配图一律使用真实图片：不再出现模糊的示意占位图，缺少配图时由 AI 自动补图',
+      '提交生成任务后、第一页完成前，进度会显示当前实际步骤（如整理素材、规划大纲与设计、准备配图与图标），不再只有一句固定提示',
+      '首页新增 GitHub 项目入口（导航图标与页脚链接）',
+      '「个人设置 › 个人信息」的积分记录表列宽按实际内容调整，超长文字自动截断，不再把其他列挤窄',
+    ],
+  },
   '0.7.1': {
     heading: HEADING,
     items: [
