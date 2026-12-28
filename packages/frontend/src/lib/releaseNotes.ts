@@ -30,6 +30,12 @@ export interface ReleaseNote {
 const HEADING = '这个版本做了什么';
 
 const NOTES: Record<string, ReleaseNote> = {
+  '0.10.1': {
+    heading: HEADING,
+    items: [
+      '生成任务的逐页预览里，矢量配图（例如地图底图）可以正常显示，不再出现裂图',
+    ],
+  },
   '0.10.0': {
     heading: HEADING,
     items: [

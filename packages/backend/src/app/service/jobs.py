@@ -694,13 +694,16 @@ class JobService:
         # 找不到锚点：追加在末尾（此时 slide 定位可能失效，但不会破坏文档结构）
         return src + "\n" + cls._PREVIEW_BOOTSTRAP
 
-    # SVG 内联预览：把页内相对引用的位图（../images/xxx.jpg）转成 base64 data URI。
+    # SVG 内联预览：把页内相对引用的图片（../images/xxx.jpg / ../images/xxx.svg）转成 base64 data URI。
     # 原因——前端逐页预览用 <img src=…svg>，浏览器对 "SVG 作为图片" 会禁止加载任何
     # 外部资源，导致 AI 配图在预览里全空白（成品 pptx 不受影响）。内联成 data URI 后
     # 属内联资源，<img> 可正常渲染。只内联"在本任务预览根目录内、真实存在、且在白名单类型"
     # 的图片；越界 / 缺失 / 已是 data:/http(s): 的 href 原样保留（不臆造、不越权读盘）。
+    # svg 也在白名单内（2026-12-28 一楼服务器 v8 实测）：页 SVG 引 ../images/china_map.svg
+    # 这类"SVG 套 SVG"（AI 画的矢量底图）时，jpg 位图被内联而 svg 不被内联，同一页里
+    # 恰好只有矢量底图裂开。嵌套 SVG 内联后经 <img> 渲染正常。
     _INLINE_IMAGE_RE = re.compile(
-        r"(\bhref\s*=\s*)([\"'])([^\"']+?\.(?:png|jpe?g|webp|gif))\2", re.IGNORECASE
+        r"(\bhref\s*=\s*)([\"'])([^\"']+?\.(?:png|jpe?g|webp|gif|svg))\2", re.IGNORECASE
     )
 
     def inline_svg_assets(self, db: Session, job_id: str, target: Path) -> str:

@@ -176,9 +176,14 @@ def _make_svg_with_images(tmp_path: Path) -> tuple[Path, Path]:
     (real / "svg_output").mkdir(parents=True)
     (real / "images").mkdir(parents=True)
     (real / "images" / "cover.jpg").write_bytes(b"\xff\xd8\xff\xe0FAKEJPG\xff\xd9")  # 最小占位 jpeg 字节
+    # SVG 套 SVG（2026-12-28 一楼服务器 v8 实测：AI 矢量底图如中国地图也是 .svg）
+    (real / "images" / "china_map.svg").write_text(
+        "<svg xmlns='http://www.w3.org/2000/svg'><path d='M0 0'/></svg>", encoding="utf-8"
+    )
     svg = (
         "<svg xmlns='http://www.w3.org/2000/svg'>"
         "<image href='../images/cover.jpg'/>"
+        "<image href='../images/china_map.svg'/>"
         "<image href='../images/missing.jpg'/>"
         "<image href='../../secret.png'/>"
         "<image href='https://cdn/x.jpg'/>"
@@ -203,6 +208,11 @@ def test_svg内联_合法图片转dataURI越界缺失外链不动(tmp_path, db):
 
     b64 = base64.b64encode((Path(_real) / "images" / "cover.jpg").read_bytes()).decode("ascii")
     assert f"data:image/jpeg;base64,{b64}" in out, "合法 ../images/cover.jpg 应被内联为 data URI"
+    # SVG 套 SVG：../images/china_map.svg 同样须被内联为 data:image/svg+xml（图片模式下外链一律被禁）
+    svg_b64 = base64.b64encode(
+        (Path(_real) / "images" / "china_map.svg").read_bytes()
+    ).decode("ascii")
+    assert f"data:image/svg+xml;base64,{svg_b64}" in out, "合法 ../images/china_map.svg 应被内联为 data URI"
     # 越界：../../secret.png 的引用应原样保留、内容绝不被读出内联
     assert "../../secret.png" in out
     assert base64.b64encode(b"PNGSECRET").decode() not in out
